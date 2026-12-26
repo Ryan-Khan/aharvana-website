@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="heritage">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#173a27" id="metaThemeColor" />
+  <title>AHARVANA — Wholesome Food. Rooted in Tradition.</title>
+  <meta name="description" content="Thoughtfully crafted South Indian whole foods, millets, traditional laddus, and pantry essentials from Villupuram, Tamil Nadu. 100% all-natural, no refined sugar or flour. FSSAI Lic. No. 22425374000354." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,700;1,9..144,800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Custom desktop cursor -->
+  <div class="cursor-dot" aria-hidden="true"></div>
+  <div class="cursor-follower" aria-hidden="true"><span class="cursor-label"></span></div>
+
+  <!-- Top announcement strip -->
+  <div class="topbar">
+    <div class="topbar-inner">
+      <span>Traditional recipes &middot; 100% all-natural &middot; Villupuram, Tamil Nadu &middot; FSSAI Lic. No. 22425374000354</span>
+      <button type="button" class="topbar-link" data-scroll="#compass">Find your match &rarr;</button>
+    </div>
+  </div>
+
+  <!-- Sticky glass navigation -->
+  <header class="nav" id="siteNav">
+    <div class="nav-inner">
+      <a href="#home" class="brand" aria-label="AHARVANA Home">
+        <img src="images/logo-emblem.png" alt="AHARVANA emblem" class="brand-emblem-img" />
+        <span class="brand-text">
+          <img src="images/logo-wordmark.png" alt="AHARVANA" class="brand-wordmark-img" />
+          <small>Premium Whole Foods &middot; Snacks</small>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#flavour-stage" class="nav-link" data-section="flavour-stage">The craft</a>
+        <a href="#compass" class="nav-link" data-section="compass">Taste compass</a>
+        <a href="#products" class="nav-link" data-section="products">Our pantry</a>
+        <a href="#story" class="nav-link" data-section="story">Our story</a>
+        <a href="#contact" class="nav-link" data-section="contact">Order</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="icon-btn" id="themeBtn" aria-label="Switch visual theme" title="Theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="searchBtn" aria-label="Search products" title="Search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        </button>
+        <button type="button" class="icon-btn passport-trigger" id="passportBtn" aria-label="Explorer Passport" title="Journey Passport">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3 4 7v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V7l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg>
+          <span class="mini-count" id="badgeCountNav">0/4</span>
+        </button>
+        <button type="button" class="cart-pill" id="bagBtn" aria-label="Open enquiry bag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l1 13H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+          <span>Bag</span>
+          <strong class="cart-badge" id="bagCountNav">0</strong>
+        </button>
+        <button type="button" class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile slide-down drawer -->
+    <div class="mobile-nav" id="mobileNav" hidden>
+      <a href="#flavour-stage" data-mobile-close>The craft</a>
+      <a href="#compass" data-mobile-close>Taste compass</a>
+      <a href="#products" data-mobile-close>Our pantry</a>
+      <a href="#story" data-mobile-close>Founder's story</a>
+      <a href="#wellness" data-mobile-close>Everyday wellbeing</a>
+      <a href="#faq" data-mobile-close>FAQ</a>
+      <a href="#contact" data-mobile-close>Order &amp; Contact</a>
+    </div>
+    <div class="scroll-line" id="scrollLine" aria-hidden="true"></div>
+  </header>
+
+  <main>
+    <!-- 1. Campaign Hero -->
+    <section class="campaign-hero" id="home">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="hero-pattern" aria-hidden="true"></div>
+      <div class="hero-giant-word" id="heroWord" aria-hidden="true">PURE<span>.</span></div>
+
+      <div class="container hero-grid">
+        <div class="hero-copy reveal-now">
+          <div class="eyebrow"><span class="eyebrow-dot"></span>Villupuram, Tamil Nadu &middot; Est. with purpose</div>
+          <h1 class="hero-title">
+            Wholesome food.
+            <em class="serif-accent">Rooted in tradition.</em>
+          </h1>
+          <p class="hero-lead">
+            Thoughtfully made South Indian whole foods crafted from millets, lentils, nuts, seeds, and heritage botanicals. Pure everyday nourishment — from children to older adults.
+          </p>
+          <div class="hero-ctas">
+            <a href="#products" class="btn btn-primary" data-cursor="action">Explore the pantry</a>
+            <button type="button" class="btn btn-outline" id="heroAskVana" data-cursor="action">Not sure? Ask Vana</button>
+          </div>
+          <div class="hero-trust-row">
+            <span class="trust-chip">100% all-natural</span>
+            <span class="trust-chip">No refined sugar</span>
+            <span class="trust-chip">WhatsApp &amp; phone ordering</span>
+          </div>
+        </div>
+
+        <div class="hero-visual" id="heroVisual">
+          <!-- Soft ambient pedestal halo -->
+          <div class="hero-halo" aria-hidden="true"></div>
+
+          <!-- Rotating circular stamp (cleanly spaced, zero overlap) -->
+          <div class="hero-stamp" aria-hidden="true">
+            <svg viewBox="0 0 180 180" class="stamp-ring">
+              <defs><path id="stampPath" d="M 90,90 m -66,0 a 66,66 0 1,1 132,0 a 66,66 0 1,1 -132,0"/></defs>
+              <text textLength="402"><textPath href="#stampPath" startOffset="0%">PURE INGREDIENTS &bull; ALL-NATURAL &bull; VILLUPURAM &bull; </textPath></text>
+            </svg>
+            <span class="stamp-core">FSSAI<br/><strong>Verified</strong></span>
+          </div>
+
+          <!-- Main floating pop-out centerpiece (zero boxy frame!) -->
+          <button type="button" class="hero-pop-main" id="heroParallax" data-cursor="photo" data-open-product="multi-millet-cereal" aria-label="Inspect Multi-Millet Cereal">
+            <span class="hero-pop-shadow" aria-hidden="true"></span>
+            <img src="images/hero-spread.png" alt="AHARVANA terracotta bowl of multi-millet cereal and curry-leaf laddus" class="hero-pop-img" />
+            <span class="hero-pop-pill">Multi-Millet Cereal &middot; No added sugar</span>
+          </button>
+
+          <!-- Floating circular dish pop-outs (CampusCrave depth style, zero box overlap!) -->
+          <button type="button" class="hero-sat hero-sat-top" data-cursor="photo" data-open-product="curry-almond-laddu" aria-label="Inspect Curry Leaves & Almonds Laddu">
+            <img src="images/curry-almond-laddu.png" alt="Curry leaves and almonds laddu" />
+            <span>Dates Laddu</span>
+          </button>
+
+          <button type="button" class="hero-sat hero-sat-bottom" data-cursor="photo" data-open-product="idli-dosa-premix" aria-label="Inspect No Rice Idli & Dosa Premix">
+            <img src="images/idli-dosa-premix.png" alt="No rice lentil idli and dosa" />
+            <span>No-Rice Idli</span>
+          </button>
+
+          <button type="button" class="hero-sat hero-sat-mini" data-cursor="photo" data-open-product="moringa-sea-salt" aria-label="Inspect Moringa & Kuppaimeni Infused Sea Salt">
+            <img src="images/moringa-sea-salt.png" alt="Moringa and kuppaimeni infused sea salt" />
+          </button>
+        </div>
+      </div>
+
+      <a href="#promise" class="scroll-cue" aria-label="Scroll to ingredient commitments">
+        <span class="scroll-cue-pill"><i class="scroll-cue-dot"></i></span>
+        <span>Scroll to taste</span>
+      </a>
+    </section>
+
+    <!-- 2. Ingredient Commitments Strip -->
+    <section class="promise-strip" id="promise" aria-label="Our ingredient commitments">
+      <div class="container promise-grid">
+        <div class="promise-item reveal">
+          <span class="promise-icon" aria-hidden="true">+</span>
+          <div><strong>100% All-Natural</strong><p>Whole grains, pulses, nuts, seeds &amp; heritage herbs.</p></div>
+        </div>
+        <div class="promise-item reveal">
+          <span class="promise-icon" aria-hidden="true">+</span>
+          <div><strong>No Refined Sugar or Flour</strong><p>Naturally sweetened with dates where sweetness belongs.</p></div>
+        </div>
+        <div class="promise-item reveal">
+          <span class="promise-icon" aria-hidden="true">+</span>
+          <div><strong>No Artificial Additives</strong><p>Minimally processed without synthetic preservatives.</p></div>
+        </div>
+        <div class="promise-item reveal">
+          <span class="promise-icon" aria-hidden="true">+</span>
+          <div><strong>Direct from Local Farmers</strong><p>Traditional Semman &amp; rural Tamil Nadu sourcing.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Flavour Stage (CampusCrave Mood Switcher tailored to Aharvana) -->
+    <section class="flavour-stage" id="flavour-stage" data-mood="peach">
+      <div class="stage-ghost" id="stageGhost" aria-hidden="true">MILLET.</div>
+      <div class="container stage-grid">
+        <div class="stage-copy reveal">
+          <div class="eyebrow"><span class="eyebrow-dot"></span>Signature Spotlight</div>
+          <h2 class="section-title" id="stageTitle">Start slow.<br /><em class="serif-accent">Feel steady.</em></h2>
+          <p class="stage-desc" id="stageDesc">A satisfying millet flakes breakfast bowl combining whole-grain goodness with roasted nuts, seeds, and dried fruits — with no added sugar.</p>
+          <div class="stage-meta">
+            <span class="stage-tag" id="stageCategory">Breakfast &amp; meals</span>
+            <span class="stage-note" id="stageHighlight">No added sugar &bull; Everyday bowl</span>
+          </div>
+          <div class="stage-actions">
+            <button type="button" class="btn btn-primary" id="stageAddBtn" data-cursor="action">Add to enquiry bag</button>
+            <button type="button" class="btn btn-outline" id="stageDetailBtn" data-cursor="action">View details</button>
+          </div>
+          <div class="stage-tabs" role="tablist" aria-label="Featured dishes">
+            <button type="button" class="stage-tab active" role="tab" aria-selected="true" data-slide="0">01 Multi-Millet Cereal</button>
+            <button type="button" class="stage-tab" role="tab" aria-selected="false" data-slide="1">02 No Rice Idli &amp; Dosa</button>
+            <button type="button" class="stage-tab" role="tab" aria-selected="false" data-slide="2">03 Curry Leaf Laddu</button>
+          </div>
+        </div>
+
+        <div class="stage-visual">
+          <div class="stage-orb" aria-hidden="true"></div>
+          <figure class="stage-photo-wrap" id="stagePhotoWrap" data-cursor="photo">
+            <img id="stageImg" src="images/multi-millet-cereal.png" alt="Multi-Millet Cereal" />
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Curved Craft Moments Arc (CampusCrave draggable photo arc) -->
+    <section class="moments-section" id="craft-moments">
+      <div class="container moments-head reveal">
+        <div class="eyebrow"><span class="eyebrow-dot"></span>Inside the craft</div>
+        <h2 class="section-title">The little rituals are the <em class="serif-accent">big things.</em></h2>
+        <p class="section-sub">Drag or step through how traditional Tamil Nadu wisdom shapes every AHARVANA jar and pack.</p>
+      </div>
+
+      <div class="moments-track-wrap">
+        <div class="moments-track" id="momentsTrack" tabindex="0" aria-label="Craft moments gallery">
+          <!-- Populated by app.js -->
+        </div>
+      </div>
+
+      <div class="container moments-controls">
+        <button type="button" class="circle-btn" id="arcPrev" aria-label="Previous moment">&larr;</button>
+        <div class="moments-progress">
+          <div class="moments-progress-bar" id="arcProgress"></div>
+        </div>
+        <span class="moments-counter" id="arcCounter">01 / 07</span>
+        <button type="button" class="circle-btn" id="arcNext" aria-label="Next moment">&rarr;</button>
+      </div>
+    </section>
+
+    <!-- 5. Gold Marquee Ticker -->
+    <div class="marquee-band" aria-hidden="true">
+      <div class="marquee-track">
+        <span>100% ALL-NATURAL <b>&#10035;</b> NO REFINED SUGAR <b>&#10035;</b> TRADITIONAL RECIPES <b>&#10035;</b> DIRECT FROM LOCAL FARMERS <b>&#10035;</b> HIGH PROTEIN &amp; FIBRE <b>&#10035;</b> VILLUPURAM, TAMIL NADU <b>&#10035;</b></span>
+        <span>100% ALL-NATURAL <b>&#10035;</b> NO REFINED SUGAR <b>&#10035;</b> TRADITIONAL RECIPES <b>&#10035;</b> DIRECT FROM LOCAL FARMERS <b>&#10035;</b> HIGH PROTEIN &amp; FIBRE <b>&#10035;</b> VILLUPURAM, TAMIL NADU <b>&#10035;</b></span>
+      </div>
+    </div>
+
+    <!-- 6. Taste Compass (CampusCrave Taste Lab adapted for real Aharvana catalog) -->
+    <section class="compass-section" id="compass">
+      <div class="container compass-grid">
+        <div class="compass-left reveal">
+          <div class="eyebrow"><span class="eyebrow-dot"></span>Aharvana Taste Lab</div>
+          <h2 class="section-title">Your everyday pantry. <em class="serif-accent">Decoded.</em></h2>
+          <p class="section-sub">Pick three quick clues — or type what you feel like cooking or snacking on — and we'll match you with the right AHARVANA staples.</p>
+
+          <div class="compass-orbit-wrap" aria-hidden="true">
+            <div class="compass-ring ring-outer"></div>
+            <div class="compass-ring ring-inner"></div>
+            <div class="compass-blob">
+              <svg viewBox="0 0 48 48" class="compass-needle" fill="none">
+                <circle cx="24" cy="24" r="20" stroke="currentColor" stroke-width="1.6"/>
+                <path d="m24 10 4.5 14L24 38l-4.5-14L24 10Z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                <circle cx="24" cy="24" r="3" fill="currentColor"/>
+              </svg>
+              <span>Pure Match</span>
+            </div>
+          </div>
+          <p class="privacy-note">Runs 100% on your device &middot; Saves only your local journey badges.</p>
+        </div>
+
+        <div class="compass-card reveal">
+          <div class="compass-tabs">
+            <span class="step-pill active" data-step-ind="0">01 Moment</span>
+            <span class="step-pill" data-step-ind="1">02 Style</span>
+            <span class="step-pill" data-step-ind="2">03 Focus</span>
+          </div>
+
+          <div id="compassBody">
+            <!-- Interactive steps rendered by app.js -->
+          </div>
+
+          <div class="compass-clue-box">
+            <label for="clueInput">Or type a quick clue</label>
+            <div class="clue-row">
+              <input type="text" id="clueInput" placeholder='Try "dates", "no rice", "chutney", "salt", "millet"...' />
+              <button type="button" class="btn btn-primary btn-sm" id="clueBtn">Match</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Product Catalogue -->
+    <section class="products-section" id="products">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span>Good food for every day</div>
+            <h2 class="section-title">Explore the <em class="serif-accent">pantry.</em></h2>
+          </div>
+          <p class="section-note">7 active products &middot; Contact us for current pack sizes, allergen info, prices &amp; availability.</p>
+        </div>
+
+        <!-- Category shortcut tiles -->
+        <div class="category-tiles reveal">
+          <button type="button" class="cat-tile active" data-cat-tile="all">
+            <span class="cat-ico">&#9733;</span>
+            <strong>All pantry</strong>
+            <small>7 staples</small>
+          </button>
+          <button type="button" class="cat-tile" data-cat-tile="breakfast">
+            <span class="cat-ico">&#9788;</span>
+            <strong>Breakfast &amp; meals</strong>
+            <small>2 staples</small>
+          </button>
+          <button type="button" class="cat-tile" data-cat-tile="snacks">
+            <span class="cat-ico">&#10047;</span>
+            <strong>Wholesome snacks</strong>
+            <small>2 laddus</small>
+          </button>
+          <button type="button" class="cat-tile" data-cat-tile="pantry">
+            <span class="cat-ico">&#9880;</span>
+            <strong>Pantry essentials</strong>
+            <small>3 essentials</small>
+          </button>
+        </div>
+
+        <!-- Filter & sort toolbar -->
+        <div class="menu-toolbar">
+          <div class="filter-pills" role="tablist" aria-label="Filter products">
+            <button type="button" class="pill-btn active" data-filter="all" aria-pressed="true">All products</button>
+            <button type="button" class="pill-btn" data-filter="breakfast" aria-pressed="false">Breakfast &amp; meals</button>
+            <button type="button" class="pill-btn" data-filter="snacks" aria-pressed="false">Wholesome snacks</button>
+            <button type="button" class="pill-btn" data-filter="pantry" aria-pressed="false">Pantry essentials</button>
+          </div>
+          <div class="toolbar-right">
+            <span class="product-count" id="productCount">7 products</span>
+            <select id="sortSelect" aria-label="Sort products">
+              <option value="featured">Recommended</option>
+              <option value="name">Name: A to Z</option>
+              <option value="quick">Quickest prep</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="product-grid" id="productGrid">
+          <!-- Rendered by app.js -->
+        </div>
+
+        <div class="catalogue-footer reveal">
+          <p class="disclaimer">Product images are illustrative serving suggestions. Always check your pack label for current ingredients, pack weights, and allergen details.</p>
+          <button type="button" class="btn btn-outline" id="openBagFromMenu" data-cursor="action">Review enquiry bag &rarr;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Founder's Story (Deep Forest Contrast Band) -->
+    <section class="story-section" id="story">
+      <div class="container story-grid">
+        <div class="story-emblem-wrap reveal">
+          <div class="story-arch-frame story-arch-cream">
+            <div class="story-emblem-stage" id="storyEmblemStage">
+              <div class="story-halo-ring" id="storyHaloRing" aria-hidden="true"></div>
+              <img src="images/logo-emblem.png" alt="AHARVANA botanical tree emblem" class="story-real-emblem" />
+            </div>
+            <span class="emblem-caption emblem-caption-dark">ROOTED IN NATURE</span>
+          </div>
+        </div>
+
+        <div class="story-copy reveal">
+          <div class="eyebrow eyebrow-light"><span class="eyebrow-dot"></span>Our Founder's Story</div>
+          <h2 class="section-title light">From personal loss to <em class="serif-accent">purpose.</em></h2>
+          <p>After losing her husband, mother, and father to diabetes and cardiac complications — and receiving her own prediabetes diagnosis — <strong>S. Hemamalini</strong> turned to mindful nutrition and sustainable lifestyle changes.</p>
+          <p>That deeply personal journey inspired <strong>AHARVANA</strong>: a commitment to bringing natural, minimally processed foods with familiar South Indian flavours back to the everyday table — tasty enough for children, nourishing enough for older adults.</p>
+          <p>From sprouted red-soil (<em>Semman</em>) toor dal to dates-sweetened curry-leaf laddus, every item celebrates honest ingredients sourced with care in Villupuram, Tamil Nadu.</p>
+
+          <div class="signature-block">
+            <span class="sig-name">S. Hemamalini</span>
+            <small>Founder &amp; Proprietor &middot; AHARVANA</small>
+          </div>
+          <p class="medical-disclaimer">This is our founder's personal experience, not a promise of medical or weight-loss outcomes. Consult your healthcare professional before making changes to medical treatment.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Everyday Wellbeing (7 Real Pillars) -->
+    <section class="wellness-section" id="wellness">
+      <div class="container wellness-grid">
+        <div class="wellness-intro reveal">
+          <div class="eyebrow"><span class="eyebrow-dot"></span>Nutrition &amp; Everyday Wellbeing</div>
+          <h2 class="section-title">Tasty, yet <em class="serif-accent">thoughtful.</em></h2>
+          <p class="section-sub">Whole grains, pulses, nuts, seeds, and traditional botanicals — built for balanced everyday meals rather than short-term trends.</p>
+          <div class="audience-card">
+            <strong>For every generation</strong>
+            <span>From children's tiffin boxes to grandparents' evening tea — simple, familiar flavours without refined shortcuts.</span>
+          </div>
+        </div>
+
+        <div class="wellness-list reveal">
+          <div class="nutrient-item"><span class="nut-dot"></span><div><strong>Plant protein</strong><p>Naturally present in lentils, nuts, and seeds across our premixes and laddus.</p></div></div>
+          <div class="nutrient-item"><span class="nut-dot"></span><div><strong>Dietary fibre</strong><p>Whole grains and pulses that keep breakfasts and meals satisfying.</p></div></div>
+          <div class="nutrient-item"><span class="nut-dot"></span><div><strong>Healthy fats</strong><p>Wholesome fats from toasted almonds, sesame seeds, and groundnuts.</p></div></div>
+          <div class="nutrient-item"><span class="nut-dot"></span><div><strong>Everyday energy</strong><p>Sustained nourishment from whole-grain millet flakes and lentils.</p></div></div>
+          <div class="nutrient-item"><span class="nut-dot"></span><div><strong>Micronutrients</strong><p>Naturally occurring vitamins and minerals from diverse traditional ingredients.</p></div></div>
+          <div class="nutrient-item"><span class="nut-dot"></span><div><strong>Naturally occurring antioxidants</strong><p>Plant-based compounds found in curry leaves, moringa, and spices.</p></div></div>
+          <div class="nutrient-item nutrient-wide"><span class="nut-dot"></span><div><strong>Healthy metabolism support</strong><p>Designed to sit comfortably inside a varied, balanced everyday diet.</p></div></div>
+          <p class="disclaimer nutrient-disclaimer">General ingredient-based information only. Check product pack labels for exact nutrient composition and allergen guidance.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Promo / Mood Banner -->
+    <section class="promo-section">
+      <div class="container">
+        <div class="promo-banner reveal">
+          <div class="promo-stamp" aria-hidden="true">GOOD FOOD.<br/>DAILY TABLE.</div>
+          <div class="eyebrow"><span class="eyebrow-dot"></span>Direct from Villupuram</div>
+          <h2>Less <em>"what's actually in this?"</em><br />More <em class="serif-accent">"that felt good."</em></h2>
+          <p>Build your enquiry list in seconds and send it straight to us on WhatsApp for current pack sizes, pricing, and delivery options.</p>
+          <div class="promo-actions">
+            <a href="#products" class="btn btn-primary" data-cursor="action">Build your enquiry bag</a>
+            <a href="tel:+917395993690" class="btn btn-outline" data-cursor="action">Call +91 73959 93690</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. Orders, Enquiries & Downloadable Business Card -->
+    <section class="contact-section" id="contact">
+      <div class="container contact-grid">
+        <div class="contact-left reveal">
+          <div class="eyebrow"><span class="eyebrow-dot"></span>Orders &amp; Enquiries</div>
+          <h2 class="section-title">Wholesome traditional foods, <em class="serif-accent">delivered to your door.</em></h2>
+          <p class="section-sub">We keep ordering personal and transparent — no hidden fees or automated guesswork. Confirm current prices, pack weights, and delivery options directly with us.</p>
+
+          <ol class="order-steps">
+            <li><span class="step-num">1</span><div><strong>Choose your products</strong><p>Browse our 7 staples and add items to your Enquiry Bag (with quantities).</p></div></li>
+            <li><span class="step-num">2</span><div><strong>Get in touch</strong><p>Send the pre-filled WhatsApp message or call either number directly.</p></div></li>
+            <li><span class="step-num">3</span><div><strong>Confirm your order</strong><p>We share pack sizes, live pricing, preparation notes, and delivery details.</p></div></li>
+          </ol>
+
+          <div class="contact-quick-btns">
+            <a class="btn btn-primary" href="https://wa.me/917395993690?text=Hello%20AHARVANA!%20I%20would%20like%20to%20enquire%20about%20your%20products%2C%20pack%20sizes%2C%20and%20prices." target="_blank" rel="noopener noreferrer" data-cursor="action">WhatsApp +91 73959 93690</a>
+            <a class="btn btn-outline" href="tel:+919360574386" data-cursor="action">Call +91 93605 74386</a>
+          </div>
+        </div>
+
+        <div class="contact-card reveal">
+          <div class="official-bcard-wrap" id="businessCardPreview">
+            <img src="images/brand-card.webp" alt="Official AHARVANA business card — S. Hemamalini, +91 73959 93690, +91 93605 74386, FSSAI Lic. No. 22425374000354" class="official-bcard-img" />
+          </div>
+
+          <div class="contact-card-actions">
+            <a href="images/brand-card.webp" download="AHARVANA_Business_Card.webp" class="btn btn-primary" id="downloadCardBtn" data-cursor="action">Download business card</a>
+            <button type="button" class="btn btn-outline" id="copyAddressBtn" data-cursor="action">Copy address</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12. FAQ Accordion -->
+    <section class="faq-section" id="faq">
+      <div class="container faq-wrap">
+        <div class="faq-head reveal">
+          <div class="eyebrow"><span class="eyebrow-dot"></span>Good to know</div>
+          <h2 class="section-title">Frequently asked <em class="serif-accent">questions.</em></h2>
+        </div>
+
+        <div class="faq-list" id="faqList">
+          <!-- Populated by app.js -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 13. Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="footer-logo-row">
+            <span class="footer-emblem-disc"><img src="images/logo-emblem.png" alt="AHARVANA emblem" /></span>
+            <img src="images/logo-wordmark-light.png" alt="AHARVANA" class="footer-wordmark-img" />
+          </div>
+          <p>Pure ingredients. Timeless recipes. Thoughtfully made South Indian whole foods from Villupuram, Tamil Nadu.</p>
+          <div class="footer-chips">
+            <button type="button" class="footer-chip" id="shareSiteBtn">Share site</button>
+            <button type="button" class="footer-chip" id="copyPhoneBtn">Copy phone</button>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>Explore</h4>
+          <a href="#home">Home</a>
+          <a href="#flavour-stage">Signature spotlight</a>
+          <a href="#compass">Taste compass</a>
+          <a href="#products">Our pantry</a>
+          <a href="#story">Founder's story</a>
+          <a href="#wellness">Everyday wellbeing</a>
+        </div>
+
+        <div class="footer-col">
+          <h4>Get in touch</h4>
+          <p class="footer-addr">No. 33, Pillaiyar Koil Street,<br />Thirunandhipuram, Pidaripet Post,<br />Villupuram Taluk &ndash; 605651,<br />Tamil Nadu, India.</p>
+          <a href="tel:+917395993690">+91 73959 93690</a>
+          <a href="tel:+919360574386">+91 93605 74386</a>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; <span id="yearNow">2026</span> AHARVANA. All rights reserved.</span>
+        <span>FSSAI Lic. No. <strong>22425374000354</strong></span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating Utilities: Bottom-Left Progress Ring & Quick Explore -->
+  <div class="float-left">
+    <button type="button" class="back-top-ring" id="backTopBtn" aria-label="Back to top">
+      <svg viewBox="0 0 44 44" aria-hidden="true">
+        <circle class="ring-bg" cx="22" cy="22" r="19"/>
+        <circle class="ring-fg" id="scrollProgressRing" cx="22" cy="22" r="19"/>
+      </svg>
+      <span>&uarr;</span>
+    </button>
+  </div>
+
+  <!-- Floating Utilities: Bottom-Right Vana Guide & Bag FAB -->
+  <div class="float-right">
+    <div class="quick-popover" id="quickPopover" hidden>
+      <button type="button" data-pop-action="compass">Find my pantry match</button>
+      <button type="button" data-pop-action="search">Quick product search</button>
+      <button type="button" data-pop-action="theme">Switch theme mood</button>
+      <button type="button" data-pop-action="passport">Journey passport</button>
+    </div>
+
+    <button type="button" class="vana-fab" id="vanaBtn" aria-label="Open Vana pantry guide" title="Ask Vana">
+      <svg class="vana-mascot" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+        <circle cx="28" cy="31" r="17" fill="var(--paper)" stroke="var(--brand-ink)" stroke-width="2.4"/>
+        <path class="vana-leaf" d="M28 15c-7-1-11-6-11-11 6 0 11 4 11 11Z" fill="var(--green)" stroke="var(--brand-ink)" stroke-width="1.8" stroke-linejoin="round"/>
+        <path class="vana-leaf" d="M28 15c7-1 11-6 11-11-6 0-11 4-11 11Z" fill="var(--gold)" stroke="var(--brand-ink)" stroke-width="1.8" stroke-linejoin="round"/>
+        <ellipse class="vana-eye" cx="22" cy="29" rx="2.1" ry="2.6" fill="var(--brand-ink)"/>
+        <ellipse class="vana-eye" cx="34" cy="29" rx="2.1" ry="2.6" fill="var(--brand-ink)"/>
+        <path d="M23 36c2.2 2.4 7.8 2.4 10 0" stroke="var(--brand-ink)" stroke-width="2.2" stroke-linecap="round"/>
+        <path class="vana-arm" d="M44 33c4-2 6-5 6-8" stroke="var(--brand-ink)" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      <span>Ask Vana</span>
+    </button>
+
+    <button type="button" class="bag-fab" id="bagFab" aria-label="Open your enquiry bag">
+      <span id="bagFabText">Enquiry bag</span>
+      <strong id="bagFabCount">0</strong>
+    </button>
+
+    <button type="button" class="compass-fab" id="quickFab" aria-label="Quick actions" aria-expanded="false">&#10022;</button>
+  </div>
+
+  <!-- Mobile Sticky Bottom Bar -->
+  <div class="mobile-bar">
+    <a href="tel:+917395993690">Call</a>
+    <a href="https://wa.me/917395993690?text=Hello%20AHARVANA!%20I%20would%20like%20to%20enquire%20about%20your%20products." target="_blank" rel="noopener noreferrer" class="wa-btn">WhatsApp</a>
+    <button type="button" id="mobileBagBtn">Bag (<span id="mobileBagCount">0</span>)</button>
+  </div>
+
+  <!-- Modals & Drawers -->
+  <div class="backdrop" id="backdrop" hidden></div>
+
+  <!-- Product Quick-Look Modal -->
+  <div class="modal" id="productModal" role="dialog" aria-modal="true" aria-labelledby="pmTitle" hidden>
+    <button type="button" class="modal-close" data-close-modal aria-label="Close">&times;</button>
+    <div class="pm-grid">
+      <div class="pm-photo"><img id="pmImg" src="" alt="" /></div>
+      <div class="pm-body">
+        <div class="eyebrow"><span class="eyebrow-dot"></span><span id="pmCat"></span></div>
+        <h3 id="pmTitle"></h3>
+        <p class="pm-desc" id="pmDesc"></p>
+        <ul class="pm-bullets" id="pmBullets"></ul>
+        <div class="pm-meta-note" id="pmPrep"></div>
+        <p class="pm-disclaimer">Contact us for current pack sizes, exact ingredients, allergen information, prices, and availability. Photo is an illustrative serving suggestion.</p>
+        <div class="pm-actions">
+          <div class="stepper">
+            <button type="button" id="pmMinus" aria-label="Decrease quantity">&minus;</button>
+            <span id="pmQty">1</span>
+            <button type="button" id="pmPlus" aria-label="Increase quantity">+</button>
+          </div>
+          <button type="button" class="btn btn-primary" id="pmAddBtn">Add to enquiry bag</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search Modal -->
+  <div class="modal modal-compact" id="searchModal" role="dialog" aria-modal="true" aria-label="Search products" hidden>
+    <button type="button" class="modal-close" data-close-modal aria-label="Close">&times;</button>
+    <div class="eyebrow"><span class="eyebrow-dot"></span>Quick Search</div>
+    <h3 class="modal-title">What are you <em class="serif-accent">looking for?</em></h3>
+    <input type="search" id="searchInput" class="search-field" placeholder="Search millet, laddu, idli, chutney, salt, dates..." />
+    <div class="search-results" id="searchResults"></div>
+  </div>
+
+  <!-- Theme Switcher Modal -->
+  <div class="modal modal-compact" id="themeModal" role="dialog" aria-modal="true" aria-label="Switch visual theme" hidden>
+    <button type="button" class="modal-close" data-close-modal aria-label="Close">&times;</button>
+    <div class="eyebrow"><span class="eyebrow-dot"></span>Visual Mood</div>
+    <h3 class="modal-title">Pick your <em class="serif-accent">ambience.</em></h3>
+    <div class="theme-options">
+      <button type="button" class="theme-card active" data-set-theme="heritage">
+        <span class="swatch-row"><i style="background:#faf7ef"></i><i style="background:#173a27"></i><i style="background:#a67936"></i></span>
+        <strong>Heritage Forest</strong>
+        <small>Aharvana's signature cream, deep forest green &amp; warm gold.</small>
+      </button>
+      <button type="button" class="theme-card" data-set-theme="golden">
+        <span class="swatch-row"><i style="background:#fff8ed"></i><i style="background:#c93624"></i><i style="background:#f6bd45"></i></span>
+        <strong>Golden Hour</strong>
+        <small>CampusCrave's sunlit cream, terracotta red &amp; marigold warmth.</small>
+      </button>
+    </div>
+  </div>
+
+  <!-- Explorer Passport Modal -->
+  <div class="modal modal-compact" id="passportModal" role="dialog" aria-modal="true" aria-label="Journey Passport" hidden>
+    <button type="button" class="modal-close" data-close-modal aria-label="Close">&times;</button>
+    <div class="eyebrow"><span class="eyebrow-dot"></span>Explorer Passport</div>
+    <h3 class="modal-title">Your AHARVANA <em class="serif-accent">journey.</em></h3>
+    <p class="section-sub">Optional local milestones stored only in your browser.</p>
+    <div class="passport-list" id="passportList"></div>
+    <button type="button" class="btn btn-outline btn-sm" id="resetPassportBtn">Reset progress</button>
+  </div>
+
+  <!-- Enquiry Bag Slide-Over Drawer -->
+  <aside class="drawer" id="bagDrawer" role="dialog" aria-modal="true" aria-label="Your enquiry bag" hidden>
+    <div class="drawer-head">
+      <div>
+        <div class="eyebrow"><span class="eyebrow-dot"></span>WhatsApp &amp; Phone Enquiry</div>
+        <h3>Your pantry <em class="serif-accent">bag.</em></h3>
+      </div>
+      <button type="button" class="modal-close static-close" data-close-modal aria-label="Close">&times;</button>
+    </div>
+    <div class="drawer-body" id="bagBody"></div>
+  </aside>
+
+  <!-- Vana On-Device Guide Drawer -->
+  <aside class="drawer" id="vanaDrawer" role="dialog" aria-modal="true" aria-label="Vana pantry guide" hidden>
+    <div class="drawer-head">
+      <div>
+        <div class="eyebrow"><span class="eyebrow-dot"></span>On-Device Mini-AI &middot; Private</div>
+        <h3>Ask <em class="serif-accent">Vana.</em></h3>
+      </div>
+      <div class="vana-head-actions">
+        <button type="button" class="vana-reset-btn" id="vanaResetBtn" title="Clear chat">Reset</button>
+        <button type="button" class="modal-close static-close" data-close-modal aria-label="Close">&times;</button>
+      </div>
+    </div>
+    <div class="drawer-body vana-body">
+      <div class="vana-chips" id="vanaChips">
+        <button type="button" data-q="How do I order?">How do I order?</button>
+        <button type="button" data-q="Breakfast ideas">Breakfast ideas</button>
+        <button type="button" data-q="Something naturally sweet">Naturally sweet</button>
+        <button type="button" data-q="FSSAI and location">FSSAI &amp; location</button>
+        <button type="button" data-q="My bag">My bag</button>
+        <button type="button" data-q="Founder story">Founder story</button>
+      </div>
+      <div class="vana-log" id="vanaLog"></div>
+      <form class="vana-form" id="vanaForm">
+        <input type="text" id="vanaInput" placeholder="Ask about millet, laddu, salt, FSSAI, prices..." />
+        <button type="submit" class="btn btn-primary btn-sm">Ask</button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- Toast & Confetti Layer -->
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+  <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+  <script src="vana-ai.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
