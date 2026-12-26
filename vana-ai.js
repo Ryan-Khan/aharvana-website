@@ -213,8 +213,8 @@
       regex: /\b(who are you|what are you|are you ai|are you real|what can you do|help)\b/,
       score: 8,
       reply: () => ({
-        text: "I'm Vana — a lightweight on-device smart assistant built right into this website (no external API or tracking). I understand typos, follow-up questions, product searches, and live actions like:\n• \"add 2 curry leaf laddu\"\n• \"switch to golden hour\"\n• \"show breakfast\"\n• \"is it vegan / nutty?\"\n• \"how do I order?\"",
-        chips: ["Show breakfast", "Switch to Golden Hour", "Add 1 sesame laddu"]
+        text: "I'm Vana — a lightweight on-device smart assistant built right into this website (no external API or tracking). I understand typos, follow-up questions, product searches, and live actions like:\n• \"add 2 curry leaf laddu\"\n• \"show breakfast\"\n• \"is it sweet / nutty?\"\n• \"how do I order?\"",
+        chips: ["Show breakfast", "Add 1 sesame laddu", "How do I order?"]
       })
     },
     {
@@ -329,16 +329,6 @@
     const tok = tokenize(clean);
 
     // ---- 1. LIVE ACTION COMMANDS ----
-    // Theme switching
-    if (/(switch|change|set|make|use|turn).*(golden|orange|red|warm|campus)|^golden(\s*hour)?$/.test(lc)) {
-      api.setTheme("golden");
-      return { text: "Switched the site theme to Golden Hour! Say \"heritage theme\" anytime to switch back to forest green.", chips: ["Heritage theme", "Open bag"] };
-    }
-    if (/(switch|change|set|make|use|turn).*(heritage|green|forest|original|default)|^heritage(\s*forest)?$/.test(lc)) {
-      api.setTheme("heritage");
-      return { text: "Back to Heritage Forest — AHARVANA's signature deep green, warm cream & gold!", chips: ["Golden Hour theme", "Show products"] };
-    }
-
     // Bag management
     if (/(clear|empty|reset)\s*(my\s*)?(bag|cart|list)/.test(lc)) {
       api.clearBag();
@@ -536,7 +526,7 @@
 
     // Smart clarifying fallback
     return {
-      text: "I didn't quite catch that — since I run 100% on-device with no external AI server, try asking about a product (millet, idli, laddu, chutney, dal, salt), ingredients/allergens, FSSAI & location, ordering, or commands like \"add 2 millet cereal\" or \"golden theme\".",
+      text: "I didn't quite catch that — since I run 100% on-device with no external AI server, try asking about a product (millet, idli, laddu, chutney, dal, salt), ingredients/allergens, FSSAI & location, ordering, or commands like \"add 2 millet cereal\" or \"show breakfast\".",
       chips: ["Recommend something", "How do I order?", "FSSAI & location", "Founder story"]
     };
   }

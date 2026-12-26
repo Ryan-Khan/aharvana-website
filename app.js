@@ -1,5 +1,5 @@
 /* ==========================================================
-   AHARVANA x CampusCrave — Interactive Application Logic
+   AHARVANA — Interactive Application Logic
    100% client-side, real AHARVANA product data, WhatsApp Enquiry Bag
    ========================================================== */
 
@@ -140,28 +140,37 @@ const PRODUCTS = [
 const FLAVOUR_SLIDES = [
   {
     id: "multi-millet-cereal",
+    cutout: "images/hero-bowl-cutout.png",
     ghost: "MILLET.",
     mood: "peach",
-    title: 'Start slow.<br /><em class="serif-accent">Feel steady.</em>',
+    num: "01 | 03",
+    micro: "THE BOWL THAT STARTED IT ALL",
+    title: "Steady mornings.<br />Brighter days.",
     desc: "A satisfying millet flakes breakfast bowl combining whole-grain goodness with roasted nuts, seeds, and dried fruits — with no added sugar.",
     cat: "Breakfast & meals",
     highlight: "No added sugar • Everyday bowl"
   },
   {
     id: "idli-dosa-premix",
+    cutout: "images/hero-dosa-cutout.png",
     ghost: "LENTIL.",
     mood: "sage",
-    title: 'Classic comfort.<br /><em class="serif-accent">Without rice.</em>',
-    desc: "Enjoy fluffy idlis and crisp dosas made with a thoughtful lentil-based premix — familiar South Indian breakfasts reimagined for everyday balance.",
+    num: "02 | 03",
+    micro: "CLASSIC TIFFIN, REIMAGINED",
+    title: "Classic comfort.<br />Without rice.",
+    desc: "Enjoy fluffy idlis and crisp golden dosas made with a thoughtful lentil-based premix — familiar South Indian mornings for everyday balance.",
     cat: "Breakfast & meals",
     highlight: "Rice-free • Lentil-based batter"
   },
   {
     id: "curry-almond-laddu",
+    cutout: "images/hero-laddu-cutout.png",
     ghost: "DATES.",
     mood: "ivory",
-    title: 'Sweetened by nature.<br /><em class="serif-accent">Not refined sugar.</em>',
-    desc: "Handmade curry leaves, almonds, and flax seeds rolled with dates for natural sweetness — a wholesome tea-time bite for every generation.",
+    num: "03 | 03",
+    micro: "TEA-TIME WITHOUT REFINED SUGAR",
+    title: "Sweetened by nature.<br />Zero shortcuts.",
+    desc: "Handmade curry leaves, toasted almonds, and flax seeds rolled with dates for natural sweetness — nourishing for every generation.",
     cat: "Wholesome snacks",
     highlight: "Dates-sweetened • Traditional laddu"
   }
@@ -313,14 +322,11 @@ function updateBadgeUI() {
   }).join("");
 }
 
-/* Theme management */
-function applyTheme(theme, silent = false) {
-  const valid = theme === "golden" ? "golden" : "heritage";
-  document.documentElement.setAttribute("data-theme", valid);
-  localStorage.setItem("aharvana-theme", valid);
-  $("#metaThemeColor").setAttribute("content", valid === "golden" ? "#c93624" : "#173a27");
-  $$(".theme-card").forEach(c => c.classList.toggle("active", c.dataset.setTheme === valid));
-  if (!silent) toast(`Theme switched to ${valid === "golden" ? "Golden Hour" : "Heritage Forest"}`);
+/* Always use AHARVANA's signature Heritage Forest theme */
+function applyTheme() {
+  document.documentElement.setAttribute("data-theme", "heritage");
+  try { localStorage.removeItem("aharvana-theme"); } catch {}
+  $("#metaThemeColor").setAttribute("content", "#173a27");
 }
 
 /* Bag / Enquiry List */
@@ -512,14 +518,22 @@ function setSlide(idx) {
   const stage = $("#flavour-stage");
   stage.dataset.mood = s.mood;
   $("#stageGhost").textContent = s.ghost;
+  if ($("#stageSlideNum")) $("#stageSlideNum").textContent = s.num;
+  if ($("#stageMicro")) $("#stageMicro").textContent = s.micro;
   $("#stageTitle").innerHTML = s.title;
   $("#stageDesc").textContent = s.desc;
   $("#stageCategory").textContent = s.cat;
   $("#stageHighlight").textContent = s.highlight;
   const img = $("#stageImg");
   img.style.opacity = "0";
-  setTimeout(() => { img.src = p.image; img.alt = p.name; img.style.opacity = "1"; }, 140);
-  $$(".stage-tab").forEach((t, i) => {
+  img.style.transform = "scale(0.92) rotate(5deg)";
+  setTimeout(() => {
+    img.src = s.cutout || p.image;
+    img.alt = p.name;
+    img.style.opacity = "1";
+    img.style.transform = "";
+  }, 150);
+  $$(".stage-thumb").forEach((t, i) => {
     t.classList.toggle("active", i === currentSlide);
     t.setAttribute("aria-selected", String(i === currentSlide));
   });
@@ -923,10 +937,9 @@ function initMotion() {
   const backTop = $("#backTopBtn");
   const heroWord = $("#heroWord");
   const heroMain = $("#heroParallax");
-  const heroStamp = $(".hero-stamp");
-  const satTop = $(".hero-sat-top");
-  const satBot = $(".hero-sat-bottom");
-  const satMini = $(".hero-sat-mini");
+  const heroStamp = $("#heroStamp");
+  const posterLeft = $("#posterLeft");
+  const posterRight = $("#posterRight");
   const stagePhoto = $("#stagePhotoWrap");
   const stageGhost = $("#stageGhost");
   const marqueeTrack = $(".marquee-track");
@@ -958,41 +971,40 @@ function initMotion() {
     ring.style.strokeDashoffset = String(circ * (1 - pct));
     if (scrollLine) scrollLine.style.transform = `scaleX(${pct.toFixed(4)})`;
     backTop.classList.toggle("show", pct > 0.04);
+    $(".float-right")?.classList.toggle("show", sy > 240);
 
     if (!reduced) {
-      // 1. Hero cinematic split-exit parallax
+      // 1. Poster hero cinematic depth scrub (wordmark rises & fades, centerpiece drops/scales, edges glide outward!)
       const hp = Math.min(1.4, Math.max(0, smoothY / 820));
       if (heroWord) {
-        heroWord.style.transform = `translate(-50%, calc(-50% - ${smoothY * 0.22}px)) scale(${(1 + hp * 0.12).toFixed(3)})`;
-        heroWord.style.letterSpacing = `${(-0.055 + hp * 0.06).toFixed(4)}em`;
-        heroWord.style.opacity = String(Math.max(0.12, 1 - hp * 0.72));
+        heroWord.style.transform = `translate(-50%, calc(-50% - ${smoothY * 0.24}px)) scale(${(1 + hp * 0.08).toFixed(3)})`;
+        heroWord.style.opacity = String(Math.max(0.22, 1 - hp * 0.65));
+      }
+      if (heroMain) {
+        heroMain.style.transform = `translateX(-50%) translateY(${(smoothY * 0.14).toFixed(1)}px) scale(${(1 - hp * 0.08).toFixed(3)})`;
       }
       if (heroStamp) {
-        heroStamp.style.transform = `translate3d(${(hp * 36).toFixed(1)}px, ${(hp * -42).toFixed(1)}px, 0) rotate(${(smoothY * 0.22).toFixed(1)}deg)`;
+        heroStamp.style.transform = `rotate(${(smoothY * 0.24).toFixed(1)}deg)`;
       }
-      if (satTop) {
-        satTop.style.transform = `translate3d(${(-hp * 58).toFixed(1)}px, ${(-hp * 66 + Math.sin(performance.now() / 1200) * 6).toFixed(1)}px, 0) rotate(${(-hp * 12).toFixed(1)}deg)`;
+      if (posterLeft) {
+        posterLeft.style.transform = `translate3d(${(-hp * 72).toFixed(1)}px, ${(-hp * 40).toFixed(1)}px, 0) rotate(${(9 - hp * 16).toFixed(1)}deg)`;
       }
-      if (satBot) {
-        satBot.style.transform = `translate3d(${(hp * 54).toFixed(1)}px, ${(hp * 48 + Math.cos(performance.now() / 1400) * 6).toFixed(1)}px, 0) rotate(${(hp * 14).toFixed(1)}deg)`;
-      }
-      if (satMini) {
-        satMini.style.transform = `translate3d(${(-hp * 36).toFixed(1)}px, ${(hp * 42 + Math.sin(performance.now() / 1600) * 5).toFixed(1)}px, 0) rotate(${(-hp * 18).toFixed(1)}deg)`;
+      if (posterRight) {
+        posterRight.style.transform = `translate3d(${(hp * 72).toFixed(1)}px, ${(-hp * 48).toFixed(1)}px, 0) rotate(${(-10 + hp * 16).toFixed(1)}deg)`;
       }
       // Reset nav active dot cleanly when scrolled right back to the hero top
       if (sy < 320) $$(".nav-link").forEach(a => a.classList.remove("active"));
 
-      // 2. Flavour Stage horizontal ghost drift + 3D perspective product spotlight
+      // 2. Flavour Stage horizontal ghost glide + 3D perspective cutout spotlight
       const sr = $("#flavour-stage").getBoundingClientRect();
-      if (sr.top < window.innerHeight + 120 && sr.bottom > -120) {
+      if (sr.top < window.innerHeight + 140 && sr.bottom > -140) {
         const p = (window.innerHeight - sr.top) / (window.innerHeight + sr.height);
-        const shiftX = (0.5 - p) * 260;
-        if (stageGhost) stageGhost.style.transform = `translate3d(${shiftX.toFixed(1)}px, -50%, 0)`;
+        const shiftX = (0.5 - p) * 280;
+        if (stageGhost) stageGhost.style.transform = `translate3d(calc(-50% + ${shiftX.toFixed(1)}px), -50%, 0)`;
         if (stagePhoto) {
-          const rotY = (p - 0.5) * 18;
-          const rotZ = (p - 0.5) * 8;
+          const rotZ = (p - 0.5) * 14;
           const sc = 0.92 + Math.sin(Math.min(1, Math.max(0, p)) * Math.PI) * 0.12;
-          stagePhoto.style.transform = `perspective(1000px) translate3d(0, ${((0.5 - p) * 68).toFixed(1)}px, 0) rotateY(${rotY.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+          stagePhoto.style.transform = `translate3d(0, ${((0.5 - p) * 64).toFixed(1)}px, 0) rotate(${rotZ.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
         }
       }
 
@@ -1066,9 +1078,11 @@ function initMotion() {
       hero.style.setProperty("--pointer-y", `${py}%`);
       const ax = (e.clientX - r.left) / r.width - 0.5;
       const ay = (e.clientY - r.top) / r.height - 0.5;
-      if (heroMain) heroMain.style.transform = `translate3d(${ax * 20}px, ${ay * 14}px, 0) rotateY(${ax * 8}deg) rotateX(${-ay * 6}deg)`;
+      if (heroMain && window.scrollY < 160) {
+        heroMain.style.transform = `translateX(calc(-50% + ${(ax * 18).toFixed(1)}px)) translateY(${(ay * 10).toFixed(1)}px) rotate(${(ax * 2).toFixed(2)}deg)`;
+      }
     });
-    hero.addEventListener("pointerleave", () => { if (heroMain) heroMain.style.transform = ""; });
+    hero.addEventListener("pointerleave", () => { if (heroMain && window.scrollY < 160) heroMain.style.transform = "translateX(-50%)"; });
 
     if (bcard) {
       bcard.addEventListener("pointermove", e => {
@@ -1106,7 +1120,7 @@ function initMotion() {
 /* Boot */
 document.addEventListener("DOMContentLoaded", () => {
   $("#yearNow").textContent = new Date().getFullYear();
-  applyTheme(localStorage.getItem("aharvana-theme") || "heritage", true);
+  applyTheme();
   renderProducts();
   renderMoments();
   renderCompass();
@@ -1115,7 +1129,7 @@ document.addEventListener("DOMContentLoaded", () => {
   updateBadgeUI();
   renderSearch("");
   appendVanaMsg({
-    text: "Vanakkam! I'm Vana — AHARVANA's on-device mini-AI. I understand typos, follow-up questions, and live actions like \"add 2 millet cereal\", \"switch to golden hour\", or \"is curry leaf laddu sweet?\"",
+    text: "Vanakkam! I'm Vana — AHARVANA's on-device mini-AI. I understand typos, follow-up questions, and live actions like \"add 2 millet cereal\", \"show breakfast\", or \"is curry leaf laddu sweet?\"",
     chips: ["Recommend something", "Breakfast ideas", "How do I order?"]
   }, "bot");
   initMotion();
@@ -1136,8 +1150,10 @@ document.addEventListener("DOMContentLoaded", () => {
   $$(".cat-tile").forEach(t => t.addEventListener("click", () => setFilter(t.dataset.catTile)));
   $("#sortSelect").addEventListener("change", e => { activeSort = e.target.value; renderProducts(); });
 
-  // Flavour Stage
-  $$(".stage-tab").forEach(t => t.addEventListener("click", () => setSlide(Number(t.dataset.slide))));
+  // Flavour Stage (thumb pills + prev/next arrows)
+  $$(".stage-thumb").forEach(t => t.addEventListener("click", () => setSlide(Number(t.dataset.slide))));
+  $("#stagePrev")?.addEventListener("click", () => setSlide(currentSlide - 1));
+  $("#stageNext")?.addEventListener("click", () => setSlide(currentSlide + 1));
   $("#stageAddBtn").addEventListener("click", () => addToBag(FLAVOUR_SLIDES[currentSlide].id, 1));
   $("#stageDetailBtn").addEventListener("click", () => openProductModal(FLAVOUR_SLIDES[currentSlide].id));
   $("#stagePhotoWrap").addEventListener("click", () => openProductModal(FLAVOUR_SLIDES[currentSlide].id));
@@ -1158,8 +1174,6 @@ document.addEventListener("DOMContentLoaded", () => {
   $("#clueInput").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); runClue(); } });
 
   // Overlays & controls
-  $("#themeBtn").addEventListener("click", () => openOverlay("#themeModal"));
-  $$(".theme-card").forEach(c => c.addEventListener("click", () => { applyTheme(c.dataset.setTheme); closeAllOverlays(); }));
   $("#searchBtn").addEventListener("click", () => { openOverlay("#searchModal"); setTimeout(() => $("#searchInput").focus(), 40); });
   $("#searchInput").addEventListener("input", e => renderSearch(e.target.value));
   $("#passportBtn").addEventListener("click", () => openOverlay("#passportModal"));
@@ -1220,7 +1234,6 @@ document.addEventListener("DOMContentLoaded", () => {
     $("#quickPopover").hidden = true;
     if (act === "compass") $("#compass").scrollIntoView({ behavior: "smooth" });
     else if (act === "search") { openOverlay("#searchModal"); setTimeout(() => $("#searchInput").focus(), 40); }
-    else if (act === "theme") openOverlay("#themeModal");
     else if (act === "passport") openOverlay("#passportModal");
   }));
 

@@ -19,8 +19,9 @@
   <!-- Top announcement strip -->
   <div class="topbar">
     <div class="topbar-inner">
-      <span>Traditional recipes &middot; 100% all-natural &middot; Villupuram, Tamil Nadu &middot; FSSAI Lic. No. 22425374000354</span>
-      <button type="button" class="topbar-link" data-scroll="#compass">Find your match &rarr;</button>
+      <span class="topbar-spacer" aria-hidden="true"></span>
+      <span class="topbar-center">Wholesome food. Rooted in tradition. <button type="button" class="topbar-link" data-scroll="#compass">Find your match &#8599;</button></span>
+      <span class="topbar-right">Villupuram, TN &middot; FSSAI 22425374000354</span>
     </div>
   </div>
 
@@ -44,9 +45,6 @@
       </nav>
 
       <div class="nav-actions">
-        <button type="button" class="icon-btn" id="themeBtn" aria-label="Switch visual theme" title="Theme">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
-        </button>
         <button type="button" class="icon-btn" id="searchBtn" aria-label="Search products" title="Search">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
         </button>
@@ -79,74 +77,95 @@
   </header>
 
   <main>
-    <!-- 1. Campaign Hero -->
-    <section class="campaign-hero" id="home">
+    <!-- 1. Full-Bleed Centered Poster Hero -->
+    <section class="poster-hero" id="home">
+      <!-- Live ambient background: drifting warm orbs, slow rotating orbital rings & floating golden motes -->
       <div class="hero-glow" aria-hidden="true"></div>
-      <div class="hero-pattern" aria-hidden="true"></div>
-      <div class="hero-giant-word" id="heroWord" aria-hidden="true">PURE<span>.</span></div>
+      <div class="live-bg" aria-hidden="true">
+        <span class="bg-orb orb-1"></span>
+        <span class="bg-orb orb-2"></span>
+        <span class="bg-orb orb-3"></span>
+        <svg class="bg-rings" viewBox="0 0 1200 720" fill="none">
+          <circle cx="600" cy="360" r="300" stroke="currentColor" stroke-width="1" stroke-dasharray="3 9"/>
+          <circle cx="600" cy="360" r="430" stroke="currentColor" stroke-width="0.9"/>
+          <circle cx="600" cy="360" r="560" stroke="currentColor" stroke-width="0.8" stroke-dasharray="6 14"/>
+          <circle class="ring-dot" cx="900" cy="360" r="4.5" fill="currentColor"/>
+          <circle class="ring-dot" cx="170" cy="360" r="3.5" fill="currentColor"/>
+        </svg>
+        <span class="bg-mote mote-1"></span>
+        <span class="bg-mote mote-2"></span>
+        <span class="bg-mote mote-3"></span>
+        <span class="bg-mote mote-4"></span>
+        <span class="bg-mote mote-5"></span>
+        <span class="bg-mote mote-6"></span>
+      </div>
 
-      <div class="container hero-grid">
-        <div class="hero-copy reveal-now">
-          <div class="eyebrow"><span class="eyebrow-dot"></span>Villupuram, Tamil Nadu &middot; Est. with purpose</div>
-          <h1 class="hero-title">
-            Wholesome food.
-            <em class="serif-accent">Rooted in tradition.</em>
-          </h1>
-          <p class="hero-lead">
-            Thoughtfully made South Indian whole foods crafted from millets, lentils, nuts, seeds, and heritage botanicals. Pure everyday nourishment — from children to older adults.
-          </p>
-          <div class="hero-ctas">
-            <a href="#products" class="btn btn-primary" data-cursor="action">Explore the pantry</a>
-            <button type="button" class="btn btn-outline" id="heroAskVana" data-cursor="action">Not sure? Ask Vana</button>
-          </div>
-          <div class="hero-trust-row">
-            <span class="trust-chip">100% all-natural</span>
-            <span class="trust-chip">No refined sugar</span>
-            <span class="trust-chip">WhatsApp &amp; phone ordering</span>
-          </div>
-        </div>
+      <!-- Top micro corner captions -->
+      <div class="poster-top-meta">
+        <span>WHOLE FOOD. TIMELESS RECIPES. YOUR TABLE.</span>
+        <span>100% ALL-NATURAL. NO REFINED SUGAR.</span>
+      </div>
 
-        <div class="hero-visual" id="heroVisual">
-          <!-- Soft ambient pedestal halo -->
-          <div class="hero-halo" aria-hidden="true"></div>
+      <!-- Giant edge-to-edge solid wordmark behind centerpiece -->
+      <h1 class="poster-wordmark" id="heroWord" aria-label="PURE. AHARVANA Whole Foods">
+        <span>PURE</span><i class="poster-dot">.</i>
+      </h1>
 
-          <!-- Rotating circular stamp (cleanly spaced, zero overlap) -->
-          <div class="hero-stamp" aria-hidden="true">
+      <!-- Left bleed-in cutout (Dates & Curry Leaf Laddu) -->
+      <button type="button" class="poster-edge poster-edge-left" id="posterLeft" data-cursor="photo" data-open-product="curry-almond-laddu" aria-label="View Curry Leaves & Almonds Laddu">
+        <span class="edge-float edge-float-l">
+          <img src="images/hero-laddu-cutout.png" alt="Curry leaves and almonds laddu" />
+          <span class="food-tag food-tag-left"><i></i>Dates-sweetened</span>
+        </span>
+      </button>
+
+      <!-- Right bleed-in cutout (Idli & Dosa) + Rotating gold stamp -->
+      <div class="poster-edge poster-edge-right" id="posterRight">
+        <span class="edge-float edge-float-r">
+          <button type="button" class="poster-edge-btn" data-cursor="photo" data-open-product="idli-dosa-premix" aria-label="View No Rice Idli & Dosa Premix">
+            <img src="images/hero-dosa-cutout.png" alt="No rice lentil idli and crispy dosa" />
+          </button>
+          <span class="food-tag food-tag-right"><i></i>No rice &middot; Lentil</span>
+          <div class="hero-stamp poster-stamp" id="heroStamp" aria-hidden="true">
             <svg viewBox="0 0 180 180" class="stamp-ring">
               <defs><path id="stampPath" d="M 90,90 m -66,0 a 66,66 0 1,1 132,0 a 66,66 0 1,1 -132,0"/></defs>
               <text textLength="402"><textPath href="#stampPath" startOffset="0%">PURE INGREDIENTS &bull; ALL-NATURAL &bull; VILLUPURAM &bull; </textPath></text>
             </svg>
-            <span class="stamp-core">FSSAI<br/><strong>Verified</strong></span>
+            <span class="stamp-core">&#10035;</span>
           </div>
-
-          <!-- Main floating pop-out centerpiece (zero boxy frame!) -->
-          <button type="button" class="hero-pop-main" id="heroParallax" data-cursor="photo" data-open-product="multi-millet-cereal" aria-label="Inspect Multi-Millet Cereal">
-            <span class="hero-pop-shadow" aria-hidden="true"></span>
-            <img src="images/hero-spread.png" alt="AHARVANA terracotta bowl of multi-millet cereal and curry-leaf laddus" class="hero-pop-img" />
-            <span class="hero-pop-pill">Multi-Millet Cereal &middot; No added sugar</span>
-          </button>
-
-          <!-- Floating circular dish pop-outs (CampusCrave depth style, zero box overlap!) -->
-          <button type="button" class="hero-sat hero-sat-top" data-cursor="photo" data-open-product="curry-almond-laddu" aria-label="Inspect Curry Leaves & Almonds Laddu">
-            <img src="images/curry-almond-laddu.png" alt="Curry leaves and almonds laddu" />
-            <span>Dates Laddu</span>
-          </button>
-
-          <button type="button" class="hero-sat hero-sat-bottom" data-cursor="photo" data-open-product="idli-dosa-premix" aria-label="Inspect No Rice Idli & Dosa Premix">
-            <img src="images/idli-dosa-premix.png" alt="No rice lentil idli and dosa" />
-            <span>No-Rice Idli</span>
-          </button>
-
-          <button type="button" class="hero-sat hero-sat-mini" data-cursor="photo" data-open-product="moringa-sea-salt" aria-label="Inspect Moringa & Kuppaimeni Infused Sea Salt">
-            <img src="images/moringa-sea-salt.png" alt="Moringa and kuppaimeni infused sea salt" />
-          </button>
-        </div>
+        </span>
       </div>
 
-      <a href="#promise" class="scroll-cue" aria-label="Scroll to ingredient commitments">
-        <span class="scroll-cue-pill"><i class="scroll-cue-dot"></i></span>
-        <span>Scroll to taste</span>
-      </a>
+      <!-- Massive centerpiece cutout bowl overlapping PURE. -->
+      <button type="button" class="poster-centerpiece" id="heroParallax" data-cursor="photo" data-open-product="multi-millet-cereal" aria-label="Inspect Multi-Millet Cereal">
+        <span class="center-float">
+          <img src="images/hero-bowl-cutout.png" alt="AHARVANA terracotta bowl of multi-millet cereal with almonds, pumpkin seeds, and dates" />
+          <span class="food-tag food-tag-bowl"><i></i>100% Whole Millet</span>
+        </span>
+      </button>
+
+      <!-- Bottom 3-column poster anchor bar -->
+      <div class="poster-bottom">
+        <div class="poster-bl">
+          <small>NOT JUST FOOD. YOUR DAILY NOURISHMENT.</small>
+          <div class="poster-tagline">
+            <strong>Rooted in</strong>
+            <em class="serif-accent">tradition.</em>
+          </div>
+        </div>
+
+        <div class="poster-bc">
+          <a href="#products" class="btn btn-primary poster-cta" data-cursor="action">Explore the pantry &#8599;</a>
+        </div>
+
+        <div class="poster-br">
+          <small>MULTI-MILLET CEREAL</small>
+          <div class="poster-callout">
+            <strong>Pure</strong>
+            <span>/ no added sugar.</span>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- 2. Ingredient Commitments Strip -->
@@ -171,39 +190,62 @@
       </div>
     </section>
 
-    <!-- 3. Flavour Stage (CampusCrave Mood Switcher tailored to Aharvana) -->
+    <!-- 3. Flavour Stage (Full-Bleed Interactive Billboard Spotlight) -->
     <section class="flavour-stage" id="flavour-stage" data-mood="peach">
+      <div class="stage-bg-arcs" aria-hidden="true">
+        <span class="stage-arc-ring"></span>
+        <span class="stage-focus-dot"></span>
+      </div>
       <div class="stage-ghost" id="stageGhost" aria-hidden="true">MILLET.</div>
-      <div class="container stage-grid">
-        <div class="stage-copy reveal">
-          <div class="eyebrow"><span class="eyebrow-dot"></span>Signature Spotlight</div>
-          <h2 class="section-title" id="stageTitle">Start slow.<br /><em class="serif-accent">Feel steady.</em></h2>
-          <p class="stage-desc" id="stageDesc">A satisfying millet flakes breakfast bowl combining whole-grain goodness with roasted nuts, seeds, and dried fruits — with no added sugar.</p>
-          <div class="stage-meta">
-            <span class="stage-tag" id="stageCategory">Breakfast &amp; meals</span>
-            <span class="stage-note" id="stageHighlight">No added sugar &bull; Everyday bowl</span>
+
+      <div class="container stage-shell">
+        <div class="stage-top-head reveal">
+          <div class="eyebrow"><span class="eyebrow-dot"></span>Three moods &middot; One honest kitchen</div>
+          <h2 class="stage-super-title">A little more tradition.<br />A lot more <em class="serif-accent">you.</em></h2>
+        </div>
+
+        <div class="stage-grid">
+          <div class="stage-copy reveal">
+            <span class="stage-slide-num" id="stageSlideNum">01 | 03</span>
+            <span class="stage-micro" id="stageMicro">THE BOWL THAT STARTED IT ALL</span>
+            <h3 class="stage-headline" id="stageTitle">Steady mornings.<br />Brighter days.</h3>
+            <p class="stage-desc" id="stageDesc">A satisfying millet flakes breakfast bowl combining whole-grain goodness with roasted nuts, seeds, and dried fruits — with no added sugar.</p>
+            <div class="stage-meta">
+              <span class="stage-tag" id="stageCategory">Breakfast &amp; meals</span>
+              <span class="stage-note" id="stageHighlight">No added sugar &bull; Everyday bowl</span>
+            </div>
+            <div class="stage-actions">
+              <button type="button" class="btn btn-primary" id="stageAddBtn" data-cursor="action">Add to enquiry bag +</button>
+              <button type="button" class="btn btn-outline" id="stageDetailBtn" data-cursor="action">View details</button>
+            </div>
           </div>
-          <div class="stage-actions">
-            <button type="button" class="btn btn-primary" id="stageAddBtn" data-cursor="action">Add to enquiry bag</button>
-            <button type="button" class="btn btn-outline" id="stageDetailBtn" data-cursor="action">View details</button>
-          </div>
-          <div class="stage-tabs" role="tablist" aria-label="Featured dishes">
-            <button type="button" class="stage-tab active" role="tab" aria-selected="true" data-slide="0">01 Multi-Millet Cereal</button>
-            <button type="button" class="stage-tab" role="tab" aria-selected="false" data-slide="1">02 No Rice Idli &amp; Dosa</button>
-            <button type="button" class="stage-tab" role="tab" aria-selected="false" data-slide="2">03 Curry Leaf Laddu</button>
+
+          <div class="stage-visual">
+            <button type="button" class="stage-cutout-wrap" id="stagePhotoWrap" data-cursor="photo" aria-label="View featured dish details">
+              <img id="stageImg" src="images/hero-bowl-cutout.png" alt="Multi-Millet Cereal" />
+            </button>
           </div>
         </div>
 
-        <div class="stage-visual">
-          <div class="stage-orb" aria-hidden="true"></div>
-          <figure class="stage-photo-wrap" id="stagePhotoWrap" data-cursor="photo">
-            <img id="stageImg" src="images/multi-millet-cereal.png" alt="Multi-Millet Cereal" />
-          </figure>
+        <div class="stage-bottom-bar">
+          <button type="button" class="circle-btn" id="stagePrev" aria-label="Previous featured dish">&larr;</button>
+          <div class="stage-thumb-tabs" role="tablist" aria-label="Featured dishes">
+            <button type="button" class="stage-thumb active" role="tab" aria-selected="true" data-slide="0">
+              <img src="images/hero-bowl-cutout.png" alt="" /><span>Millet</span>
+            </button>
+            <button type="button" class="stage-thumb" role="tab" aria-selected="false" data-slide="1">
+              <img src="images/hero-dosa-cutout.png" alt="" /><span>Idli &amp; Dosa</span>
+            </button>
+            <button type="button" class="stage-thumb" role="tab" aria-selected="false" data-slide="2">
+              <img src="images/hero-laddu-cutout.png" alt="" /><span>Dates Laddu</span>
+            </button>
+          </div>
+          <button type="button" class="circle-btn" id="stageNext" aria-label="Next featured dish">&rarr;</button>
         </div>
       </div>
     </section>
 
-    <!-- 4. Curved Craft Moments Arc (CampusCrave draggable photo arc) -->
+    <!-- 4. Curved Craft Moments Arc -->
     <section class="moments-section" id="craft-moments">
       <div class="container moments-head reveal">
         <div class="eyebrow"><span class="eyebrow-dot"></span>Inside the craft</div>
@@ -235,7 +277,7 @@
       </div>
     </div>
 
-    <!-- 6. Taste Compass (CampusCrave Taste Lab adapted for real Aharvana catalog) -->
+    <!-- 6. Taste Compass (Interactive Matcher) -->
     <section class="compass-section" id="compass">
       <div class="container compass-grid">
         <div class="compass-left reveal">
@@ -520,7 +562,6 @@
     <div class="quick-popover" id="quickPopover" hidden>
       <button type="button" data-pop-action="compass">Find my pantry match</button>
       <button type="button" data-pop-action="search">Quick product search</button>
-      <button type="button" data-pop-action="theme">Switch theme mood</button>
       <button type="button" data-pop-action="passport">Journey passport</button>
     </div>
 
@@ -586,25 +627,6 @@
     <h3 class="modal-title">What are you <em class="serif-accent">looking for?</em></h3>
     <input type="search" id="searchInput" class="search-field" placeholder="Search millet, laddu, idli, chutney, salt, dates..." />
     <div class="search-results" id="searchResults"></div>
-  </div>
-
-  <!-- Theme Switcher Modal -->
-  <div class="modal modal-compact" id="themeModal" role="dialog" aria-modal="true" aria-label="Switch visual theme" hidden>
-    <button type="button" class="modal-close" data-close-modal aria-label="Close">&times;</button>
-    <div class="eyebrow"><span class="eyebrow-dot"></span>Visual Mood</div>
-    <h3 class="modal-title">Pick your <em class="serif-accent">ambience.</em></h3>
-    <div class="theme-options">
-      <button type="button" class="theme-card active" data-set-theme="heritage">
-        <span class="swatch-row"><i style="background:#faf7ef"></i><i style="background:#173a27"></i><i style="background:#a67936"></i></span>
-        <strong>Heritage Forest</strong>
-        <small>Aharvana's signature cream, deep forest green &amp; warm gold.</small>
-      </button>
-      <button type="button" class="theme-card" data-set-theme="golden">
-        <span class="swatch-row"><i style="background:#fff8ed"></i><i style="background:#c93624"></i><i style="background:#f6bd45"></i></span>
-        <strong>Golden Hour</strong>
-        <small>CampusCrave's sunlit cream, terracotta red &amp; marigold warmth.</small>
-      </button>
-    </div>
   </div>
 
   <!-- Explorer Passport Modal -->

@@ -13,13 +13,12 @@ This is my **first client website project** — transforming a static enquiry br
   - Uses AHARVANA's **original botanical tree emblem, serif wordmark, real product photography, and official downloadable business card**.
   - Features founder **S. Hemamalini's** story, the 4 natural ingredient commitments, all 7 everyday wellbeing pillars, honest allergen/label notes, and Villupuram contact details.
 
-- **Two Switchable Editorial Themes**
-  - **Heritage Forest** *(default)* — warm cream, deep forest green, terracotta brown & antique gold.
-  - **Golden Hour** — sunlit cream, warm terracotta red & marigold accents.
+- **Signature AHARVANA Identity (Heritage Forest)**
+  - Cohesive warm cream, deep forest green, terracotta brown & antique gold palette anchored directly to AHARVANA's brand card.
 
 - **Rich 60fps Scroll & Motion System (Zero Dependencies)**
+  - Full-bleed centered poster hero featuring **bespoke isolated studio food renders** (terracotta Multi-Millet Cereal centerpiece, Curry Leaf & Almond Laddus left edge, crispy Dosa & fluffy Idli right edge) overlapping a massive **`PURE.`** wordmark with scroll-exit parallax and spinning gold FSSAI stamp.
   - Sticky top scroll-progress bar & bottom-left circular SVG *Back to top* ring.
-  - Floating borderless hero dish pop-outs with morphing organic centerpiece, diagonal scroll-exit parallax, spinning FSSAI stamp, and pointer-follow radial glow.
   - **Flavour Stage** — 3-slide mood switcher with horizontal ghost-word drift and 3D perspective spotlight.
   - **Craft Moments** — draggable curved photo arc with live parabolic card geometry.
   - **Kinetic Marquee Ribbon** that reacts to scroll velocity.
@@ -35,7 +34,7 @@ This is my **first client website project** — transforming a static enquiry br
 
 - **Vana — On-Device Mini-AI Guide (`vana-ai.js`)**
   - Runs 100% client-side with zero API keys, zero network requests, and instant offline replies.
-  - Includes **Levenshtein typo tolerance**, synonym expansion, weighted intent scoring, **multi-turn follow-up memory** (e.g. *"add 2 milet cereel"* → *"is it sweet?"*), inline clickable product cards (`View` / `+ Add`), and live site actions (add/remove/clear bag, open bag, filter sections, switch themes).
+  - Includes **Levenshtein typo tolerance**, synonym expansion, weighted intent scoring, **multi-turn follow-up memory** (e.g. *"add 2 milet cereel"* → *"is it sweet?"*), inline clickable product cards (`View` / `+ Add`), and live site actions (add/remove/clear bag, open bag, filter sections).
 
 ---
 
