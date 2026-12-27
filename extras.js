@@ -481,6 +481,7 @@
     const applyLang = lang => {
       current = lang;
       document.documentElement.classList.toggle("lang-ta", lang === "ta");
+      btn.classList.toggle("is-ta", lang === "ta");
       btn.querySelectorAll(".lang-opt").forEach(sp => sp.classList.toggle("active", sp.dataset.lang === lang));
       Object.entries(TA_TEXT).forEach(([sel, taHtml]) => {
         const el = document.querySelector(sel);
@@ -559,10 +560,23 @@
     window.AharvanaExtras.getLang = () => current;
     try { current = localStorage.getItem("aharvana-lang") || "en"; } catch {}
     if (current === "ta") applyLang("ta");
+    let switchTimer = null;
     btn.addEventListener("click", () => {
-      current = current === "en" ? "ta" : "en";
-      applyLang(current);
-      bridge.toast(current === "ta" ? "தமிழ் மொழி மாற்றப்பட்டது" : "Switched to English");
+      const next = current === "en" ? "ta" : "en";
+      clearTimeout(switchTimer);
+      // Slide the pill knob immediately while smoothly fading text out
+      btn.classList.toggle("is-ta", next === "ta");
+      btn.querySelectorAll(".lang-opt").forEach(sp => sp.classList.toggle("active", sp.dataset.lang === next));
+      document.documentElement.classList.add("lang-switching");
+      switchTimer = setTimeout(() => {
+        applyLang(next);
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            document.documentElement.classList.remove("lang-switching");
+          });
+        });
+        bridge.toast(next === "ta" ? "தமிழ் மொழி மாற்றப்பட்டது" : "Switched to English");
+      }, 210);
     });
   }
 

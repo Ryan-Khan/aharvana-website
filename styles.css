@@ -1361,16 +1361,47 @@ html.lang-ta .poster-top-meta,
 html.lang-ta .stage-micro,
 html.lang-ta .stage-scroll-hint { text-transform: none !important; }
 .lang-toggle {
-  display: inline-flex; align-items: center; gap: 2px; padding: 3px;
+  position: relative;
+  display: inline-flex; align-items: center; gap: 0; padding: 3px;
   border-radius: 99px; border: 1.5px solid var(--line); background: var(--cream);
-  transition: border-color 0.25s var(--ease-lux);
+  transition: border-color 0.25s var(--ease-lux), box-shadow 0.28s var(--ease-lux);
 }
-.lang-toggle:hover { border-color: var(--primary); }
+.lang-toggle:hover { border-color: var(--primary); box-shadow: 0 6px 16px rgba(23, 58, 39, 0.1); }
+.lang-toggle::before {
+  content: ""; position: absolute; top: 3px; left: 3px; bottom: 3px;
+  width: calc(50% - 3px); border-radius: 99px; background: var(--primary);
+  box-shadow: 0 4px 10px rgba(23, 58, 39, 0.24);
+  transform: translateX(0);
+  transition: transform 0.38s var(--ease-spring);
+  pointer-events: none;
+}
+html.lang-ta .lang-toggle::before,
+.lang-toggle.is-ta::before { transform: translateX(100%); }
 .lang-opt {
-  padding: 4px 8px; border-radius: 99px; font-size: 10.5px; font-weight: 800;
-  color: var(--muted); transition: background 0.24s var(--ease-lux), color 0.24s var(--ease-lux);
+  position: relative; z-index: 1;
+  min-width: 44px; text-align: center;
+  padding: 4px 9px; border-radius: 99px; font-size: 10.5px; font-weight: 800;
+  color: var(--muted); background: transparent !important;
+  transition: color 0.28s var(--ease-lux);
 }
-.lang-opt.active { background: var(--primary); color: #fffdf7; }
+.lang-opt.active { color: #fffdf7; background: transparent !important; }
+
+/* Smooth full-page crossfade & subtle lift during EN <-> Tamil swap */
+main, .topbar-inner, .nav-links, .footer, .brand-text, #bagBtn > span, .float-right .vana-fab > span, #bagFabText {
+  transition: opacity 0.26s var(--ease-lux), transform 0.34s var(--ease-lux), filter 0.24s var(--ease-lux);
+}
+html.lang-switching main,
+html.lang-switching .topbar-inner,
+html.lang-switching .nav-links,
+html.lang-switching .footer,
+html.lang-switching .brand-text,
+html.lang-switching #bagBtn > span,
+html.lang-switching .float-right .vana-fab > span,
+html.lang-switching #bagFabText {
+  opacity: 0;
+  transform: translate3d(0, 5px, 0);
+  filter: blur(2.5px);
+}
 
 /* 6b. Curated Starter Bundles */
 .bundles-section { padding: 80px 0 28px; background: var(--cream); }
