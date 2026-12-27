@@ -140,7 +140,7 @@ const PRODUCTS = [
 const FLAVOUR_SLIDES = [
   {
     id: "multi-millet-cereal",
-    cutout: "images/hero-bowl-cutout.png?v=10",
+    cutout: "images/hero-bowl-cutout.png?v=11",
     ghost: "MILLET.",
     mood: "peach",
     num: "01 | 03",
@@ -152,7 +152,7 @@ const FLAVOUR_SLIDES = [
   },
   {
     id: "idli-dosa-premix",
-    cutout: "images/hero-dosa-cutout.png?v=10",
+    cutout: "images/hero-dosa-cutout.png?v=11",
     ghost: "LENTIL.",
     mood: "sage",
     num: "02 | 03",
@@ -164,7 +164,7 @@ const FLAVOUR_SLIDES = [
   },
   {
     id: "curry-almond-laddu",
-    cutout: "images/hero-laddu-cutout.png?v=10",
+    cutout: "images/hero-laddu-cutout.png?v=11",
     ghost: "DATES.",
     mood: "ivory",
     num: "03 | 03",

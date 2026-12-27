@@ -403,9 +403,9 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
   position: absolute; z-index: 3; will-change: transform;
 }
 .poster-edge-left {
-  left: -48px; top: 38%; width: clamp(190px, 21vw, 310px);
+  left: -34px; top: 22%; width: clamp(170px, 18vw, 250px);
   padding: 0; background: transparent; border: 0; cursor: pointer;
-  transform: rotate(9deg);
+  transform: rotate(7deg);
   animation: poster-fade-in 0.9s ease 0.14s both;
 }
 .poster-edge-left img {
@@ -416,8 +416,8 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 .poster-edge-left:hover img { transform: scale(1.06) rotate(-4deg); }
 
 .poster-edge-right {
-  right: -52px; top: 43%; width: clamp(200px, 23vw, 330px);
-  transform: rotate(-10deg);
+  right: -46px; top: 35%; width: clamp(195px, 22vw, 315px);
+  transform: rotate(-8deg);
   animation: poster-fade-in 0.9s ease 0.18s both;
 }
 .poster-edge-btn { padding: 0; background: transparent; border: 0; width: 100%; cursor: pointer; display: block; }
