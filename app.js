@@ -1440,6 +1440,84 @@ function initMotion() {
     };
     tick();
   }
+
+  // Live organic Touch Pointer + Ripple Ring for phones & tablets (mirrors desktop circle cursor!)
+  if (!reduced) {
+    const tp = document.createElement("div");
+    tp.className = "touch-pointer";
+    tp.setAttribute("aria-hidden", "true");
+    tp.innerHTML = `<span class="tp-ring"></span><span class="tp-dot"></span>`;
+    document.body.appendChild(tp);
+
+    let tpHideTimer = null;
+    let tx = -100, ty = -100, fx = -100, fy = -100;
+    let tpRunning = false;
+    const tpLoop = () => {
+      fx += (tx - fx) * 0.28;
+      fy += (ty - fy) * 0.28;
+      tp.style.transform = `translate3d(${fx.toFixed(1)}px, ${fy.toFixed(1)}px, 0)`;
+      if (tp.classList.contains("active") || Math.abs(tx - fx) > 0.4 || Math.abs(ty - fy) > 0.4) {
+        requestAnimationFrame(tpLoop);
+      } else {
+        tpRunning = false;
+      }
+    };
+    const ensureLoop = () => {
+      if (!tpRunning) { tpRunning = true; requestAnimationFrame(tpLoop); }
+    };
+    const spawnRipple = (x, y, isAction) => {
+      const r = document.createElement("span");
+      r.className = `touch-ripple${isAction ? " is-action" : ""}`;
+      r.style.left = `${x}px`;
+      r.style.top = `${y}px`;
+      r.setAttribute("aria-hidden", "true");
+      document.body.appendChild(r);
+      setTimeout(() => r.remove(), 580);
+    };
+    const syncTouchGlow = (x, y) => {
+      const hero = $("#home");
+      if (!hero) return;
+      const hr = hero.getBoundingClientRect();
+      if (y >= hr.top && y <= hr.bottom) {
+        hero.style.setProperty("--pointer-x", `${((x - hr.left) / hr.width) * 100}%`);
+        hero.style.setProperty("--pointer-y", `${((y - hr.top) / hr.height) * 100}%`);
+      }
+    };
+    const onTouchStart = e => {
+      if (e.pointerType !== "touch" && e.pointerType !== "pen") return;
+      clearTimeout(tpHideTimer);
+      tx = fx = e.clientX; ty = fy = e.clientY;
+      tp.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+      const tgt = e.target.closest?.("[data-cursor], a, button, select, input, textarea, .moment-card, .product-card, .tn-pin");
+      const isPhoto = tgt?.dataset?.cursor === "photo";
+      tp.dataset.kind = isPhoto ? "photo" : (tgt ? "action" : "");
+      tp.classList.add("active", "pressed");
+      spawnRipple(tx, ty, Boolean(tgt));
+      syncTouchGlow(tx, ty);
+      ensureLoop();
+    };
+    const onTouchMove = e => {
+      if (e.pointerType !== "touch" && e.pointerType !== "pen") return;
+      clearTimeout(tpHideTimer);
+      tx = e.clientX; ty = e.clientY;
+      if (!tp.classList.contains("active")) { fx = tx; fy = ty; tp.classList.add("active"); }
+      syncTouchGlow(tx, ty);
+      ensureLoop();
+    };
+    const onTouchEnd = e => {
+      if (e.pointerType !== "touch" && e.pointerType !== "pen") return;
+      tp.classList.remove("pressed");
+      clearTimeout(tpHideTimer);
+      tpHideTimer = setTimeout(() => {
+        tp.classList.remove("active");
+        tp.dataset.kind = "";
+      }, 240);
+    };
+    window.addEventListener("pointerdown", onTouchStart, { passive: true });
+    window.addEventListener("pointermove", onTouchMove, { passive: true });
+    window.addEventListener("pointerup", onTouchEnd, { passive: true });
+    window.addEventListener("pointercancel", onTouchEnd, { passive: true });
+  }
 }
 
 /* Boot */

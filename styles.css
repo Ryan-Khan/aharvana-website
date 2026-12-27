@@ -100,6 +100,59 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
   body.cursor-hide-dot .cursor-dot { opacity: 0 !important; transform: translate(-50%, -50%) scale(0); }
 }
 
+/* Live organic Touch Pointer & Expanding Ripple for phones & tablets */
+.touch-pointer {
+  position: fixed; left: 0; top: 0; z-index: 410;
+  width: 0; height: 0; pointer-events: none;
+  opacity: 0; transition: opacity 0.22s ease;
+  will-change: transform, opacity;
+}
+.touch-pointer.active { opacity: 1; }
+.touch-pointer .tp-ring {
+  position: absolute; left: 0; top: 0;
+  width: 44px; height: 44px; border-radius: 50%;
+  transform: translate(-50%, -50%) scale(1);
+  border: 1.8px solid color-mix(in srgb, var(--primary) 72%, transparent);
+  background: radial-gradient(circle, color-mix(in srgb, var(--primary) 16%, transparent) 0%, transparent 72%);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-bright) 14%, transparent);
+  transition: width 0.2s var(--ease-spring), height 0.2s var(--ease-spring), transform 0.16s ease, border-color 0.2s ease, background 0.2s ease;
+}
+.touch-pointer.pressed .tp-ring { transform: translate(-50%, -50%) scale(0.82); }
+.touch-pointer[data-kind="action"] .tp-ring {
+  width: 54px; height: 54px;
+  border-color: #9e4722;
+  background: radial-gradient(circle, rgba(158, 71, 34, 0.2) 0%, transparent 72%);
+}
+.touch-pointer[data-kind="photo"] .tp-ring {
+  width: 62px; height: 62px;
+  border-color: var(--primary);
+  background: radial-gradient(circle, color-mix(in srgb, var(--primary) 26%, transparent) 0%, transparent 72%);
+}
+.touch-pointer .tp-dot {
+  position: absolute; left: 0; top: 0;
+  width: 7px; height: 7px; border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--primary);
+  box-shadow: 0 0 0 2px rgba(255, 253, 247, 0.85);
+}
+.touch-pointer[data-kind="action"] .tp-dot { background: #9e4722; }
+.touch-ripple {
+  position: fixed; z-index: 409; pointer-events: none;
+  width: 18px; height: 18px; border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.4);
+  border: 2px solid color-mix(in srgb, var(--primary) 70%, transparent);
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  animation: touch-ripple-pop 0.56s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.touch-ripple.is-action {
+  border-color: #9e4722;
+  background: rgba(158, 71, 34, 0.16);
+}
+@keyframes touch-ripple-pop {
+  0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0.92; }
+  100% { transform: translate(-50%, -50%) scale(4.2); opacity: 0; }
+}
+
 /* Typography helpers */
 .eyebrow {
   display: inline-flex; align-items: center; gap: 8px;
@@ -2257,6 +2310,90 @@ html.lang-switching #bagFabText {
   .poster-edge-left, .poster-edge-right { width: 52px; top: 36%; }
   .poster-hero { padding: 10px 0 12px; }
   .poster-bl h1, .poster-bl h2 { font-size: 1.35rem; }
+}
+/* Full-page app-grade polish for all phone sections (<= 680px) */
+@media (max-width: 680px) {
+  .compass-section, .products-section, .story-section, .wellness-section, .contact-section, .faq-section, .signoff-section { padding: 54px 0; }
+  .bundles-section { padding: 52px 0 18px; }
+  .craft-strip-section { padding: 52px 0 22px; }
+  .bulk-section { padding: 48px 0; }
+  .promo-section { padding: 20px 0 54px; }
+  .section-head, .bundles-head { flex-direction: column; align-items: flex-start; gap: 10px; margin-bottom: 20px; }
+  .section-title { font-size: clamp(1.65rem, 7.2vw, 2.25rem); margin-bottom: 10px; }
+  .section-sub { font-size: 13.5px; line-height: 1.5; }
+  /* Swipeable app-like filter pills strip */
+  .menu-toolbar { flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 18px; }
+  .filter-pills { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 7px; padding-bottom: 4px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .filter-pills::-webkit-scrollbar { display: none; }
+  .filter-pills .pill-btn { flex: none; white-space: nowrap; min-height: 38px; padding: 8px 14px; font-size: 12.5px; }
+  .toolbar-right { display: flex; justify-content: space-between; align-items: center; }
+  /* Product cards: clean rounded mobile storefront feel */
+  .product-card { border-radius: 20px; }
+  .product-body { padding: 13px 14px 14px; }
+  .product-body h3 { font-size: 1rem; }
+  .product-actions { gap: 7px; }
+  .product-actions .btn { min-height: 40px; padding: 8px 10px; font-size: 12.5px; flex: 1; justify-content: center; }
+  .live-bag-strip { flex-direction: column; align-items: stretch; gap: 12px; padding: 16px; border-radius: 18px; text-align: center; }
+  .catalogue-footer { flex-direction: column; align-items: stretch; gap: 12px; text-align: center; }
+  .catalogue-footer-btns { display: flex; flex-direction: column; gap: 8px; }
+  .catalogue-footer-btns .btn { width: 100%; justify-content: center; }
+  /* Taste Compass */
+  .compass-grid { gap: 24px; }
+  .compass-orbit-wrap { margin: 14px auto 0; width: 150px; height: 150px; }
+  .compass-blob { width: 92px; height: 92px; }
+  .compass-card { padding: 20px 16px; border-radius: 22px; }
+  .compass-opts button { min-height: 46px; }
+  /* Story & Emblem */
+  .story-grid { gap: 28px; text-align: center; }
+  .story-arch-frame { max-width: 210px; margin: 0 auto; }
+  .story-quote { font-size: 1.15rem; padding-left: 0; border-left: 0; }
+  .signature-block { align-items: center; }
+  /* Promo banner */
+  .promo-banner { padding: 34px 20px; border-radius: 24px; }
+  .promo-banner h2 { font-size: clamp(1.5rem, 6.8vw, 2.1rem); }
+  .promo-actions { flex-direction: column; gap: 10px; }
+  .promo-actions .btn { width: 100%; justify-content: center; }
+  /* Bundles & Bulk Builder */
+  .bundle-grid { gap: 14px; }
+  .bundle-card { padding: 20px 18px; border-radius: 20px; }
+  .bulk-card { padding: 22px 16px; border-radius: 22px; gap: 22px; }
+  .bulk-checks { grid-template-columns: repeat(2, 1fr); gap: 7px; }
+  .bulk-check { font-size: 12px; padding: 8px 10px; }
+  #bulkWaLink { width: 100%; justify-content: center; }
+  /* Contact & Business Card */
+  .contact-grid { gap: 28px; }
+  .contact-card-actions { flex-direction: column; }
+  .contact-card-actions .btn { width: 100%; justify-content: center; }
+  /* Wellness & Craft Timeline */
+  .wellness-grid { gap: 26px; }
+  .craft-step { padding: 18px 16px; border-radius: 18px; }
+  .craft-connector { display: none; }
+  /* FAQ */
+  .faq-q { padding: 15px 16px; font-size: 14px; min-height: 50px; }
+  /* Closing Signoff Manifesto */
+  .signoff-title { font-size: clamp(2rem, 9.2vw, 3.1rem); line-height: 1.06; }
+  .signoff-pills { gap: 6px; }
+  .signoff-pills span { font-size: 11px; padding: 6px 11px; }
+  .signoff-actions { flex-direction: column; gap: 10px; max-width: 320px; margin-left: auto; margin-right: auto; }
+  .signoff-actions .btn { width: 100%; justify-content: center; }
+  /* Footer */
+  .footer { padding: 48px 0 32px; }
+  .footer-grid { gap: 26px; padding-bottom: 24px; }
+  /* Bottom-sheet Quick-Look modal & Vana quick dock */
+  .modal, .modal-compact {
+    top: auto; bottom: 0; left: 0; right: 0; transform: translateY(0);
+    width: 100vw; max-width: none; max-height: calc(100dvh - 36px);
+    border-radius: 24px 24px 0 0; padding: 22px 18px max(20px, env(safe-area-inset-bottom));
+    animation: mobile-sheet-up 0.3s var(--ease-lux) both;
+  }
+  @keyframes mobile-sheet-up { from { transform: translateY(36px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .pm-photo-circle { max-width: 210px; }
+  .pm-grid { gap: 16px; }
+  .vana-act-btn { min-height: 44px; font-size: 12.5px; }
+}
+@media (max-width: 440px) {
+  .bulk-checks { grid-template-columns: 1fr; }
+  .product-grid { grid-template-columns: 1fr; }
 }
 @media (max-height: 520px) and (orientation: landscape) {
   .poster-hero { min-height: 440px; }

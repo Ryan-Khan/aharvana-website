@@ -140,6 +140,22 @@
       .scroll-pill { font-size: 10px; padding: 7px 13px; white-space: nowrap; }
       .hud-telemetry { order: 3; width: 100%; justify-content: center; font-size: 10px; padding: 6px 10px; gap: 8px; }
     }
+    .touch-pointer { position: fixed; left: 0; top: 0; z-index: 90; width: 0; height: 0; pointer-events: none; opacity: 0; transition: opacity 0.2s ease; }
+    .touch-pointer.active { opacity: 1; }
+    .touch-pointer .tp-ring {
+      position: absolute; width: 42px; height: 42px; border-radius: 50%; transform: translate(-50%, -50%) scale(1);
+      border: 1.8px solid rgba(23, 58, 39, 0.72);
+      background: radial-gradient(circle, rgba(23, 58, 39, 0.16) 0%, transparent 72%);
+      transition: transform 0.16s ease, border-color 0.2s ease;
+    }
+    .touch-pointer.pressed .tp-ring { transform: translate(-50%, -50%) scale(0.82); border-color: #9e4722; }
+    .touch-pointer .tp-dot { position: absolute; width: 7px; height: 7px; border-radius: 50%; transform: translate(-50%, -50%); background: #173a27; box-shadow: 0 0 0 2px #fffdf7; }
+    .touch-ripple {
+      position: fixed; z-index: 89; pointer-events: none; width: 18px; height: 18px; border-radius: 50%;
+      border: 2px solid rgba(23, 58, 39, 0.65); background: rgba(23, 58, 39, 0.12);
+      animation: tp-rip 0.54s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes tp-rip { 0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0.9; } 100% { transform: translate(-50%, -50%) scale(4); opacity: 0; } }
   </style>
 </head>
 <body>
@@ -515,6 +531,37 @@
 
       document.getElementById("jumpTopBtn").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
       document.getElementById("jumpTnBtn").addEventListener("click", () => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" }));
+
+      // Live touch pointer & expanding ripple on phones/tablets
+      const tp = document.createElement("div");
+      tp.className = "touch-pointer";
+      tp.innerHTML = `<span class="tp-ring"></span><span class="tp-dot"></span>`;
+      document.body.appendChild(tp);
+      let tpTimer = null;
+      const moveTp = e => {
+        if (e.pointerType !== "touch" && e.pointerType !== "pen") return;
+        tp.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+        tp.classList.add("active");
+        clearTimeout(tpTimer);
+      };
+      window.addEventListener("pointerdown", e => {
+        if (e.pointerType !== "touch" && e.pointerType !== "pen") return;
+        moveTp(e); tp.classList.add("pressed");
+        const r = document.createElement("span");
+        r.className = "touch-ripple";
+        r.style.left = `${e.clientX}px`; r.style.top = `${e.clientY}px`;
+        document.body.appendChild(r);
+        setTimeout(() => r.remove(), 560);
+      }, { passive: true });
+      window.addEventListener("pointermove", moveTp, { passive: true });
+      const endTp = e => {
+        if (e.pointerType !== "touch" && e.pointerType !== "pen") return;
+        tp.classList.remove("pressed");
+        clearTimeout(tpTimer);
+        tpTimer = setTimeout(() => tp.classList.remove("active"), 240);
+      };
+      window.addEventListener("pointerup", endTp, { passive: true });
+      window.addEventListener("pointercancel", endTp, { passive: true });
     })();
   </script>
 </body>

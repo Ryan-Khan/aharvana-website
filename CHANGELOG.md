@@ -7,6 +7,12 @@ Fullscreen map demo: https://ryan-khan.github.io/aharvana-website/map-demo.html
 
 ---
 
+## [v1.13.0] — 2026-12-27
+### Live Touch Pointer, Tap Ripples & App-Grade Mobile Section Polish
+- **Live Touch Pointer & Expanding Ripple (`app.js`, `styles.css`, `map-demo.html`):** Added an organic Heritage Forest circle pointer that glides smoothly under your thumb while touching/dragging (adapting to terracotta/gold accents over buttons, cards, and photos), plus expanding tap ripple bursts and live hero ambient touch glow on phones & tablets.
+- **Full-Page Mobile Rhythm (`<= 680px`):** Tightened section paddings across every band (`#compass`, `#bundles`, `#products`, `#story`, `#wellness`, `#craft-strip`, `.promo-banner`, `#bulk`, `#contact`, `#faq`, `#signoff`, `footer`).
+- **Native-App Mobile UX:** Made filter pills a smooth swipeable horizontal strip, converted Quick-Look & compact modals into slide-up **bottom sheets** with safe-area padding, enforced ≥40–46px touch targets on buttons, and tuned responsive `2-col` (`441–680px`) / `1-col` (`<= 440px`) product cards.
+
 ## [v1.12.0] — 2026-12-27
 ### Full All-Phone Compatibility & Mobile Scroll Animations
 - **Unlocked All 3 Signature Scroll Animations on Phones:** Enabled sticky scroll-driven **Flavour Stage** (with scaled falling real ingredient cutouts), sticky vertical-to-horizontal fanned **Craft Moments** arc gallery, and the **3-act card → fullscreen India → standalone Tamil Nadu zoom dissolve** across all phones (falling back to static only when `prefers-reduced-motion: reduce` is enabled).
