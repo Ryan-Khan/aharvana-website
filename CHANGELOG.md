@@ -7,6 +7,19 @@ Fullscreen map demo: https://ryan-khan.github.io/aharvana-website/map-demo.html
 
 ---
 
+## [v1.17.0] — 2026-12-27
+### Add-to-Home-Screen Popup (iOS & Android PWA) + Phone Map Web Parity
+- **Instant Add-to-Home-Screen Popup (`extras.js`, `styles.css`, `index.html`):** Opens right after entering the site (auto-selects **`iPhone / iPad`** or **`Android`** based on device) with a prominent **`×`** close button, **`Not now` / `Got it`**, `Esc` dismissal, and `sessionStorage` memory for the current visit. Never nags when already installed in standalone mode.
+- **Real PWA Support (`manifest.webmanifest`, `sw.js`, icons):** Added web app manifest, network-first service worker (triggers native Android Chrome **`beforeinstallprompt`** while always serving fresh updates), and custom cream-framed icons (`apple-touch-icon.png` `180×180`, `icon-192.png`, `icon-512.png`) plus full iOS web-app attachment meta tags (`apple-mobile-web-app-title`, `apple-touch-icon`, `apple-mobile-web-app-status-bar-style`).
+- **Phone Map Parity With Web (`extras.js`, `styles.css`):** Scaled Stage 01 & Stage 02 India views boldly edge-to-edge on phones, restored the sleek zoom progress rail inside mobile `#atlasHudBar`, added the compact compass rose (`34px`) top-right once zoomed in, lifted Stage 01 bottom frame inset to `13%` clear of floating controls, and added `visualViewport` resize tracking for iOS Safari's collapsing address bar.
+- **Starter Bundle Cards (`View pack ↗` Only):** Removed the direct `Add X staples +` button from `#bundles` cards so tapping a pack cleanly opens the tabbed `#bundleModal` preview first (Tamil bundle translation selector updated to `data-open-bundle`).
+- **Right-Aligned Toast Stack & Single Pack Notification (`app.js`, `extras.js`, `styles.css`):** Pinned all toast notifications cleanly to the top-right on both desktop and mobile with a smooth slide-in animation (clear of bottom bars, floating buttons, and the install popup). Added `{ silent: true }` to `addToBag()` so adding any Starter Bundle fires **one** clean notification (e.g. `"Added Morning Reset Pack to enquiry bag"`) instead of separate per-item toasts; also removed the duplicate toast on single-item modal adds.
+
+## [v1.16.1] — 2026-12-27
+### Cleaner Starter Bundle Cards (`View pack ↗` Only)
+- **Removed Direct `Add X staples +` Button on Cards (`extras.js`):** Each Starter Bundle card now features a single crisp **`View pack ↗`** primary button (opening the tabbed `#bundleModal` preview where users can inspect items, pairings, and quality notes before adding).
+- **Updated Tamil Translation Selector & Note Copy (`extras.js`, `index.html`):** Switched bundle translation lookup from `[data-add-bundle]` to `data-open-bundle` and updated the `#bundles` subtitle copy to match.
+
 ## [v1.16.0] — 2026-12-27
 ### Performance Overhaul: Faster Load & Zero-Jank Scroll
 - **Eliminated Idle CPU & Layout Thrashing (`app.js`, `extras.js`):** Replaced the 3 always-on 60–120 FPS `requestAnimationFrame` loops (`renderFrame`, `tickMap`, desktop cursor `tick`) with event-driven, dirty-checked loops that sleep at **`0.0 ms` idle JS CPU**. Cached all section offsets on load/`resize`/`ResizeObserver` so animation frames trigger **zero forced reflows**.

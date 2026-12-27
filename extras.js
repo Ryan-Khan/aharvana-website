@@ -375,17 +375,16 @@
     });
     body.querySelectorAll("[data-bm-add-one]").forEach(btn => {
       btn.addEventListener("click", () => {
-        const p = bridge.products.find(x => x.id === btn.dataset.bmAddOne);
         bridge.addToBag(btn.dataset.bmAddOne, 1);
-        if (p) bridge.toast(`${p.name} added!`);
       });
     });
     body.querySelector("[data-bm-add-all]")?.addEventListener("click", () => {
-      b.items.forEach(id => bridge.addToBag(id, 1));
-      bridge.toast(`${b.title} (${prods.length} items) added to bag!`);
+      b.items.forEach(id => bridge.addToBag(id, 1, { silent: true }));
+      bridge.toast(`Added ${b.title} to enquiry bag`);
     });
     body.querySelector("[data-bm-buy-all]")?.addEventListener("click", () => {
-      b.items.forEach(id => bridge.addToBag(id, 1));
+      b.items.forEach(id => bridge.addToBag(id, 1, { silent: true }));
+      bridge.toast(`Added ${b.title} to enquiry bag`);
       bridge.openBag();
     });
     bridge.openOverlay?.("#bundleModal");
@@ -420,15 +419,13 @@
           <p>${b.desc}</p>
           <div class="bundle-chip-row">${chips}</div>
           <div class="bundle-actions">
-            <button type="button" class="btn btn-primary btn-sm" data-add-bundle="${b.id}" data-cursor="action">Add ${b.items.length} staples +</button>
-            <button type="button" class="btn btn-outline btn-sm" data-view-bundle="${b.id}" data-cursor="action">View pack &#8599;</button>
+            <button type="button" class="btn btn-primary btn-sm" data-view-bundle="${b.id}" data-cursor="action">View pack &#8599;</button>
           </div>
         </article>`;
     }).join("");
 
     grid.querySelectorAll("[data-open-bundle]").forEach(card => {
-      card.addEventListener("click", e => {
-        if (e.target.closest("[data-add-bundle]")) return;
+      card.addEventListener("click", () => {
         const b = BUNDLES.find(x => x.id === card.dataset.openBundle);
         if (b) openBundleModal(b, bridge);
       });
@@ -438,15 +435,6 @@
           const b = BUNDLES.find(x => x.id === card.dataset.openBundle);
           if (b) openBundleModal(b, bridge);
         }
-      });
-    });
-    grid.querySelectorAll("[data-add-bundle]").forEach(btn => {
-      btn.addEventListener("click", e => {
-        e.stopPropagation();
-        const b = BUNDLES.find(x => x.id === btn.dataset.addBundle);
-        if (!b) return;
-        b.items.forEach(id => bridge.addToBag(id, 1));
-        bridge.toast(`${b.title} added to Enquiry Bag!`);
       });
     });
     grid.querySelectorAll("[data-view-bundle]").forEach(btn => {
@@ -541,6 +529,7 @@
     const introFloat = document.getElementById("originsIntroFloat");
     const dockFloat = document.getElementById("originsDockFloat");
     const hudBar = document.getElementById("atlasHudBar");
+    const compassEl = document.querySelector(".atlas-compass");
     const svg = document.getElementById("indiaAtlasSvg");
     const otherStates = document.getElementById("otherStatesGroup");
     const tnHalo = document.getElementById("tnSpotlightHalo");
@@ -567,16 +556,16 @@
       isPhone = vw <= 960;
       const ar = vw / vh;
       if (isPhone) {
-        // Fullscreen India box sized cleanly inside the open area between header & bottom bar
-        const fw = Math.max(590, 560 * ar), fh = fw / ar;
-        vbFull = [300 - fw / 2, 270 - fh / 2, fw, fh];
-        // Card-phase box: centers India cleanly inside bottom inset(39% 5% 11% 5%)!
-        const cardTop = vh * 0.39, cardBot = vh * 0.11;
+        // Fullscreen India box sized boldly edge-to-edge on phones (mirrors desktop web feel!)
+        const fw = Math.max(500, 480 * ar), fh = fw / ar;
+        vbFull = [300 - fw / 2, 266 - fh / 2, fw, fh];
+        // Card-phase box: centers India cleanly & boldly inside bottom inset(39% 5% 13% 5%)!
+        const cardTop = vh * 0.39, cardBot = vh * 0.13;
         const cardCenterFrac = (cardTop + (vh - cardTop - cardBot) / 2) / vh;
-        const ch = (520 / Math.max(0.38, 0.50)), cw = ch * ar;
-        const safeCw = Math.max(cw, 660);
+        const ch = (520 / 0.52), cw = ch * ar;
+        const safeCw = Math.max(cw, 540);
         const safeCh = safeCw / ar;
-        vbCard = [300 - safeCw / 2, 270 + (0.5 - cardCenterFrac) * safeCh - safeCh / 2, safeCw, safeCh];
+        vbCard = [300 - safeCw / 2, 268 + (0.5 - cardCenterFrac) * safeCh - safeCh / 2, safeCw, safeCh];
         // Zoomed Tamil Nadu: fit 100% of TN (Tiruvallur -> Kanyakumari + pins) inside open window!
         const topPx = vw <= 680 ? 116 : 142;
         const botPx = vw <= 680 ? 352 : 280;
@@ -614,6 +603,7 @@
     computeBoxes();
     measureMap();
     window.addEventListener("resize", () => { computeBoxes(); measureMap(); lastExpand = -1; lastAppliedZ = -1; applyZoom(smoothZ); }, { passive: true });
+    window.visualViewport?.addEventListener("resize", () => { computeBoxes(); measureMap(); lastExpand = -1; lastAppliedZ = -1; applyZoom(smoothZ); }, { passive: true });
 
     const easeIO = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -638,7 +628,7 @@
         lastExpand = tExpand;
         const top = (isPhone ? 39 : 12) * (1 - tExpand);
         const right = 5 * (1 - tExpand);
-        const bottom = 11 * (1 - tExpand);
+        const bottom = (isPhone ? 13 : 11) * (1 - tExpand);
         const left = (isPhone ? 5 : 45) * (1 - tExpand);
         const rad = (isPhone ? 22 : 28) * (1 - tExpand);
         const clipStr = tExpand >= 0.999 ? "none" : `inset(${top.toFixed(2)}% ${right.toFixed(2)}% ${bottom.toFixed(2)}% ${left.toFixed(2)}% round ${rad.toFixed(1)}px)`;
@@ -657,7 +647,11 @@
         }
       }
       const hv = p > 0.16;
-      if (hudBar && hv !== lastHudVis) { lastHudVis = hv; hudBar.classList.toggle("visible", hv); }
+      if (hv !== lastHudVis) {
+        lastHudVis = hv;
+        if (hudBar) hudBar.classList.toggle("visible", hv);
+        if (compassEl) compassEl.classList.toggle("is-zoomed", hv);
+      }
 
       // 2) Smooth camera: framed India -> fullscreen India -> exponential dive to Tamil Nadu!
       const vb = p <= 0.28 ? lerpBox(vbCard, vbFull, tExpand, false) : lerpBox(vbFull, vbTN, tDive, true);
@@ -919,7 +913,7 @@
       document.querySelectorAll(".bundle-card").forEach(card => {
         const h3 = card.querySelector("h3");
         const p = card.querySelector("p");
-        const id = card.querySelector("[data-add-bundle]")?.dataset.addBundle;
+        const id = card.dataset.openBundle;
         if (!h3 || !id) return;
         if (!bundleCache.has(id)) bundleCache.set(id, { title: h3.textContent, desc: p?.textContent || "" });
         const en = bundleCache.get(id);
@@ -971,6 +965,151 @@
     });
   }
 
+  function setupInstallPrompt(bridge) {
+    // Register lightweight service worker so Android Chrome treats site as an installable PWA
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    if (isStandalone) return;
+    try { if (sessionStorage.getItem("aharvana-install-dismissed") === "1") return; } catch {}
+
+    const ua = navigator.userAgent || "";
+    const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const initialTab = isIOS ? "ios" : "android";
+    let deferredPrompt = null;
+
+    const popup = document.createElement("aside");
+    popup.id = "installPopup";
+    popup.className = "install-popup";
+    popup.setAttribute("role", "dialog");
+    popup.setAttribute("aria-label", "Add AHARVANA to Home Screen");
+    popup.innerHTML = `
+      <button type="button" class="install-close" id="installCloseBtn" aria-label="Close install popup">&times;</button>
+      <div class="install-popup-head">
+        <img src="images/apple-touch-icon.png" alt="AHARVANA app icon" class="install-app-icon" />
+        <div>
+          <span class="install-eyebrow">Quick App Access</span>
+          <h3 class="install-title">Add AHARVANA to Home Screen</h3>
+        </div>
+      </div>
+      <div class="install-os-tabs" role="tablist" aria-label="Choose device">
+        <button type="button" class="install-os-tab${initialTab === "ios" ? " active" : ""}" data-os="ios" role="tab" aria-selected="${initialTab === "ios"}">iPhone / iPad</button>
+        <button type="button" class="install-os-tab${initialTab === "android" ? " active" : ""}" data-os="android" role="tab" aria-selected="${initialTab === "android"}">Android</button>
+      </div>
+      <div class="install-panel${initialTab === "ios" ? " active" : ""}" data-os-panel="ios" role="tabpanel">
+        <ol class="install-steps">
+          <li>
+            <span class="install-step-badge" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+            </span>
+            <span>Tap the <strong>Share</strong> button in Safari&rsquo;s toolbar</span>
+          </li>
+          <li>
+            <span class="install-step-badge" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>
+            </span>
+            <span>Scroll &amp; tap <strong>Add to Home Screen</strong>, then <strong>Add</strong></span>
+          </li>
+        </ol>
+        <div class="install-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="installIosLater">Got it</button>
+        </div>
+      </div>
+      <div class="install-panel${initialTab === "android" ? " active" : ""}" data-os-panel="android" role="tabpanel">
+        <ol class="install-steps" id="androidFallbackSteps">
+          <li>
+            <span class="install-step-badge" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+            </span>
+            <span>Tap the browser <strong>&#8942; menu</strong> at the top-right</span>
+          </li>
+          <li>
+            <span class="install-step-badge" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 11l4 4 4-4"/><rect x="4" y="17" width="16" height="4" rx="1.5"/></svg>
+            </span>
+            <span>Tap <strong>Install app</strong> or <strong>Add to Home screen</strong></span>
+          </li>
+        </ol>
+        <div class="install-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="installAndroidBtn">Install app +</button>
+          <button type="button" class="btn btn-outline btn-sm" id="installAndroidLater">Not now</button>
+        </div>
+      </div>
+      <p class="install-note">Opens full-screen like an app with our custom home-screen icon.</p>
+    `;
+    document.body.appendChild(popup);
+
+    const dismiss = () => {
+      popup.classList.remove("open");
+      try { sessionStorage.setItem("aharvana-install-dismissed", "1"); } catch {}
+    };
+    const show = () => {
+      try { if (sessionStorage.getItem("aharvana-install-dismissed") === "1") return; } catch {}
+      popup.classList.add("open");
+    };
+
+    popup.querySelectorAll(".install-os-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        const os = tab.dataset.os;
+        popup.querySelectorAll(".install-os-tab").forEach(t => {
+          const act = t.dataset.os === os;
+          t.classList.toggle("active", act);
+          t.setAttribute("aria-selected", String(act));
+        });
+        popup.querySelectorAll("[data-os-panel]").forEach(p => p.classList.toggle("active", p.dataset.osPanel === os));
+      });
+    });
+
+    document.getElementById("installCloseBtn")?.addEventListener("click", dismiss);
+    document.getElementById("installIosLater")?.addEventListener("click", dismiss);
+    document.getElementById("installAndroidLater")?.addEventListener("click", dismiss);
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && popup.classList.contains("open")) dismiss();
+    });
+
+    const androidBtn = document.getElementById("installAndroidBtn");
+    window.addEventListener("beforeinstallprompt", e => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (androidBtn) androidBtn.textContent = "Install AHARVANA +";
+      show();
+    });
+    window.addEventListener("appinstalled", () => {
+      deferredPrompt = null;
+      dismiss();
+      bridge.toast?.("AHARVANA added to your Home Screen!");
+    });
+    androidBtn?.addEventListener("click", async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const choice = await deferredPrompt.userChoice.catch(() => null);
+        deferredPrompt = null;
+        if (choice?.outcome === "accepted") dismiss();
+      } else {
+        bridge.toast?.("Use browser menu (⋮) → Install app / Add to Home screen");
+      }
+    });
+
+    // Show right as the user enters the site (the instant the preloader opens!)
+    const waitAndShow = () => {
+      if (!document.documentElement.classList.contains("is-loading")) {
+        setTimeout(show, 260);
+      } else {
+        let tries = 0;
+        const poll = setInterval(() => {
+          tries++;
+          if (!document.documentElement.classList.contains("is-loading") || tries > 30) {
+            clearInterval(poll);
+            setTimeout(show, 220);
+          }
+        }, 120);
+      }
+    };
+    waitAndShow();
+  }
+
   window.AharvanaExtras = {
     renderPrepStrip,
     init() {
@@ -981,6 +1120,7 @@
       renderBulkBuilder(bridge);
       setupPrintCatalogue(bridge);
       setupLangToggle(bridge);
+      setupInstallPrompt(bridge);
       // Observe newly injected reveal cards
       const obs = new IntersectionObserver(entries => {
         entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add("in-view"); obs.unobserve(en.target); } });

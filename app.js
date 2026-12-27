@@ -347,7 +347,7 @@ function saveBag() {
   renderBagDrawer();
 }
 
-function addToBag(id, qty = 1) {
+function addToBag(id, qty = 1, opts = {}) {
   const p = byId(id);
   if (!p) return;
   const hit = bag.find(x => x.id === id);
@@ -355,7 +355,7 @@ function addToBag(id, qty = 1) {
   else bag.push({ id, qty });
   saveBag();
   unlockBadge("bag");
-  toast(`Added ${qty} × ${p.name} to enquiry bag`);
+  if (!opts.silent) toast(`Added ${qty} × ${p.name} to enquiry bag`);
 }
 
 function updateBagQty(id, delta) {
@@ -1844,7 +1844,7 @@ document.addEventListener("DOMContentLoaded", () => {
   window.AharvanaBridge = {
     brand: BRAND,
     products: PRODUCTS,
-    addToBag: (id, qty = 1) => addToBag(id, qty),
+    addToBag: (id, qty = 1, opts) => addToBag(id, qty, opts),
     openBag: () => openOverlay("#bagDrawer"),
     openOverlay: id => openOverlay(id),
     openProduct: id => openProductModal(id),
