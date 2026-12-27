@@ -323,6 +323,11 @@
       text: "Because AHARVANA products are made without synthetic preservatives, store them airtight in a cool, dry place away from moisture — and always check the physical pack label for exact best-before dates and storage notes."
     },
     {
+      re: /\b(refined\s*sugar|additives?|preservatives?|artificial|chemicals?)\b/,
+      thought: "Checking ingredient purity commitments.",
+      text: "AHARVANA uses **no refined sugar, no refined flour, and no artificial additives or preservatives**. Where sweetness belongs — like our laddus — we use natural dates."
+    },
+    {
       re: /\b(gift|gifting|hamper|bulk|event|wedding|corporate)\b/,
       thought: "Checking custom/bulk enquiry flow.",
       text: "For gifting hampers, family bundles, or bulk orders, add your preferred staples to the Enquiry Bag and mention the quantity/occasion in the note box! We'll confirm availability, pack sizes, and pricing personally on WhatsApp."
@@ -523,7 +528,7 @@
       return {
         thought: "Friendly greeting.",
         text: pick([
-          "Vanakkam! I'm Vana — AHARVANA's on-device mini-AI. Tell me what you're craving, ask me to compare two dishes, mention any allergies, or say \"plan my day\"!",
+          "Vanakkam! I'm Vana — AHARVANA's pantry guide. Tap any question above, ask me to compare two dishes, mention allergies, or say \"plan my day\"!",
           "Hey! Ready to help you pick wholesome South Indian staples. Try asking \"compare both laddus\", \"I'm allergic to peanuts\", or \"add 2 millet cereal\"!"
         ]),
         chips: ["Plan my day", "Compare both laddus", "How do I order?"]
@@ -533,12 +538,12 @@
       return { thought: "Acknowledging politely.", text: "Happy to help! Anything else you want to compare, add, or check?", chips: ["Open bag", "Plan my day", "FSSAI & location"] };
     }
     if (/^(bye|goodbye|see ya|cya)\b/.test(lc)) {
-      return { thought: "Wrapping up conversation.", text: "Take care and eat well! Your Enquiry Bag stays saved right here on your device.", chips: ["Open bag"] };
+      return { thought: "Wrapping up conversation.", text: "Take care and eat well! Your Enquiry Bag is right here whenever you're ready.", chips: ["Open bag"] };
     }
     if (/\b(who are you|what are you|are you ai|how do you work|what can you do)\b/.test(lc)) {
       return {
-        thought: "Explaining local reasoning engine.",
-        text: "I'm **Vana v2** — a private, on-device reasoning guide built right into AHARVANA's site (zero API calls, zero tracking). I handle:\n• Multi-clue reasoning (*\"quick healthy breakfast\"*)\n• Comparisons (*\"compare millet vs idli\"*)\n• Allergy & follow-up memory (*\"no peanuts\"*, *\"is it sweet?\"*)\n• Curated bundles (*\"plan my day\"*)\n• Live actions (*\"add 2 millet cereal\"*, *\"open bag\"*)",
+        thought: "Sharing what I can help with.",
+        text: "I'm **Vana**, your AHARVANA pantry guide. I can help you with:\n• Quick recommendations (*\"breakfast ideas\"*)\n• Side-by-side comparisons (*\"compare millet vs idli\"*)\n• Allergy filtering (*\"I'm allergic to peanuts\"*)\n• Curated bundles (*\"plan my day\"*)\n• Enquiry bag actions (*\"add 2 millet cereal\"*, *\"open bag\"*)",
         chips: ["Plan my day", "Compare both laddus", "Add 1 millet cereal"]
       };
     }
@@ -566,7 +571,7 @@
     }
     if (tok.concepts.has("fssai") || tok.concepts.has("location")) {
       thoughts.push("FSSAI & Villupuram address");
-      answers.push(`**Verified details:** FSSAI Lic. No. **${api.brand.fssai}**\nAddress: ${api.brand.address}\nPhone / WhatsApp: ${api.brand.phones.join(" / ")}`);
+      answers.push(`**Contact & licensing:** FSSAI Lic. No. **${api.brand.fssai}**\nAddress: ${api.brand.address}\nPhone / WhatsApp: ${api.brand.phones.join(" / ")}`);
     }
     if (tok.concepts.has("founder")) {
       thoughts.push("founder story");
@@ -594,7 +599,7 @@
     }
     if (tok.concepts.has("passport")) {
       setTimeout(() => api.openPassport(), 240);
-      return { thought: "Opening Explorer Passport.", text: "Opening your Explorer Passport — all 4 milestones stay saved locally in your browser!", chips: ["Open bag"] };
+      return { thought: "Opening Explorer Passport.", text: "Opening your Explorer Passport — see the milestones you've unlocked so far!", chips: ["Open bag"] };
     }
 
     if (answers.length) {
@@ -624,7 +629,7 @@
     // 9. Smart clarifying reply
     return {
       thought: "Low confidence — asking a focused follow-up.",
-      text: "I run 100% on-device so I'm best with AHARVANA foods & info. Try asking me to:\n• **\"plan my day\"** (builds a balanced 3-item bundle)\n• **\"compare millet vs idli\"**\n• **\"I'm allergic to peanuts\"**\n• **\"add 2 curry leaf laddu\"**\n• Or ask about **Semman**, **moringa**, **storage**, **FSSAI**, or **ordering**!",
+      text: "I'm best at helping with AHARVANA foods & info. Try picking one of the questions above, or ask me about:\n• **\"plan my day\"** (builds a 3-item bundle)\n• **\"compare millet vs idli\"**\n• **\"I'm allergic to peanuts\"**\n• **Semman**, **moringa**, **storage**, **FSSAI**, or **ordering**!",
       chips: ["Plan my day", "Compare both laddus", "What is Semman?", "How do I order?"]
     };
   }

@@ -582,20 +582,30 @@ function renderProducts() {
   });
 }
 
-/* Flavour Stage Slider */
-function setSlide(idx) {
-  currentSlide = (idx + FLAVOUR_SLIDES.length) % FLAVOUR_SLIDES.length;
+/* Flavour Stage Slider (smooth directional slide transition) */
+let stageSwapTimer = null;
+function setSlide(idx, dirOverride) {
+  const next = (idx + FLAVOUR_SLIDES.length) % FLAVOUR_SLIDES.length;
+  const dir = dirOverride ?? (next > currentSlide ? 1 : next < currentSlide ? -1 : 1);
+  if (next === currentSlide && dirOverride === undefined) return;
+  currentSlide = next;
   const s = FLAVOUR_SLIDES[currentSlide];
   const p = byId(s.id);
   const stage = $("#flavour-stage");
   const copy = $(".stage-copy", stage);
-  stage.dataset.mood = s.mood;
+  const ghost = $("#stageGhost");
   const img = $("#stageImg");
-  img.style.opacity = "0";
-  img.style.transform = "scale(0.92) rotate(5deg)";
-  copy?.classList.add("swapping");
-  setTimeout(() => {
-    $("#stageGhost").textContent = s.ghost;
+  stage.dataset.mood = s.mood;
+  clearTimeout(stageSwapTimer);
+  const outCls = dir >= 0 ? "slide-out-next" : "slide-out-prev";
+  const copyCls = dir >= 0 ? "swapping-next" : "swapping-prev";
+  img.classList.remove("slide-out-next", "slide-out-prev");
+  copy?.classList.remove("swapping-next", "swapping-prev");
+  img.classList.add(outCls);
+  copy?.classList.add(copyCls);
+  if (ghost) ghost.style.opacity = "0";
+  stageSwapTimer = setTimeout(() => {
+    if (ghost) ghost.textContent = s.ghost;
     if ($("#stageSlideNum")) $("#stageSlideNum").textContent = s.num;
     if ($("#stageMicro")) $("#stageMicro").textContent = s.micro;
     $("#stageTitle").innerHTML = s.title;
@@ -604,10 +614,10 @@ function setSlide(idx) {
     $("#stageHighlight").textContent = s.highlight;
     img.src = s.cutout || p.image;
     img.alt = p.name;
-    img.style.opacity = "1";
-    img.style.transform = "";
-    copy?.classList.remove("swapping");
-  }, 190);
+    img.classList.remove("slide-out-next", "slide-out-prev");
+    copy?.classList.remove("swapping-next", "swapping-prev");
+    if (ghost) ghost.style.opacity = "1";
+  }, 210);
   $$(".stage-thumb").forEach((t, i) => {
     t.classList.toggle("active", i === currentSlide);
     t.setAttribute("aria-selected", String(i === currentSlide));
@@ -954,9 +964,10 @@ function appendVanaMsg(content, who) {
   if (Array.isArray(data.chips) && data.chips.length) {
     const fu = document.createElement("div");
     fu.className = "vana-followups";
-    data.chips.forEach(c => {
+    data.chips.forEach((c, idx) => {
       const btn = document.createElement("button");
       btn.type = "button";
+      btn.style.animationDelay = `${Math.min(idx * 55, 220)}ms`;
       btn.textContent = c;
       btn.addEventListener("click", () => askVana(c));
       fu.appendChild(btn);
@@ -1165,16 +1176,44 @@ function initMotion() {
       // Reset nav active dot cleanly when scrolled right back to the hero top
       if (sy < 320) $$(".nav-link").forEach(a => a.classList.remove("active"));
 
-      // 2. Flavour Stage horizontal ghost glide + 3D perspective cutout spotlight
-      const sr = $("#flavour-stage").getBoundingClientRect();
-      if (sr.top < window.innerHeight + 140 && sr.bottom > -140) {
+      // 2. Flavour Stage sticky scroll-driven slide scrub + ghost glide + live dish arc
+      const stageSection = $("#flavour-stage");
+      const sr = stageSection.getBoundingClientRect();
+      const stageScrollBar = $("#stageScrollBar");
+      const isStickyStage = window.innerWidth > 960 && sr.height > window.innerHeight * 1.15;
+      if (isStickyStage) {
+        const navOffset = 72;
+        const travel = Math.max(1, sr.height - (window.innerHeight - navOffset));
+        const rawP = (navOffset - sr.top) / travel;
+        const p = Math.min(1, Math.max(0, rawP));
+        if (stageScrollBar) stageScrollBar.style.transform = `scaleX(${Math.max(0.08, p).toFixed(4)})`;
+        const inRunway = rawP >= -0.05 && rawP <= 1.05;
+        if (inRunway) {
+          stageSection.classList.add("scroll-active");
+          const targetIdx = Math.min(FLAVOUR_SLIDES.length - 1, Math.floor(p * FLAVOUR_SLIDES.length));
+          if (targetIdx !== currentSlide && rawP >= 0 && rawP <= 1) {
+            setSlide(targetIdx, targetIdx > currentSlide ? 1 : -1);
+          }
+          const shiftX = (0.5 - p) * 260;
+          if (stageGhost) stageGhost.style.transform = `translate3d(calc(-50% + ${shiftX.toFixed(1)}px), -50%, 0)`;
+          if (stagePhoto) {
+            const localPhase = (p * FLAVOUR_SLIDES.length) % 1;
+            const wave = Math.sin(localPhase * Math.PI);
+            const rotZ = (localPhase - 0.5) * 9;
+            const sc = 0.94 + wave * 0.08;
+            stagePhoto.style.transform = `translate3d(${((0.5 - localPhase) * 22).toFixed(1)}px, ${((0.5 - p) * 28).toFixed(1)}px, 0) rotate(${rotZ.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+          }
+        } else {
+          stageSection.classList.remove("scroll-active");
+        }
+      } else if (sr.top < window.innerHeight + 140 && sr.bottom > -140) {
         const p = (window.innerHeight - sr.top) / (window.innerHeight + sr.height);
-        const shiftX = (0.5 - p) * 280;
+        const shiftX = (0.5 - p) * 240;
         if (stageGhost) stageGhost.style.transform = `translate3d(calc(-50% + ${shiftX.toFixed(1)}px), -50%, 0)`;
         if (stagePhoto) {
-          const rotZ = (p - 0.5) * 14;
-          const sc = 0.92 + Math.sin(Math.min(1, Math.max(0, p)) * Math.PI) * 0.12;
-          stagePhoto.style.transform = `translate3d(0, ${((0.5 - p) * 64).toFixed(1)}px, 0) rotate(${rotZ.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+          const rotZ = (p - 0.5) * 12;
+          const sc = 0.93 + Math.sin(Math.min(1, Math.max(0, p)) * Math.PI) * 0.1;
+          stagePhoto.style.transform = `translate3d(0, ${((0.5 - p) * 48).toFixed(1)}px, 0) rotate(${rotZ.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
         }
       }
 
@@ -1308,8 +1347,8 @@ document.addEventListener("DOMContentLoaded", () => {
   updateBadgeUI();
   renderSearch("");
   appendVanaMsg({
-    text: "Vanakkam! I'm Vana — AHARVANA's on-device mini-AI. I understand typos, follow-up questions, and live actions like \"add 2 millet cereal\", \"show breakfast\", or \"is curry leaf laddu sweet?\"",
-    chips: ["Recommend something", "Breakfast ideas", "How do I order?"]
+    text: "Vanakkam! I'm Vana — AHARVANA's pantry guide. Tap any question above to get an instant answer, or type your own below!",
+    chips: ["Plan my day", "Breakfast ideas", "How do I order?"]
   }, "bot");
   initMotion();
 
@@ -1329,30 +1368,47 @@ document.addEventListener("DOMContentLoaded", () => {
   $$(".cat-tile").forEach(t => t.addEventListener("click", () => setFilter(t.dataset.catTile)));
   $("#sortSelect").addEventListener("change", e => { activeSort = e.target.value; renderProducts(); });
 
-  // Flavour Stage (thumb pills + prev/next arrows + auto-advance with pause on hover + keyboard!)
+  // Flavour Stage (sticky scroll-driven + thumb pills + prev/next arrows + auto-advance outside scroll runway + keyboard!)
   const stageEl = $("#flavour-stage");
   let stagePaused = false;
   let stageTimer = setInterval(() => {
-    if (!stagePaused && !document.hidden) setSlide(currentSlide + 1);
+    if (!stagePaused && !stageEl?.classList.contains("scroll-active") && !document.hidden) {
+      setSlide(currentSlide + 1, 1);
+    }
   }, 6000);
   const restartStageTimer = () => {
     clearInterval(stageTimer);
     stageTimer = setInterval(() => {
-      if (!stagePaused && !document.hidden) setSlide(currentSlide + 1);
+      if (!stagePaused && !stageEl?.classList.contains("scroll-active") && !document.hidden) {
+        setSlide(currentSlide + 1, 1);
+      }
     }, 6000);
+  };
+  const goToStageSlide = idx => {
+    const target = (idx + FLAVOUR_SLIDES.length) % FLAVOUR_SLIDES.length;
+    const dir = target > currentSlide ? 1 : target < currentSlide ? -1 : 1;
+    setSlide(target, dir);
+    if (window.innerWidth > 960 && stageEl && stageEl.classList.contains("scroll-active")) {
+      const navOffset = 72;
+      const top = stageEl.offsetTop - navOffset;
+      const travel = Math.max(1, stageEl.offsetHeight - (window.innerHeight - navOffset));
+      const frac = (target + 0.5) / FLAVOUR_SLIDES.length;
+      window.scrollTo({ top: top + frac * travel, behavior: "smooth" });
+    }
+    restartStageTimer();
   };
   stageEl?.addEventListener("pointerenter", () => { stagePaused = true; stageEl.classList.add("paused"); });
   stageEl?.addEventListener("pointerleave", () => { stagePaused = false; stageEl.classList.remove("paused"); });
-  $$(".stage-thumb").forEach(t => t.addEventListener("click", () => { setSlide(Number(t.dataset.slide)); restartStageTimer(); }));
-  $("#stagePrev")?.addEventListener("click", () => { setSlide(currentSlide - 1); restartStageTimer(); });
-  $("#stageNext")?.addEventListener("click", () => { setSlide(currentSlide + 1); restartStageTimer(); });
+  $$(".stage-thumb").forEach(t => t.addEventListener("click", () => goToStageSlide(Number(t.dataset.slide))));
+  $("#stagePrev")?.addEventListener("click", () => goToStageSlide(currentSlide - 1));
+  $("#stageNext")?.addEventListener("click", () => goToStageSlide(currentSlide + 1));
   $("#liveBagOpenBtn")?.addEventListener("click", () => openOverlay("#bagDrawer"));
   document.addEventListener("keydown", e => {
     if (e.target.matches("input, textarea, select")) return;
     const sr = stageEl?.getBoundingClientRect();
     if (sr && sr.top < window.innerHeight * 0.6 && sr.bottom > window.innerHeight * 0.4) {
-      if (e.key === "ArrowRight") { setSlide(currentSlide + 1); restartStageTimer(); }
-      else if (e.key === "ArrowLeft") { setSlide(currentSlide - 1); restartStageTimer(); }
+      if (e.key === "ArrowRight") goToStageSlide(currentSlide + 1);
+      else if (e.key === "ArrowLeft") goToStageSlide(currentSlide - 1);
     }
   });
   $("#stageAddBtn").addEventListener("click", () => addToBag(FLAVOUR_SLIDES[currentSlide].id, 1));
@@ -1388,8 +1444,84 @@ document.addEventListener("DOMContentLoaded", () => {
   $("#pmPlus").addEventListener("click", () => { modalQty = Math.min(20, modalQty + 1); $("#pmQty").textContent = modalQty; });
   $("#pmAddBtn").addEventListener("click", () => { if (modalProductId) addToBag(modalProductId, modalQty); closeAllOverlays(); });
 
-  // Vana chat
-  $$("#vanaChips button").forEach(b => b.addEventListener("click", () => askVana(b.dataset.q)));
+  // Vana guided question picker & chat
+  const VANA_QUESTIONS = {
+    popular: [
+      { label: "Plan my day", q: "Plan my day" },
+      { label: "Breakfast ideas", q: "Breakfast ideas" },
+      { label: "Naturally sweet", q: "Something naturally sweet" },
+      { label: "Compare both laddus", q: "Compare both laddus" },
+      { label: "How do I order?", q: "How do I order?" }
+    ],
+    products: [
+      { label: "Millet vs Idli", q: "Compare millet vs idli" },
+      { label: "Show breakfast", q: "Show breakfast" },
+      { label: "Show snacks", q: "Show snacks" },
+      { label: "Pantry essentials", q: "Show pantry essentials" },
+      { label: "Kid-friendly picks", q: "Are these good for kids?" }
+    ],
+    ordering: [
+      { label: "How do I order?", q: "How do I order?" },
+      { label: "Pack sizes & prices", q: "What are the pack sizes and prices?" },
+      { label: "FSSAI & location", q: "FSSAI and location" },
+      { label: "Bulk / Gifting", q: "Do you do bulk or gifting orders?" },
+      { label: "Founder story", q: "Founder story" }
+    ],
+    ingredients: [
+      { label: "What is Semman?", q: "What is Semman?" },
+      { label: "Moringa salt uses", q: "Moringa salt uses" },
+      { label: "No refined sugar?", q: "Are there any refined sugars or additives?" },
+      { label: "Peanut allergy", q: "I am allergic to peanuts" },
+      { label: "Storage & shelf life", q: "How should I store these?" }
+    ]
+  };
+  const vanaAsked = new Set();
+  const renderVanaChips = (cat, animateSwap = false) => {
+    const wrap = $("#vanaChips");
+    if (!wrap) return;
+    const list = VANA_QUESTIONS[cat] || VANA_QUESTIONS.popular;
+    const paint = () => {
+      wrap.innerHTML = "";
+      list.forEach((item, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = item.label;
+        b.dataset.q = item.q;
+        b.style.animationDelay = `${Math.min(idx * 42, 200)}ms`;
+        if (vanaAsked.has(item.q)) b.classList.add("asked");
+        b.addEventListener("click", () => {
+          vanaAsked.add(item.q);
+          b.classList.add("asked");
+          askVana(item.q);
+        });
+        wrap.appendChild(b);
+      });
+      wrap.classList.remove("swapping");
+    };
+    if (animateSwap) {
+      wrap.classList.add("swapping");
+      setTimeout(paint, 170);
+    } else {
+      paint();
+    }
+  };
+  renderVanaChips("popular", false);
+  $$("#vanaTabs .vana-tab").forEach(tab => tab.addEventListener("click", () => {
+    if (tab.classList.contains("active")) return;
+    $$("#vanaTabs .vana-tab").forEach(t => {
+      const on = t === tab;
+      t.classList.toggle("active", on);
+      t.setAttribute("aria-selected", String(on));
+    });
+    $("#vanaPicker")?.classList.remove("collapsed");
+    $("#vanaPickerToggle")?.setAttribute("aria-expanded", "true");
+    renderVanaChips(tab.dataset.vcat, true);
+  }));
+  $("#vanaPickerToggle")?.addEventListener("click", e => {
+    const picker = $("#vanaPicker");
+    const collapsed = picker.classList.toggle("collapsed");
+    e.currentTarget.setAttribute("aria-expanded", String(!collapsed));
+  });
   $("#vanaForm").addEventListener("submit", e => {
     e.preventDefault();
     const val = $("#vanaInput").value.trim();
@@ -1399,10 +1531,13 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   $("#vanaResetBtn")?.addEventListener("click", () => {
     $("#vanaLog").innerHTML = "";
+    vanaAsked.clear();
     window.VanaAI?.reset();
+    const activeTab = $("#vanaTabs .vana-tab.active");
+    renderVanaChips(activeTab?.dataset.vcat || "popular", true);
     appendVanaMsg({
-      text: "Fresh start! Ask me about any of our 7 staples, ingredients, FSSAI & location, or say \"add 2 millet cereal\".",
-      chips: ["Recommend something", "Show breakfast", "FSSAI & location"]
+      text: "Fresh start! Pick any question above or ask me about our 7 staples, ingredients, FSSAI & location, or ordering.",
+      chips: ["Plan my day", "Show breakfast", "FSSAI & location"]
     }, "bot");
   });
 

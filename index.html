@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,700;1,9..144,800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
   <!-- Subtle tactile print grain overlay -->
@@ -88,12 +88,12 @@
         <span class="bg-orb orb-1"></span>
         <span class="bg-orb orb-2"></span>
         <span class="bg-orb orb-3"></span>
+        <span class="bg-sheen"></span>
         <svg class="bg-rings" viewBox="0 0 1200 720" fill="none">
-          <circle cx="600" cy="360" r="300" stroke="currentColor" stroke-width="1" stroke-dasharray="3 9"/>
-          <circle cx="600" cy="360" r="430" stroke="currentColor" stroke-width="0.9"/>
-          <circle cx="600" cy="360" r="560" stroke="currentColor" stroke-width="0.8" stroke-dasharray="6 14"/>
-          <circle class="ring-dot" cx="900" cy="360" r="4.5" fill="currentColor"/>
-          <circle class="ring-dot" cx="170" cy="360" r="3.5" fill="currentColor"/>
+          <circle cx="600" cy="360" r="290" stroke="currentColor" stroke-width="1" stroke-dasharray="3 10"/>
+          <circle cx="600" cy="360" r="420" stroke="currentColor" stroke-width="0.9"/>
+          <circle cx="600" cy="360" r="545" stroke="currentColor" stroke-width="0.8" stroke-dasharray="6 16"/>
+          <ellipse cx="600" cy="360" rx="510" ry="260" stroke="currentColor" stroke-width="0.7" stroke-dasharray="2 12" transform="rotate(-14 600 360)"/>
         </svg>
         <span class="bg-mote mote-1"></span>
         <span class="bg-mote mote-2"></span>
@@ -101,6 +101,7 @@
         <span class="bg-mote mote-4"></span>
         <span class="bg-mote mote-5"></span>
         <span class="bg-mote mote-6"></span>
+        <span class="bg-mote mote-7"></span>
       </div>
 
       <!-- Top micro corner captions -->
@@ -193,60 +194,74 @@
       </div>
     </section>
 
-    <!-- 3. Flavour Stage (Full-Bleed Interactive Billboard Spotlight) -->
+    <!-- 3. Flavour Stage (Sticky Scroll-Driven Billboard Showcase) -->
     <section class="flavour-stage" id="flavour-stage" data-mood="peach">
-      <div class="stage-bg-arcs" aria-hidden="true">
-        <span class="stage-arc-ring"></span>
-        <span class="stage-focus-dot"></span>
-      </div>
-      <div class="stage-ghost" id="stageGhost" aria-hidden="true">MILLET.</div>
-
-      <div class="container stage-shell">
-        <div class="stage-top-head reveal">
-          <div class="eyebrow"><span class="eyebrow-dot"></span>Three moods &middot; One honest kitchen</div>
-          <h2 class="stage-super-title">A little more tradition.<br />A lot more <em class="serif-accent">you.</em></h2>
+      <div class="stage-sticky">
+        <div class="stage-bg-arcs" aria-hidden="true">
+          <span class="stage-orb stage-orb-1"></span>
+          <span class="stage-orb stage-orb-2"></span>
+          <span class="stage-orb stage-orb-3"></span>
+          <span class="stage-sheen"></span>
+          <span class="stage-arc-ring"></span>
+          <span class="stage-arc-ring stage-arc-ring-2"></span>
+          <span class="stage-mote sm-1"></span>
+          <span class="stage-mote sm-2"></span>
+          <span class="stage-mote sm-3"></span>
+          <span class="stage-mote sm-4"></span>
+          <span class="stage-mote sm-5"></span>
         </div>
+        <div class="stage-ghost" id="stageGhost" aria-hidden="true">MILLET.</div>
 
-        <div class="stage-grid">
-          <div class="stage-copy reveal">
-            <span class="stage-slide-num" id="stageSlideNum">01 | 03</span>
-            <span class="stage-micro" id="stageMicro">THE BOWL THAT STARTED IT ALL</span>
-            <h3 class="stage-headline" id="stageTitle">Steady mornings.<br />Brighter days.</h3>
-            <p class="stage-desc" id="stageDesc">A satisfying millet flakes breakfast bowl combining whole-grain goodness with roasted nuts, seeds, and dried fruits — with no added sugar.</p>
-            <div class="stage-meta">
-              <span class="stage-tag" id="stageCategory">Breakfast &amp; meals</span>
-              <span class="stage-note" id="stageHighlight">No added sugar &bull; Everyday bowl</span>
+        <div class="container stage-shell">
+          <div class="stage-top-head reveal">
+            <div class="eyebrow"><span class="eyebrow-dot"></span>Three moods &middot; One honest kitchen</div>
+            <h2 class="stage-super-title">A little more tradition.<br />A lot more <em class="serif-accent">you.</em></h2>
+          </div>
+
+          <div class="stage-grid">
+            <div class="stage-copy reveal">
+              <span class="stage-slide-num" id="stageSlideNum">01 | 03</span>
+              <span class="stage-micro" id="stageMicro">THE BOWL THAT STARTED IT ALL</span>
+              <h3 class="stage-headline" id="stageTitle">Steady mornings.<br />Brighter days.</h3>
+              <p class="stage-desc" id="stageDesc">A satisfying millet flakes breakfast bowl combining whole-grain goodness with roasted nuts, seeds, and dried fruits — with no added sugar.</p>
+              <div class="stage-meta">
+                <span class="stage-tag" id="stageCategory">Breakfast &amp; meals</span>
+                <span class="stage-note" id="stageHighlight">No added sugar &bull; Everyday bowl</span>
+              </div>
+              <div class="stage-actions">
+                <button type="button" class="btn btn-primary" id="stageAddBtn" data-cursor="action">Add to enquiry bag +</button>
+                <button type="button" class="btn btn-outline" id="stageDetailBtn" data-cursor="action">View details</button>
+              </div>
             </div>
-            <div class="stage-actions">
-              <button type="button" class="btn btn-primary" id="stageAddBtn" data-cursor="action">Add to enquiry bag +</button>
-              <button type="button" class="btn btn-outline" id="stageDetailBtn" data-cursor="action">View details</button>
+
+            <div class="stage-visual">
+              <div class="stage-halo" aria-hidden="true"></div>
+              <button type="button" class="stage-cutout-wrap" id="stagePhotoWrap" data-cursor="photo" aria-label="View featured dish details">
+                <img id="stageImg" src="images/hero-bowl-cutout.png" alt="Multi-Millet Cereal" />
+              </button>
             </div>
           </div>
 
-          <div class="stage-visual">
-            <button type="button" class="stage-cutout-wrap" id="stagePhotoWrap" data-cursor="photo" aria-label="View featured dish details">
-              <img id="stageImg" src="images/hero-bowl-cutout.png" alt="Multi-Millet Cereal" />
-            </button>
+          <div class="stage-bottom-bar">
+            <button type="button" class="circle-btn" id="stagePrev" aria-label="Previous featured dish">&larr;</button>
+            <div class="stage-thumb-tabs" role="tablist" aria-label="Featured dishes">
+              <button type="button" class="stage-thumb active" role="tab" aria-selected="true" data-slide="0">
+                <img src="images/hero-bowl-cutout.png" alt="" /><span>Millet</span>
+                <i class="stage-tab-meter"></i>
+              </button>
+              <button type="button" class="stage-thumb" role="tab" aria-selected="false" data-slide="1">
+                <img src="images/hero-dosa-cutout.png" alt="" /><span>Idli &amp; Dosa</span>
+                <i class="stage-tab-meter"></i>
+              </button>
+              <button type="button" class="stage-thumb" role="tab" aria-selected="false" data-slide="2">
+                <img src="images/hero-laddu-cutout.png" alt="" /><span>Dates Laddu</span>
+                <i class="stage-tab-meter"></i>
+              </button>
+            </div>
+            <button type="button" class="circle-btn" id="stageNext" aria-label="Next featured dish">&rarr;</button>
+            <span class="stage-scroll-hint" aria-hidden="true">&#8595; Scroll</span>
           </div>
-        </div>
-
-        <div class="stage-bottom-bar">
-          <button type="button" class="circle-btn" id="stagePrev" aria-label="Previous featured dish">&larr;</button>
-          <div class="stage-thumb-tabs" role="tablist" aria-label="Featured dishes">
-            <button type="button" class="stage-thumb active" role="tab" aria-selected="true" data-slide="0">
-              <img src="images/hero-bowl-cutout.png" alt="" /><span>Millet</span>
-              <i class="stage-tab-meter"></i>
-            </button>
-            <button type="button" class="stage-thumb" role="tab" aria-selected="false" data-slide="1">
-              <img src="images/hero-dosa-cutout.png" alt="" /><span>Idli &amp; Dosa</span>
-              <i class="stage-tab-meter"></i>
-            </button>
-            <button type="button" class="stage-thumb" role="tab" aria-selected="false" data-slide="2">
-              <img src="images/hero-laddu-cutout.png" alt="" /><span>Dates Laddu</span>
-              <i class="stage-tab-meter"></i>
-            </button>
-          </div>
-          <button type="button" class="circle-btn" id="stageNext" aria-label="Next featured dish">&rarr;</button>
+          <div class="stage-scroll-rail" aria-hidden="true"><i id="stageScrollBar"></i></div>
         </div>
       </div>
     </section>
@@ -308,7 +323,6 @@
               <span>Pure Match</span>
             </div>
           </div>
-          <p class="privacy-note">Runs 100% on your device &middot; Saves only your local journey badges.</p>
         </div>
 
         <div class="compass-card reveal">
@@ -683,7 +697,7 @@
     <button type="button" class="modal-close" data-close-modal aria-label="Close">&times;</button>
     <div class="eyebrow"><span class="eyebrow-dot"></span>Explorer Passport</div>
     <h3 class="modal-title">Your AHARVANA <em class="serif-accent">journey.</em></h3>
-    <p class="section-sub">Optional local milestones stored only in your browser.</p>
+    <p class="section-sub">Collect milestones as you explore AHARVANA.</p>
     <div class="passport-list" id="passportList"></div>
     <button type="button" class="btn btn-outline btn-sm" id="resetPassportBtn">Reset progress</button>
   </div>
@@ -700,11 +714,11 @@
     <div class="drawer-body" id="bagBody"></div>
   </aside>
 
-  <!-- Vana On-Device Guide Drawer -->
+  <!-- Vana Pantry Guide Drawer -->
   <aside class="drawer" id="vanaDrawer" role="dialog" aria-modal="true" aria-label="Vana pantry guide" hidden>
     <div class="drawer-head">
       <div>
-        <div class="eyebrow"><span class="eyebrow-dot"></span>On-Device Mini-AI &middot; Private</div>
+        <div class="eyebrow"><span class="eyebrow-dot"></span>Pantry Guide</div>
         <h3>Ask <em class="serif-accent">Vana.</em></h3>
       </div>
       <div class="vana-head-actions">
@@ -713,17 +727,25 @@
       </div>
     </div>
     <div class="drawer-body vana-body">
-      <div class="vana-chips" id="vanaChips">
-        <button type="button" data-q="How do I order?">How do I order?</button>
-        <button type="button" data-q="Breakfast ideas">Breakfast ideas</button>
-        <button type="button" data-q="Something naturally sweet">Naturally sweet</button>
-        <button type="button" data-q="FSSAI and location">FSSAI &amp; location</button>
-        <button type="button" data-q="My bag">My bag</button>
-        <button type="button" data-q="Founder story">Founder story</button>
+      <div class="vana-picker" id="vanaPicker">
+        <div class="vana-picker-head">
+          <div class="vana-tabs" id="vanaTabs" role="tablist" aria-label="Question topics">
+            <button type="button" class="vana-tab active" data-vcat="popular" role="tab" aria-selected="true">Popular</button>
+            <button type="button" class="vana-tab" data-vcat="products" role="tab" aria-selected="false">Products</button>
+            <button type="button" class="vana-tab" data-vcat="ordering" role="tab" aria-selected="false">Ordering</button>
+            <button type="button" class="vana-tab" data-vcat="ingredients" role="tab" aria-selected="false">Ingredients</button>
+          </div>
+          <button type="button" class="vana-picker-toggle" id="vanaPickerToggle" aria-expanded="true" title="Show or hide questions">Questions <i>&#9662;</i></button>
+        </div>
+        <div class="vana-picker-collapse">
+          <div class="vana-picker-inner">
+            <div class="vana-chips" id="vanaChips"></div>
+          </div>
+        </div>
       </div>
       <div class="vana-log" id="vanaLog"></div>
       <form class="vana-form" id="vanaForm">
-        <input type="text" id="vanaInput" placeholder="Ask about millet, laddu, salt, FSSAI, prices..." />
+        <input type="text" id="vanaInput" placeholder="Or type your own question..." />
         <button type="submit" class="btn btn-primary btn-sm">Ask</button>
       </form>
     </div>
@@ -733,7 +755,7 @@
   <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
   <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
 
-  <script src="vana-ai.js?v=3"></script>
-  <script src="app.js?v=3"></script>
+  <script src="vana-ai.js?v=5"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
