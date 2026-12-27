@@ -7,6 +7,14 @@ Fullscreen map demo: https://ryan-khan.github.io/aharvana-website/map-demo.html
 
 ---
 
+## [v1.18.0] — 2026-12-27
+### Interactive 3D Three.js Scroll Films (`#bowl-film` & `#kitchen-film`) + All-Fraunces Editorial Typography
+- **Local Three.js `r128` Bundle (`three.min.js`):** Bundled locally (`~149 KB` gzipped) for instant load, zero external CDN dependency, and full offline PWA compatibility.
+- **3D Muesli Bowl Film (`#bowl-film`, `bowl-scene.js`, `bowl-scene.css`):** Full-screen sticky WebGL PBR scene with wooden table, curved banana leaf, lathe terracotta bowl with cream rim beads, brass jug, animated silky milk stream, rippling milk surface, splash droplets, **500+ procedural 3D millet flakes, oats, puffs, dates, almonds & pumpkin seeds**, golden dust motes, wooden spoon, and slide-in **Multi-Millet Cereal** card.
+- **3D South Indian Kitchen Film (`#kitchen-film`):** Granite counter + sage ceramic tile backsplash + flickering gas stove with real-time cooking **dosa** (ladle pour → swirl → golden crust → spatula fold onto banana leaf), steaming **idlis** (scoop fill → lid drop → steam → fluffy lift), rolled **dates & curry-leaf laddus**, and **3 sambar & chutney steel cups**, ending on a full banana-leaf feast with interactive product hold cards.
+- **Production Polish & Safety:** Added subtle bottom progress rails (`.f-rail`), frosted shadow polish on `.f-card`, mobile safe-area clearance above `Call | WhatsApp | Bag`, stream `TubeGeometry` & normal-compute throttling for smooth phone FPS, `webglcontextlost` guard, and automatic fallback to `#flavour-stage` if WebGL is unavailable.
+- **Unified Fraunces Typography & SW `v2` (`styles.css`, `index.html`, `sw.js`):** Switched `--display`, `--body`, and `--serif` to variable **`Fraunces`** across the site while preserving all `v1.17.x` mobile/PWA/map fixes.
+
 ## [v1.17.2] — 2026-12-27
 ### Mobile-Only Add-to-Home-Screen Popup (`iOS` & `Android` Only)
 - **Hidden on PC / Mac Desktops (`extras.js`):** Guarded `setupInstallPrompt()` with `if (!isIOS && !isAndroid) return;` so `#installPopup` only opens on **iOS** and **Android** devices while keeping `sw.js` registered silently for optional desktop PWA installs.

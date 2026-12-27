@@ -30,8 +30,8 @@
   --shadow-lg: 0 28px 80px rgba(23, 58, 39, 0.22);
   --ease-lux: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.22, 1.24, 0.36, 1);
-  --display: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
-  --body: "DM Sans", system-ui, -apple-system, sans-serif;
+  --display: "Fraunces", Georgia, serif;
+  --body: "Fraunces", Georgia, serif;
   --serif: "Fraunces", Georgia, serif;
 }
 
@@ -2677,3 +2677,6 @@ html.lang-switching #bagFabText {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .reveal { opacity: 1; transform: none; }
 }
+
+h1, h2 { font-weight: 900; }
+#flavour-stage[hidden] { display: none !important; }

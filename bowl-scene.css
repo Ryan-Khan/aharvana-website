@@ -1,0 +1,117 @@
+/* ==========================================================
+   AHARVANA — 3D Three.js Scroll Films (#bowl-film & #kitchen-film)
+   ========================================================== */
+#bowl-film[hidden], #kitchen-film[hidden] { display: none !important; }
+#bowl-film, #kitchen-film {
+  position: relative;
+  background: #f9e3d6;
+  color: #7f3319;
+  font-family: "Fraunces", Georgia, serif;
+  transition: background-color 0.8s ease, color 0.55s ease;
+}
+#bowl-film { height: 1100vh; }
+#kitchen-film { height: 1500vh; background: #e8eddc; }
+#bowl-film[data-mood="1"], #kitchen-film[data-mood="1"] { color: #17452a; }
+#bowl-film[data-mood="2"], #kitchen-film[data-mood="2"] { color: #542f16; }
+
+.f-stage {
+  position: sticky; top: 0;
+  height: 100vh; height: 100svh; height: 100dvh;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.f-stage canvas {
+  position: absolute; inset: 0;
+  display: block; width: 100%; height: 100%;
+  pointer-events: none;
+}
+
+.f-big {
+  position: absolute; left: 0; right: 0; top: 14vh;
+  text-align: center; font-weight: 900;
+  font-size: clamp(3rem, 13vw, 11rem); line-height: 0.96;
+  letter-spacing: -0.04em;
+  pointer-events: none; user-select: none;
+  text-shadow: 0 2px 24px rgba(255, 248, 236, 0.35);
+  transition: opacity 0.2s linear;
+}
+.f-cap {
+  position: absolute; left: 5vw; right: 5vw; bottom: 10vh;
+  margin: 0; text-align: center;
+  font-size: clamp(1.2rem, 2.8vw, 1.9rem); font-weight: 600;
+  letter-spacing: -0.015em;
+  text-shadow: 0 0 10px rgba(255, 248, 236, 0.95), 0 0 3px rgba(255, 248, 236, 0.95);
+  pointer-events: none;
+}
+
+/* Subtle bottom film progress rail */
+.f-rail {
+  position: absolute; left: 50%; bottom: max(22px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(220px, 52vw); height: 3.5px; border-radius: 99px;
+  background: rgba(23, 58, 39, 0.14); overflow: hidden;
+  pointer-events: none; z-index: 4;
+}
+.f-rail i {
+  display: block; height: 100%; width: 100%;
+  background: currentColor; border-radius: 99px;
+  transform-origin: left center; transform: scaleX(0.02);
+  opacity: 0.72;
+}
+
+/* Floating product spotlight card on hold frames */
+.f-card {
+  position: absolute; left: 3vw; top: 96px; z-index: 6;
+  width: min(440px, 38vw); max-height: calc(100% - 120px);
+  overflow: auto; box-sizing: border-box;
+  padding: 24px 28px; border-radius: 28px;
+  background: rgba(255, 253, 247, 0.94);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(23, 58, 39, 0.12);
+  box-shadow: 0 24px 60px rgba(23, 58, 39, 0.16);
+  visibility: hidden; opacity: 0;
+  will-change: transform, opacity;
+}
+.f-card p { margin: 0 0 12px; line-height: 1.5; font-size: 0.95rem; }
+.f-card h2 { font-size: clamp(1.5rem, 2.5vw, 2.25rem); line-height: 1.1; margin: 0 0 20px; font-weight: 800; }
+.f-card h3 { font-size: clamp(1.85rem, 3.2vw, 2.8rem); line-height: 1.05; margin: 0 0 12px; font-weight: 900; }
+.f-kicker, .f-micro { font-size: 0.82rem; font-weight: 700; opacity: 0.78; letter-spacing: 0.04em; text-transform: uppercase; }
+.f-meta span {
+  display: inline-block; border: 1px solid currentColor; border-radius: 30px;
+  padding: 3px 12px; margin-right: 8px; font-size: 0.82rem; font-weight: 700;
+}
+.f-card button {
+  font: 700 0.92rem "Fraunces", Georgia, serif;
+  border-radius: 40px; padding: 12px 22px; margin: 8px 8px 0 0; cursor: pointer;
+  border: 1.5px solid #9b3e1d; background: #9b3e1d; color: #fff;
+  transition: transform 0.22s cubic-bezier(0.22, 1.24, 0.36, 1), opacity 0.2s ease;
+}
+.f-card button:hover { transform: translateY(-2px); opacity: 0.94; }
+.f-card[data-mood="1"] button { border-color: #1f5534; background: #1f5534; }
+.f-card[data-mood="2"] button { border-color: #6b3d1a; background: #6b3d1a; }
+.f-card .f-view { background: transparent !important; color: inherit; }
+
+#kitchen-film.final .f-big {
+  top: 5vh;
+  font-size: clamp(2.2rem, 6vw, 4.5rem);
+}
+
+@media (max-width: 820px) {
+  #bowl-film { height: 820vh; }
+  #kitchen-film { height: 1120vh; }
+  .f-big { top: calc(max(12px, env(safe-area-inset-top)) + 74px); }
+  .f-cap { bottom: calc(74px + env(safe-area-inset-bottom)); }
+  .f-rail { bottom: calc(58px + env(safe-area-inset-bottom)); }
+  .f-card {
+    left: 4vw; right: 4vw; width: auto; top: auto;
+    bottom: calc(68px + env(safe-area-inset-bottom));
+    max-height: 54%; padding: 18px; border-radius: 24px;
+  }
+  .f-card h2, .f-kicker { display: none; }
+  .f-card h3 { font-size: 1.55rem; margin-bottom: 8px; }
+  .f-card p { font-size: 0.9rem; margin-bottom: 8px; }
+  .f-card button { padding: 10px 16px; font-size: 0.86rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #bowl-film, #kitchen-film { height: 420vh; }
+}
