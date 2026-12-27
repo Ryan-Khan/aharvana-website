@@ -7,6 +7,12 @@ Fullscreen map demo: https://ryan-khan.github.io/aharvana-website/map-demo.html
 
 ---
 
+## [v1.18.1] — 2026-12-27
+### Unified Banana-Leaf Serving (`Dosa + Idli` Together) + Original Editorial Accent Typography
+- **Both Dosa & Idli Cook First, Then Serve Together (`bowl-scene.js`):** Updated `#kitchen-film` so the granite counter (`K2`) stays on stage continuously while **dosa** cooks and folds (`0.00–0.26`), rests warmly aside (`0.26–0.305`), and **idlis** steam & rise (`0.28–0.52`). Both then hop together onto the **same banana leaf** (`0.52–0.585`) alongside the **3 sambar & chutney steel cups** with verified spacing (dosa left, 4 idlis center-right, 3 cups along the right curve) right through the product hold card (`0.598`).
+- **Removed Fuzzy Caption Highlight (`bowl-scene.css`):** Stripped the cream `text-shadow` glow halo from `.f-big` and `.f-cap` so every headline and caption renders razor-sharp directly over the scene.
+- **Restored Signature AHARVANA Accent System on Both 3D Films (`index.html`, `bowl-scene.css`, `bowl-scene.js`):** Added `Bricolage Grotesque` + `DM Sans` back alongside `Fraunces` so `#bowl-film` and `#kitchen-film` share the site's original editorial pairing — bold geometric display wordmarks with colored accent dots (`Pure.`, `Poured.`, `Served.`), subtle top corner chapter metadata (`.f-meta-bar`), tracked eyebrow labels with colored dots (`.f-eyebrow`), italic `Fraunces` accent endings (`Dosa & idli together on *the leaf.*`), smooth chapter swap transitions, gradient bottom progress rails, and upgraded `.f-card` spotlight cards with slide number pills & button sheen. Bumped `sw.js` cache to `aharvana-pwa-v3`.
+
 ## [v1.18.0] — 2026-12-27
 ### Interactive 3D Three.js Scroll Films (`#bowl-film` & `#kitchen-film`) + All-Fraunces Editorial Typography
 - **Local Three.js `r128` Bundle (`three.min.js`):** Bundled locally (`~149 KB` gzipped) for instant load, zero external CDN dependency, and full offline PWA compatibility.

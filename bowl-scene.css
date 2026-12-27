@@ -1,18 +1,34 @@
 /* ==========================================================
    AHARVANA — 3D Three.js Scroll Films (#bowl-film & #kitchen-film)
+   Signature Editorial Typography: Bricolage Grotesque + DM Sans + Fraunces Italic Accent
    ========================================================== */
 #bowl-film[hidden], #kitchen-film[hidden] { display: none !important; }
 #bowl-film, #kitchen-film {
   position: relative;
+  --f-display: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
+  --f-body: "DM Sans", system-ui, -apple-system, sans-serif;
+  --f-serif: "Fraunces", Georgia, serif;
+  --f-ink: #7f3319;
+  --f-accent: #9b3e1d;
+  --f-dot: #c96a2a;
+  --f-gold: #a67936;
   background: #f9e3d6;
-  color: #7f3319;
-  font-family: "Fraunces", Georgia, serif;
+  color: var(--f-ink);
+  font-family: var(--f-body);
   transition: background-color 0.8s ease, color 0.55s ease;
 }
 #bowl-film { height: 1100vh; }
 #kitchen-film { height: 1500vh; background: #e8eddc; }
-#bowl-film[data-mood="1"], #kitchen-film[data-mood="1"] { color: #17452a; }
-#bowl-film[data-mood="2"], #kitchen-film[data-mood="2"] { color: #542f16; }
+#bowl-film[data-mood="1"], #kitchen-film[data-mood="1"] {
+  --f-ink: #173a27;
+  --f-accent: #234c33;
+  --f-dot: #d7b86e;
+}
+#bowl-film[data-mood="2"], #kitchen-film[data-mood="2"] {
+  --f-ink: #542f16;
+  --f-accent: #6b3d1a;
+  --f-dot: #b98233;
+}
 
 .f-stage {
   position: sticky; top: 0;
@@ -26,25 +42,93 @@
   pointer-events: none;
 }
 
+/* Subtle top poster corner metadata matching hero .poster-top-meta */
+.f-meta-bar {
+  position: absolute; left: 4vw; right: 4vw; top: calc(max(16px, env(safe-area-inset-top)) + 78px);
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  font-family: var(--f-body);
+  font-size: 10.5px; font-weight: 700;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--f-ink); opacity: 0.56;
+  pointer-events: none; z-index: 3;
+  transition: opacity 0.25s ease;
+}
+.f-meta-bar .f-step { white-space: nowrap; }
+
+/* Bold geometric display wordmark + accent dot (no fuzzy glow halo) */
 .f-big {
   position: absolute; left: 0; right: 0; top: 14vh;
-  text-align: center; font-weight: 900;
-  font-size: clamp(3rem, 13vw, 11rem); line-height: 0.96;
-  letter-spacing: -0.04em;
+  text-align: center;
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: clamp(3.3rem, 13.5vw, 11.4rem);
+  line-height: 0.92;
+  letter-spacing: -0.048em;
+  color: var(--f-ink);
   pointer-events: none; user-select: none;
-  text-shadow: 0 2px 24px rgba(255, 248, 236, 0.35);
+  text-shadow: none;
   transition: opacity 0.2s linear;
+  will-change: transform, opacity;
 }
-.f-cap {
-  position: absolute; left: 5vw; right: 5vw; bottom: 10vh;
-  margin: 0; text-align: center;
-  font-size: clamp(1.2rem, 2.8vw, 1.9rem); font-weight: 600;
-  letter-spacing: -0.015em;
-  text-shadow: 0 0 10px rgba(255, 248, 236, 0.95), 0 0 3px rgba(255, 248, 236, 0.95);
-  pointer-events: none;
+.f-big i {
+  font-style: normal;
+  color: var(--f-dot);
+}
+.f-big.is-swap {
+  animation: f-big-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes f-big-in {
+  from { opacity: 0.18; transform: translate3d(0, 14px, 0) scale(0.975); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 
-/* Subtle bottom film progress rail */
+/* Bottom editorial caption stack: eyebrow pill + DM Sans + italic Fraunces accent — NO background highlight */
+.f-cap-wrap {
+  position: absolute; left: 5vw; right: 5vw; bottom: 9.2vh;
+  display: flex; flex-direction: column; align-items: center; gap: 7px;
+  text-align: center;
+  pointer-events: none; z-index: 4;
+  transition: opacity 0.2s linear;
+}
+.f-eyebrow {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-family: var(--f-body);
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--f-accent);
+  opacity: 0.92;
+}
+.f-dot {
+  display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--f-dot); flex: none;
+}
+.f-cap {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: clamp(1.22rem, 2.75vw, 1.95rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  color: var(--f-ink);
+  text-shadow: none;
+  pointer-events: none;
+}
+.f-cap em {
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--f-accent);
+}
+.f-cap-wrap.is-swap {
+  animation: f-cap-in 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes f-cap-in {
+  from { opacity: 0.15; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* Subtle bottom film progress rail with signature heritage gradient */
 .f-rail {
   position: absolute; left: 50%; bottom: max(22px, env(safe-area-inset-bottom));
   transform: translateX(-50%);
@@ -54,64 +138,160 @@
 }
 .f-rail i {
   display: block; height: 100%; width: 100%;
-  background: currentColor; border-radius: 99px;
+  background: linear-gradient(90deg, var(--f-accent), var(--f-dot));
+  border-radius: 99px;
   transform-origin: left center; transform: scaleX(0.02);
-  opacity: 0.72;
+  opacity: 0.88;
 }
 
-/* Floating product spotlight card on hold frames */
+/* Floating product spotlight card on hold frames — matches #flavour-stage editorial DNA */
 .f-card {
   position: absolute; left: 3vw; top: 96px; z-index: 6;
-  width: min(440px, 38vw); max-height: calc(100% - 120px);
+  width: min(444px, 38vw); max-height: calc(100% - 120px);
   overflow: auto; box-sizing: border-box;
-  padding: 24px 28px; border-radius: 28px;
-  background: rgba(255, 253, 247, 0.94);
+  padding: 26px 28px; border-radius: 28px;
+  background: rgba(255, 253, 247, 0.95);
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(23, 58, 39, 0.12);
-  box-shadow: 0 24px 60px rgba(23, 58, 39, 0.16);
+  border: 1px solid rgba(23, 58, 39, 0.11);
+  box-shadow: 0 24px 60px rgba(23, 58, 39, 0.15);
+  font-family: var(--f-body);
+  color: #7f3319;
   visibility: hidden; opacity: 0;
   will-change: transform, opacity;
 }
-.f-card p { margin: 0 0 12px; line-height: 1.5; font-size: 0.95rem; }
-.f-card h2 { font-size: clamp(1.5rem, 2.5vw, 2.25rem); line-height: 1.1; margin: 0 0 20px; font-weight: 800; }
-.f-card h3 { font-size: clamp(1.85rem, 3.2vw, 2.8rem); line-height: 1.05; margin: 0 0 12px; font-weight: 900; }
-.f-kicker, .f-micro { font-size: 0.82rem; font-weight: 700; opacity: 0.78; letter-spacing: 0.04em; text-transform: uppercase; }
-.f-meta span {
-  display: inline-block; border: 1px solid currentColor; border-radius: 30px;
-  padding: 3px 12px; margin-right: 8px; font-size: 0.82rem; font-weight: 700;
+.f-card[data-mood="1"] { color: #173a27; }
+.f-card[data-mood="2"] { color: #542f16; }
+
+.f-card .f-kicker {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin: 0 0 10px;
+  font-family: var(--f-body);
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 0.15em; text-transform: uppercase;
+  color: currentColor; opacity: 0.78;
 }
+.f-card .f-kicker i {
+  width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none;
+}
+.f-card h2 {
+  font-family: var(--f-display);
+  font-size: clamp(1.42rem, 2.35vw, 2.1rem);
+  font-weight: 800; line-height: 1.08;
+  letter-spacing: -0.03em;
+  margin: 0 0 16px;
+}
+.f-card h2 em, .f-card h3 em {
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.f-card .f-num-row {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin: 0 0 10px;
+}
+.f-card .f-num {
+  display: inline-flex; align-items: center;
+  font-family: var(--f-body); font-size: 10.5px; font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 3px 9px; border-radius: 99px;
+  border: 1px solid rgba(23, 58, 39, 0.18);
+  background: rgba(250, 247, 239, 0.9);
+}
+.f-card .f-micro {
+  font-family: var(--f-body);
+  font-size: 10.5px; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  opacity: 0.72;
+}
+.f-card h3 {
+  font-family: var(--f-display);
+  font-size: clamp(1.75rem, 3vw, 2.55rem);
+  font-weight: 800; line-height: 1.04;
+  letter-spacing: -0.035em;
+  margin: 0 0 12px;
+}
+.f-card p {
+  font-family: var(--f-body);
+  margin: 0 0 14px; line-height: 1.56; font-size: 0.95rem;
+  color: #464e46;
+}
+.f-card .f-meta {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+  margin: 0 0 10px; font-size: 0.82rem; font-weight: 600; color: currentColor;
+}
+.f-card .f-meta span {
+  display: inline-block;
+  border: 1px solid color-mix(in srgb, currentColor 32%, transparent);
+  background: rgba(250, 247, 239, 0.85);
+  border-radius: 99px;
+  padding: 4px 12px;
+  font-size: 0.78rem; font-weight: 700;
+}
+.f-card .f-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 8px; }
 .f-card button {
-  font: 700 0.92rem "Fraunces", Georgia, serif;
-  border-radius: 40px; padding: 12px 22px; margin: 8px 8px 0 0; cursor: pointer;
-  border: 1.5px solid #9b3e1d; background: #9b3e1d; color: #fff;
-  transition: transform 0.22s cubic-bezier(0.22, 1.24, 0.36, 1), opacity 0.2s ease;
+  position: relative; overflow: hidden;
+  font-family: var(--f-body);
+  font-size: 13.5px; font-weight: 700; letter-spacing: -0.01em;
+  border-radius: 99px; padding: 12px 22px; margin: 0; cursor: pointer;
+  border: 1.5px solid #9b3e1d; background: #9b3e1d; color: #fffdf7;
+  box-shadow: 0 6px 18px rgba(155, 62, 29, 0.22);
+  transition: transform 0.26s cubic-bezier(0.22, 1.24, 0.36, 1), opacity 0.2s ease, box-shadow 0.24s ease;
 }
-.f-card button:hover { transform: translateY(-2px); opacity: 0.94; }
-.f-card[data-mood="1"] button { border-color: #1f5534; background: #1f5534; }
-.f-card[data-mood="2"] button { border-color: #6b3d1a; background: #6b3d1a; }
-.f-card .f-view { background: transparent !important; color: inherit; }
+.f-card button:hover { transform: translateY(-2px); opacity: 0.95; }
+.f-card button:active { transform: translateY(0) scale(0.97); }
+.f-card .f-add::after {
+  content: ""; position: absolute; top: 0; left: -120%; width: 60%; height: 100%;
+  background: linear-gradient(105deg, transparent, rgba(255, 253, 247, 0.28), transparent);
+  transform: skewX(-20deg); transition: left 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.f-card .f-add:hover::after { left: 150%; }
+.f-card[data-mood="1"] button {
+  border-color: #234c33; background: #234c33;
+  box-shadow: 0 6px 18px rgba(35, 76, 51, 0.24);
+}
+.f-card[data-mood="2"] button {
+  border-color: #6b3d1a; background: #6b3d1a;
+  box-shadow: 0 6px 18px rgba(107, 61, 26, 0.24);
+}
+.f-card .f-view {
+  background: rgba(255, 253, 247, 0.9) !important;
+  color: currentColor;
+  border-color: color-mix(in srgb, currentColor 28%, transparent) !important;
+  box-shadow: none !important;
+}
+.f-card .f-view:hover { border-color: currentColor !important; }
 
 #kitchen-film.final .f-big {
-  top: 5vh;
-  font-size: clamp(2.2rem, 6vw, 4.5rem);
+  top: 7vh;
+  font-size: clamp(2.4rem, 6.2vw, 4.9rem);
 }
 
 @media (max-width: 820px) {
   #bowl-film { height: 820vh; }
   #kitchen-film { height: 1120vh; }
-  .f-big { top: calc(max(12px, env(safe-area-inset-top)) + 74px); }
-  .f-cap { bottom: calc(74px + env(safe-area-inset-bottom)); }
+  .f-meta-bar {
+    top: calc(max(12px, env(safe-area-inset-top)) + 70px);
+    font-size: 9.2px; letter-spacing: 0.11em;
+  }
+  .f-meta-bar > span:last-child { display: none; }
+  .f-big { top: calc(max(12px, env(safe-area-inset-top)) + 96px); }
+  .f-cap-wrap { bottom: calc(74px + env(safe-area-inset-bottom)); gap: 5px; }
+  .f-eyebrow { font-size: 10px; letter-spacing: 0.13em; }
+  .f-cap { font-size: clamp(1.12rem, 4.4vw, 1.48rem); }
   .f-rail { bottom: calc(58px + env(safe-area-inset-bottom)); }
   .f-card {
     left: 4vw; right: 4vw; width: auto; top: auto;
     bottom: calc(68px + env(safe-area-inset-bottom));
     max-height: 54%; padding: 18px; border-radius: 24px;
   }
-  .f-card h2, .f-kicker { display: none; }
-  .f-card h3 { font-size: 1.55rem; margin-bottom: 8px; }
-  .f-card p { font-size: 0.9rem; margin-bottom: 8px; }
-  .f-card button { padding: 10px 16px; font-size: 0.86rem; }
+  .f-card h2, .f-card .f-kicker { display: none; }
+  .f-card h3 { font-size: 1.48rem; margin-bottom: 8px; }
+  .f-card p { font-size: 0.88rem; margin-bottom: 10px; }
+  .f-card button { padding: 10px 16px; font-size: 12.5px; }
 }
 @media (prefers-reduced-motion: reduce) {
   #bowl-film, #kitchen-film { height: 420vh; }
+  .f-big.is-swap, .f-cap-wrap.is-swap { animation: none; }
 }

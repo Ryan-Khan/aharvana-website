@@ -5,7 +5,7 @@
    ========================================================== */
 function film(sec, stage, R, S, cam, frame, titles, holds, end) {
   const q = c => stage.querySelector(c);
-  const big = q(".f-big"), cap = q(".f-cap"), card = q(".f-card");
+  const big = q(".f-big"), capWrap = q(".f-cap-wrap"), eyebrow = q(".f-eyebrow-text"), cap = q(".f-cap"), stepEl = q(".f-step"), metaBar = q(".f-meta-bar"), card = q(".f-card");
   let rail = q(".f-rail i");
   if (!rail) {
     const rw = document.createElement("div");
@@ -18,6 +18,23 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end) {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const total = end + holds.reduce((n, h) => n + h[1], 0);
   let s = 0, a = 0, last, shown = -1, lastBar = -1;
+
+  const paintTitle = (t, animate) => {
+    const [/* at */, word, kicker, lead, accent, bg, mood] = t;
+    big.innerHTML = `${word}<i>.</i>`;
+    if (eyebrow) eyebrow.textContent = kicker;
+    if (stepEl) stepEl.textContent = kicker;
+    cap.innerHTML = accent ? `${lead} <em>${accent}</em>` : lead;
+    sec.style.backgroundColor = bg;
+    sec.dataset.mood = mood;
+    if (animate && !still) {
+      big.classList.remove("is-swap");
+      if (capWrap) capWrap.classList.remove("is-swap");
+      void big.offsetWidth;
+      big.classList.add("is-swap");
+      if (capWrap) capWrap.classList.add("is-swap");
+    }
+  };
 
   const map = u => {
     let x = u * total, add = 0;
@@ -33,14 +50,16 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end) {
     const d = (typeof FLAVOUR_SLIDES !== "undefined" && FLAVOUR_SLIDES[i]) || null;
     if (!d) return;
     card.dataset.mood = i;
-    card.innerHTML = `<p class="f-kicker">Three moods &middot; One honest kitchen</p>
-      <h2>A little more tradition. A lot more <em>you.</em></h2>
-      <p class="f-micro">${d.num} &middot; ${d.micro}</p>
+    card.innerHTML = `<p class="f-kicker"><i></i>Three moods &middot; One honest kitchen</p>
+      <h2>A little more tradition.<br />A lot more <em>you.</em></h2>
+      <div class="f-num-row"><span class="f-num">${d.num}</span><span class="f-micro">${d.micro}</span></div>
       <h3>${d.title}</h3>
       <p>${d.desc}</p>
-      <p class="f-meta"><span>${d.cat}</span> ${d.highlight}</p>
-      <button type="button" class="f-add">Add to enquiry bag +</button>
-      <button type="button" class="f-view">View details</button>`;
+      <p class="f-meta"><span>${d.cat}</span>${d.highlight}</p>
+      <div class="f-actions">
+        <button type="button" class="f-add">Add to enquiry bag +</button>
+        <button type="button" class="f-view">View details</button>
+      </div>`;
     card.querySelector(".f-add").onclick = () => window.addToBag?.(d.id, 1);
     card.querySelector(".f-view").onclick = () => window.openProductModal?.(d.id);
   }
@@ -60,10 +79,7 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end) {
   R.render(S, cam);
   if (titles[0]) {
     last = titles[0];
-    big.textContent = last[1];
-    cap.textContent = last[2];
-    sec.style.backgroundColor = last[3];
-    sec.dataset.mood = last[4];
+    paintTitle(last, false);
   }
 
   (function loop() {
@@ -82,7 +98,10 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end) {
     card.style.opacity = a.toFixed(3);
     card.style.visibility = a > 0.05 ? "visible" : "hidden";
     card.style.transform = `translate3d(0, ${((1 - a) * 36).toFixed(1)}px, 0)`;
-    big.style.opacity = cap.style.opacity = (1 - a).toFixed(3);
+    const invA = (1 - a).toFixed(3);
+    big.style.opacity = invA;
+    if (capWrap) capWrap.style.opacity = invA;
+    if (metaBar) metaBar.style.opacity = (0.56 * (1 - a)).toFixed(3);
     if (rail && Math.abs(s - lastBar) > 0.002) {
       lastBar = s;
       rail.style.transform = `scaleX(${Math.max(0.02, s).toFixed(4)})`;
@@ -92,10 +111,7 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end) {
     const t = titles.filter(v => p >= v[0]).pop();
     if (t && t !== last) {
       last = t;
-      big.textContent = t[1];
-      cap.textContent = t[2];
-      sec.style.backgroundColor = t[3];
-      sec.dataset.mood = t[4];
+      paintTitle(last, true);
     }
   })();
 }
@@ -349,12 +365,12 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end) {
   }
 
   film(sec, stage, R, S, cam, frame, [
-    [0, "Pure.", "Scroll to begin", "#f9e3d6", 0],
-    [0.08, "Thrown.", "Every morning starts somewhere", "#f9e3d6", 0],
-    [0.22, "Rooted.", "Spinning down to stillness", "#f7ddcd", 0],
-    [0.42, "Poured.", "A splash of milk", "#fae9dc", 0],
-    [0.65, "Millet.", "Flakes, nuts, seeds and dates", "#f9e3d6", 0],
-    [0.8, "Soaked.", "Every bite settles into the milk", "#f7ddcd", 0]
+    [0, "Pure", "01 / 06 · Morning Ritual", "Scroll slowly to begin the", "craft.", "#f9e3d6", 0],
+    [0.08, "Thrown", "02 / 06 · Clay & Wheel", "Every morning starts", "somewhere.", "#f9e3d6", 0],
+    [0.22, "Rooted", "03 / 06 · Terracotta Bowl", "Spinning down to warm", "stillness.", "#f7ddcd", 0],
+    [0.42, "Poured", "04 / 06 · Fresh Milk", "A silky splash into the", "bowl.", "#fae9dc", 0],
+    [0.65, "Millet", "05 / 06 · Whole Grains", "Flakes, nuts, seeds and", "dates.", "#f9e3d6", 0],
+    [0.8, "Soaked", "06 / 06 · Ready to Enjoy", "Every bite settles into the", "milk.", "#f7ddcd", 0]
   ], [[1, 0.3, 0]], 1);
 })();
 
@@ -598,50 +614,79 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end) {
   mesh(new T.BoxGeometry(0.9, 0.04, 0.8), steel, spatula).position.x = 0.1;
   mesh(new T.CylinderGeometry(0.07, 0.07, 1.6, 12).rotateZ(1.571), mat(0x5a3418, 0.5), spatula).position.x = 1.3;
 
-  const K = [[0, -0.6, 0.6, 11, 0.8], [0.08, -0.3, 0.8, 9.5, 0.6], [0.17, 0.3, 1.15, 9.5, 0.5], [0.25, 0.5, 0.6, 9, 0.7], [0.31, 0, 0.8, 7.5, 0.2], [0.37, -0.4, 0.8, 11, 0.7], [0.45, 0.3, 0.55, 11, 1.3], [0.53, 0, 0.75, 10, 1], [0.6, -0.2, 0.75, 7.5, 0.2], [0.67, -0.5, 0.9, 9, 0.5], [0.76, 0.4, 0.6, 7, 0.6], [0.83, 0.9, 0.65, 7.5, 0.5], [0.89, 0.3, 0.6, 6.5, 0.5], [1, 0, 0.95, 10.5, 0.2]];
+  const K = [
+    [0, -0.6, 0.6, 11, 0.8],
+    [0.08, -0.3, 0.8, 9.5, 0.6],
+    [0.17, 0.3, 1.15, 9.5, 0.5],
+    [0.25, 0.5, 0.6, 9, 0.7],
+    [0.31, -0.35, 0.78, 10.6, 0.65],
+    [0.38, -0.1, 0.68, 11.2, 1.15],
+    [0.46, 0.28, 0.58, 10.8, 1.2],
+    [0.52, 0.05, 0.72, 10.6, 0.45],
+    [0.59, -0.08, 0.76, 11.0, 0.2],
+    [0.64, -0.45, 0.88, 9.2, 0.45],
+    [0.72, -0.35, 0.82, 8.6, 0.5],
+    [0.78, 0.4, 0.62, 7.2, 0.55],
+    [0.83, 0.9, 0.65, 7.5, 0.5],
+    [0.89, 0.3, 0.6, 6.5, 0.5],
+    [1, 0, 0.95, 10.5, 0.2]
+  ];
   const CH = [
-    [0, "Poured.", "Lentil batter meets a hot tawa", "#eee3cd"],
-    [0.07, "Spread.", "Round and round, thin and even", "#f0e2b8"],
-    [0.14, "Golden.", "Crisp edges, then the fold", "#f0d9c6"],
-    [0.27, "Served.", "Fresh on the banana leaf", "#e2ead2"],
-    [0.34, "Filled.", "Batter into the idli moulds", "#eee3cd"],
-    [0.41, "Steamed.", "Lid on, steam up", "#e8eddc"],
-    [0.55, "Idlis.", "Soft, fluffy and on the leaf", "#e2ead2"],
-    [0.63, "Gathered.", "Dates, almonds and curry leaves", "#e8eddc"],
-    [0.72, "Mashed.", "Sweetened by dates", "#eee3cd"],
-    [0.77, "Rolled.", "Shaped one by one", "#f0d9c6"],
-    [0.86, "Laddus.", "Stacked and ready", "#f0e2b8"],
-    [0.93, "Feast.", "Wholesome food. Rooted in tradition.", "#e8eddc"]
+    [0, "Poured", "01 / 11 · Hot Cast Iron", "Lentil batter meets a", "hot tawa.", "#eee3cd", 1],
+    [0.07, "Spread", "02 / 11 · Even Swirl", "Round and round, thin and", "crisp.", "#f0e2b8", 1],
+    [0.14, "Golden", "03 / 11 · Rice-Free Dosa", "Crisp golden edges, then the", "fold.", "#f0d9c6", 1],
+    [0.27, "Filled", "04 / 11 · Steamer Moulds", "Fresh batter scooped into", "the idlis.", "#eee3cd", 1],
+    [0.38, "Steamed", "05 / 11 · Warm Steam", "Lid on, rising soft and", "fluffy.", "#e8eddc", 1],
+    [0.52, "Served", "06 / 11 · Banana Leaf", "Dosa & idli together on", "the leaf.", "#e2ead2", 1],
+    [0.63, "Gathered", "07 / 11 · Whole Pantry", "Dates, almonds and curry", "leaves.", "#e8eddc", 2],
+    [0.72, "Mashed", "08 / 11 · Naturally Sweet", "Sweetened gently by whole", "dates.", "#eee3cd", 2],
+    [0.77, "Rolled", "09 / 11 · Handcrafted", "Shaped softly one by", "one.", "#f0d9c6", 2],
+    [0.86, "Laddus", "10 / 11 · Tea-Time Trio", "Stacked golden and", "ready.", "#f0e2b8", 2],
+    [0.93, "Feast", "11 / 11 · AHARVANA Table", "Wholesome food. Rooted in", "tradition.", "#e8eddc", 1]
   ];
 
   function frame(all) {
     sec.classList.toggle("final", all > 0.92);
     const t = performance.now() * 0.001, E = (a, b) => ease(span(all, a, b));
-    const sD = E(0.26, 0.31), sI = E(0.55, 0.6), sL = E(0.83, 0.88), F = E(0.9, 0.95);
-    const hop = v => Math.sin(v * 3.14) * 1.4, arc = Math.sin(F * Math.PI) * 1.8;
-    const ck = Math.max(1 - sD, E(0.31, 0.35)) * (1 - sI);
-    TB.position.z = ck * 15; TB.visible = ck < 1;
-    K2.position.z = -(1 - ck) * 15; K2.visible = ck > 0;
+    const parkD = E(0.26, 0.305), serve = E(0.52, 0.585), leafOut = E(0.602, 0.645), sL = E(0.83, 0.88), F = E(0.9, 0.95);
+    const hop = v => Math.sin(v * Math.PI) * 1.35, arc = Math.sin(F * Math.PI) * 1.8;
+    // Keep granite counter visible for BOTH dosa & idli cooking; bring banana leaf forward only when BOTH are served together
+    const tbVis = all < 0.60 ? serve : 1;
+    const ck = 1 - tbVis;
+    TB.position.z = ck * 15; TB.visible = tbVis > 0.001;
+    K2.position.z = -tbVis * 15; K2.visible = ck > 0.001;
     flames.forEach((f, i) => (f.scale.y = 0.75 + Math.sin(t * 14 + i * 2) * 0.25));
 
-    // Dosa
-    const p = Math.min(all * 1.75, 0.47), pour = span(p, 0.03, 0.1), spread = ease(span(p, 0.11, 0.23));
+    // Dosa (cooks first on granite counter, waits aside, then lands on left side of banana leaf WITH the idlis)
+    const p = Math.min(all * 1.85, 0.47), pour = span(p, 0.03, 0.1), spread = ease(span(p, 0.11, 0.23));
     const cook = span(p, 0.23, 0.37), fold = ease(span(p, 0.39, 0.46)) * 3.08, rad = mix(mix(0, 0.55, pour), 2.1, spread);
-    D.visible = all < 0.35 || F > 0;
+    const onLeafD = all >= 0.52 && all < 0.645;
+    D.visible = all < 0.305 || onLeafD || F > 0;
     if (D.visible) {
-      D.position.set(F > 0 ? mix(-12, -1.15, F) : -E(0.31, 0.35) * 12, arc, 1.3 * F);
-      D.scale.setScalar(1 - 0.45 * F);
-      DS.visible = sD < 1; DS.position.z = -sD * 14;
+      if (F > 0) {
+        D.position.set(mix(-12, -1.15, F), arc, 1.3 * F);
+        D.scale.setScalar(1 - 0.45 * F);
+      } else if (onLeafD) {
+        D.position.set(mix(-10, -1.05, serve) - leafOut * 12, hop(serve) * (1 - leafOut), 0.08);
+        D.scale.setScalar(mix(1, 0.80, serve));
+      } else {
+        D.position.set(-parkD * 12, 0, 0);
+        D.scale.setScalar(1);
+      }
+      DS.visible = all < 0.305;
+      DS.position.z = 0;
+      const flatOnLeaf = onLeafD || F > 0 ? 1 : 0;
       for (let i = 0; i < DP.count; i++) {
         const x0 = base[i * 3], z0 = base[i * 3 + 2], w = rad * (1 + 0.018 * Math.sin(Math.atan2(z0, x0) * 9));
         const x = x0 * w, z = z0 * w, a = x > 0 ? fold * Math.min(1, x / 0.45) : 0;
-        DP.setXYZ(i, x * Math.cos(a), (x > 0 ? x * Math.sin(a) : 0) + (x > 0 ? (0.07 * a) / 3.14 : 0) + (1 - spread) * 0.12 * (1 - x0 * x0 - z0 * z0) + Math.max(0, x0 * x0 + z0 * z0 - 0.85) * 0.25 * cook * (1 - sD), z);
+        DP.setXYZ(i, x * Math.cos(a), (x > 0 ? x * Math.sin(a) : 0) + (x > 0 ? (0.07 * a) / 3.14 : 0) + (1 - spread) * 0.12 * (1 - x0 * x0 - z0 * z0) + Math.max(0, x0 * x0 + z0 * z0 - 0.85) * 0.25 * cook * (1 - flatOnLeaf), z);
       }
       DP.needsUpdate = true; dg.computeVertexNormals();
       raw.visible = pour > 0; skin.visible = cook > 0; skin.material.opacity = cook;
-      raw.position.set(sD, mix(0.545, 0.14, sD) + hop(sD), 0); skin.position.copy(raw.position);
-      spatula.visible = fold > 0.05 && fold < 3;
-      spatula.position.set(sD + Math.cos(fold) * rad * 0.85, raw.position.y + Math.sin(fold) * rad * 0.85 - 0.05, 0);
+      raw.position.set(0, flatOnLeaf ? 0.16 : 0.545, 0);
+      skin.position.copy(raw.position);
+      spatula.visible = !flatOnLeaf && fold > 0.05 && fold < 3;
+      spatula.position.set(Math.cos(fold) * rad * 0.85, raw.position.y + Math.sin(fold) * rad * 0.85 - 0.05, 0);
       spatula.rotation.z = fold < 1.57 ? fold * 0.6 : (3.14 - fold) * 0.6;
       const sp = span(p, 0.11, 0.23), ang = sp * 25, sr = sp * 1.7, leave = ease(span(p, 0.23, 0.28));
       ladle.visible = p < 0.28;
@@ -652,25 +697,36 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end) {
         const v = (t * 0.3 + q.t) % 1;
         q.o.position.set(Math.cos(q.a) * q.r, 0.7 + v * 2.2, Math.sin(q.a) * q.r);
         q.o.scale.setScalar(0.3 + v);
-        q.o.material.opacity = Math.sin(v * 3.14) * 0.3 * clamp(rad - 0.3) * (1 - 0.7 * sD);
+        q.o.material.opacity = Math.sin(v * 3.14) * 0.3 * clamp(rad - 0.3) * (1 - 0.7 * flatOnLeaf);
       });
     } else {
       ladle.visible = false;
     }
 
-    // Idli
-    I.visible = (all > 0.31 && all < 0.64) || F > 0;
+    // Idli (cooks second on granite counter, then lands right next to the dosa on the SAME banana leaf)
+    I.visible = (all > 0.27 && all < 0.645) || F > 0;
     if (I.visible) {
-      I.position.set(F > 0 ? mix(12, 0.55, F) : (1 - E(0.32, 0.37)) * 12 - E(0.6, 0.64) * 12, 0.05 * sI + arc, 1.25 * F);
-      I.scale.setScalar(1 - 0.5 * F);
-      IS.visible = sI < 1; IS.position.z = -sI * 14;
-      const u = span(all, 0.33, 0.55), fill = span(u, 0.02, 0.3), shut = ease(span(u, 0.32, 0.42)) * (1 - ease(span(u, 0.66, 0.76)));
+      if (F > 0) {
+        I.position.set(mix(12, 0.55, F), arc, 1.25 * F);
+        I.scale.setScalar(1 - 0.5 * F);
+      } else {
+        I.position.set((1 - E(0.28, 0.33)) * 12 - leafOut * 12, 0.05 * serve, 0);
+        I.scale.setScalar(mix(1, 0.80, serve));
+      }
+      IS.visible = serve < 1 && F === 0;
+      IS.position.z = -serve * 14;
+      const u = span(all, 0.30, 0.52), fill = span(u, 0.02, 0.3), shut = ease(span(u, 0.32, 0.42)) * (1 - ease(span(u, 0.66, 0.76)));
       const cur = idlis[Math.min(3, Math.floor(fill * 4))];
       scoop.visible = fill > 0 && fill < 1; scoop.position.set(cur.x * 0.9, 1.9, cur.z * 0.9);
+      const idliS = F > 0 ? 0 : serve;
       idlis.forEach((q, i) => {
         const f = clamp(fill * 4 - i), rise = ease(span(u, 0.45, 0.65)), lift = ease(span(u, 0.78 + i * 0.03, 0.92 + i * 0.02));
         q.o.visible = f > 0; q.o.scale.set(f, (0.18 + rise * 0.34) * f, f);
-        q.o.position.set(q.x * 0.9, mix(0.75 + lift * (0.5 + i * 0.05), 0.354, sI) + hop(sI), q.z * 0.9);
+        q.o.position.set(
+          mix(q.x * 0.9, 1.0 + q.x * 0.78, idliS),
+          mix(0.75 + lift * (0.5 + i * 0.05), 0.354, F > 0 ? 1 : serve) + hop(serve) * (F > 0 ? 0 : 1 - leafOut),
+          mix(q.z * 0.9, -0.04 + q.z * 0.78, idliS)
+        );
       });
       lid.visible = u > 0.3 && u < 0.77; lid.position.y = mix(5, 0.78, shut);
       puffs.forEach(q => {
@@ -682,7 +738,7 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end) {
     }
 
     // Laddus
-    const lIn = E(0.6, 0.65), drop = span(all, 0.63, 0.71), grind = E(0.71, 0.76), roll = span(all, 0.76, 0.83), used = E(0.76, 0.82);
+    const lIn = E(0.605, 0.655), drop = span(all, 0.63, 0.71), grind = E(0.71, 0.76), roll = span(all, 0.76, 0.83), used = E(0.76, 0.82);
     L.visible = lIn > 0;
     if (L.visible) {
       L.position.set((1 - lIn) * 12, 0.075 * sL + arc, -1.35 * F);
@@ -709,12 +765,16 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end) {
       });
     }
 
-    // Sambar & chutneys
+    // Sambar & chutneys — appear only once BOTH dosa & idli are served together on the banana leaf (and on the final feast)
     cups.forEach((c, i) => {
-      const from = [[2.6, 1.5], [-2.6, 1.5], [2.75, 0.2]][i], to = [[2.05, 1.4], [3.15, 1.45], [2.95, 0.45]][i], z = [0.95, 0.68, 0.62][i];
-      c.visible = (sD > 0 && all < 0.33) || (sI > 0 && all < 0.62) || F > 0;
-      c.position.set(mix(from[0], to[0], F), 0.04, mix(from[1], to[1], F) + (F > 0 ? 0 : ck * 15));
-      c.scale.setScalar((F > 0 ? F : all < 0.4 ? sD : sI) * mix(1, z, F));
+      const from = [[2.88, -1.05], [3.18, 0.15], [2.82, 1.32]][i], to = [[2.05, 1.4], [3.15, 1.45], [2.95, 0.45]][i], z = [0.95, 0.68, 0.62][i];
+      c.visible = (serve > 0 && all < 0.645) || F > 0;
+      c.position.set(
+        F > 0 ? mix(from[0], to[0], F) : from[0] - leafOut * 12,
+        0.04,
+        F > 0 ? mix(from[1], to[1], F) : from[1] + ck * 15
+      );
+      c.scale.setScalar((F > 0 ? F : serve * (1 - leafOut)) * mix(0.86, z, F));
     });
 
     let i = 0; while (i < K.length - 2 && all > K[i + 1][0]) i++;
@@ -725,5 +785,5 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end) {
     cam.lookAt(0, ly + 0.7 * F, 0);
   }
 
-  film(sec, stage, R, S, cam, frame, CH.map(v => [v[0], v[1], v[2], v[0] < 0.63 ? "#e8eddc" : "#f3e6d3", v[0] < 0.63 ? 1 : 2]), [[0.598, 0.15, 1], [0.89, 0.15, 2]], 1);
+  film(sec, stage, R, S, cam, frame, CH, [[0.598, 0.15, 1], [0.89, 0.15, 2]], 1);
 })();
