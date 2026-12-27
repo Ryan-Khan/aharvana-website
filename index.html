@@ -15,7 +15,7 @@
   <link rel="preload" as="image" href="images/hero-bowl-cutout.webp?v=23" fetchpriority="high" />
   <link rel="preload" as="image" href="images/hero-laddu-cutout.webp?v=23" fetchpriority="high" />
   <link rel="preload" as="image" href="images/hero-dosa-cutout.webp?v=23" fetchpriority="high" />
-  <link rel="stylesheet" href="styles.css?v=40" />
+  <link rel="stylesheet" href="styles.css?v=42" />
   <script src="loader.js?v=26"></script>
 </head>
 <body>
@@ -1089,12 +1089,18 @@
   <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
   <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
 
+  <!-- Starter Bundle Preview Popup (Tabbed) -->
+  <div class="modal bundle-modal" id="bundleModal" role="dialog" aria-modal="true" aria-labelledby="bmTitle" hidden>
+    <button type="button" class="modal-close" data-close-modal aria-label="Close bundle preview">&times;</button>
+    <div id="bundleModalBody"></div>
+  </div>
+
   <!-- Print-only branded catalogue sheet -->
   <div class="print-catalogue-sheet" id="printCatalogue" aria-hidden="true"></div>
 
   <script src="vana-ai.js?v=7"></script>
-  <script src="app.js?v=35"></script>
-  <script src="extras.js?v=31"></script>
+  <script src="app.js?v=41"></script>
+  <script src="extras.js?v=41"></script>
   <script src="sounds.js?v=19"></script>
 </body>
 </html>

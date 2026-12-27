@@ -1772,6 +1772,8 @@ document.addEventListener("DOMContentLoaded", () => {
     products: PRODUCTS,
     addToBag: (id, qty = 1) => addToBag(id, qty),
     openBag: () => openOverlay("#bagDrawer"),
+    openOverlay: id => openOverlay(id),
+    openProduct: id => openProductModal(id),
     syncSlideEn: () => {
       const s = FLAVOUR_SLIDES[currentSlide];
       if (!s) return;

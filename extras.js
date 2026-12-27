@@ -14,6 +14,18 @@
       tag: "Most popular",
       title: "Morning Reset Pack",
       desc: "Start steady with whole-grain millet cereal, rice-free idli & dosa batter, and instant groundnut chutney.",
+      longDesc: "Built for calm, unhurried weekday mornings without refined sugar or rice-heavy batters. Rotate between a warm bowl of nutty millet flakes and crisp golden lentil dosas with fresh roasted groundnut chutney in minutes.",
+      whoFor: ["Busy mornings", "Family breakfasts", "No added sugar"],
+      routine: [
+        ["Quick bowl", "Multi-Millet Cereal", "Serve crisp millet flakes with warm milk or curd for a satisfying 2–5 minute start."],
+        ["Classic tiffin", "No Rice Idli & Dosa", "Prepare fluffy idlis or crisp golden dosas from our thoughtful lentil-based premix."],
+        ["Instant side", "Groundnut Chutney", "Just add water and stir for authentic roasted groundnut chutney in seconds."]
+      ],
+      notes: [
+        "100% all-natural ingredients with zero refined sugar or flour.",
+        "Contains nuts & groundnuts (Multi-Millet Cereal & Chutney Premix) — always check pack labels.",
+        "Pack sizes, weights & live pricing confirmed personally via WhatsApp from Villupuram."
+      ],
       items: ["multi-millet-cereal", "idli-dosa-premix", "groundnut-chutney-premix"],
       accent: "#9b3e1d"
     },
@@ -22,6 +34,18 @@
       tag: "Tea-time trio",
       title: "Wholesome Snack Box",
       desc: "Dates-sweetened Curry Leaf & Sesame Almond Laddus paired with Moringa & Kuppaimeni infused sea salt.",
+      longDesc: "A thoughtful tea-time and tiffin box trio combining traditional Tamil Nadu botanicals with natural dates sweetness and nutty crunch — zero refined sugar or artificial additives, plus our herbal coastal finishing salt.",
+      whoFor: ["Tea-time bites", "Kids' tiffin boxes", "Dates-sweetened"],
+      routine: [
+        ["4 PM pause", "Curry Leaf & Almonds Laddu", "Enjoy with warm tea or coffee — aromatic roasted curry leaves rolled with almonds, flax seeds & dates."],
+        ["Crunch boost", "Sesame & Almonds Laddu", "Classic nutty sesame and toasted almond energy bite, ready straight from the pack."],
+        ["Daily finish", "Moringa & Kuppaimeni Salt", "Sprinkle lightly over warm meals, soups, or stir-fries for everyday herbal seasoning."]
+      ],
+      notes: [
+        "Naturally sweetened with dates only — zero refined sugar or preservatives.",
+        "Contains almonds & sesame seeds — check individual pack labels for allergen details.",
+        "Small-batch packed in Villupuram (FSSAI Lic. No. 22425374000354)."
+      ],
       items: ["curry-almond-laddu", "sesame-almond-laddu", "moringa-sea-salt"],
       accent: "#1f5534"
     },
@@ -30,6 +54,18 @@
       tag: "Complete kitchen",
       title: "Complete Family Pantry",
       desc: "All 4 everyday staples across breakfast, lunch dal, tea-time snack, and seasoning — built for every generation.",
+      longDesc: "Our flagship starter assortment bringing AHARVANA across the whole day: hearty millet mornings, rice-free lentil tiffins, traditional red-soil (Semman) sprouted toor dal for family meals, and dates-sweetened curry leaf laddus.",
+      whoFor: ["Every generation", "First-time buyers", "Full-day pantry"],
+      routine: [
+        ["Morning", "Millet Cereal or Idli/Dosa", "Alternate between 2–5 min whole-grain millet bowls and classic lentil-based idlis & dosas."],
+        ["Lunch / Dinner", "Red Soil Sprouted Toor Dal", "Cook into comforting everyday sambar, rasam dal, or kootu with traditional Semman craft."],
+        ["Evening snack", "Curry Leaf & Almonds Laddu", "Reach for a naturally sweet, homemade-style laddu with zero refined shortcuts."]
+      ],
+      notes: [
+        "Covers breakfast, cooked family meals, and wholesome tea-time snacking in one enquiry.",
+        "Contains nuts/almonds in cereal and laddus — check current pack labels for allergens.",
+        "Send on WhatsApp for personalised pack recommendations, pricing, and dispatch timelines."
+      ],
       items: ["multi-millet-cereal", "idli-dosa-premix", "sprouted-toor-dal", "curry-almond-laddu"],
       accent: "#693b1a"
     }
@@ -263,45 +299,161 @@
     "moringa-sea-salt": "மூலிகை கடல் உப்பு"
   };
 
+  function openBundleModal(b, bridge) {
+    const body = document.getElementById("bundleModalBody");
+    if (!body || !b) return;
+    const prods = b.items.map(id => bridge.products.find(p => p.id === id)).filter(Boolean);
+    const itemsHtml = prods.map(p => `
+      <div class="bm-prod-row">
+        <img src="${p.image}" alt="${p.name}" />
+        <div class="bm-prod-info">
+          <span class="bm-prod-badge">${p.badge} &middot; ${p.prep}</span>
+          <h4>${p.name}</h4>
+          <p>${p.shortDesc}</p>
+        </div>
+        <div class="bm-prod-acts">
+          <button type="button" class="btn btn-outline btn-xs" data-bm-view="${p.id}">View</button>
+          <button type="button" class="btn btn-primary btn-xs" data-bm-add-one="${p.id}">+ Add</button>
+        </div>
+      </div>`).join("");
+    const routineHtml = (b.routine || []).map((r, i) => `
+      <div class="bm-step">
+        <span class="bm-step-num">0${i + 1}</span>
+        <div>
+          <small>${r[0]}</small>
+          <strong>${r[1]}</strong>
+          <p>${r[2]}</p>
+        </div>
+      </div>`).join("");
+    const notesHtml = (b.notes || []).map(n => `<li>${n}</li>`).join("");
+
+    body.innerHTML = `
+      <div class="bm-hero" style="--b-accent:${b.accent};">
+        <div class="bm-hero-top">
+          <span class="bundle-tag">${b.tag}</span>
+          <span class="bm-count">${prods.length} staples included</span>
+        </div>
+        <h3 id="bmTitle">${b.title}</h3>
+        <p class="bm-long-desc">${b.longDesc || b.desc}</p>
+        <div class="bm-who-row">${(b.whoFor || []).map(w => `<span>${w}</span>`).join("")}</div>
+      </div>
+
+      <div class="bm-tabs" role="tablist" aria-label="Bundle details">
+        <button type="button" class="bm-tab active" role="tab" aria-selected="true" data-bm-tab="items">Included (${prods.length})</button>
+        <button type="button" class="bm-tab" role="tab" aria-selected="false" data-bm-tab="routine">How to enjoy</button>
+        <button type="button" class="bm-tab" role="tab" aria-selected="false" data-bm-tab="notes">Quality &amp; notes</button>
+      </div>
+
+      <div class="bm-panels">
+        <div class="bm-panel active" data-bm-panel="items">${itemsHtml}</div>
+        <div class="bm-panel" data-bm-panel="routine">${routineHtml}</div>
+        <div class="bm-panel" data-bm-panel="notes">
+          <ul class="bm-notes-list">${notesHtml}</ul>
+          <p class="disclaimer bm-disclaimer">Illustrative serving images. Check current pack labels for exact ingredient weights, allergen info, and batch details.</p>
+        </div>
+      </div>
+
+      <div class="bm-footer">
+        <button type="button" class="btn btn-primary" data-bm-add-all="${b.id}">Add all ${prods.length} staples +</button>
+        <button type="button" class="btn btn-outline" data-bm-buy-all="${b.id}">Add &amp; open bag &rarr;</button>
+      </div>
+    `;
+
+    body.querySelectorAll("[data-bm-tab]").forEach(tab => {
+      tab.addEventListener("click", () => {
+        const key = tab.dataset.bmTab;
+        body.querySelectorAll("[data-bm-tab]").forEach(t => {
+          const on = t === tab;
+          t.classList.toggle("active", on);
+          t.setAttribute("aria-selected", String(on));
+        });
+        body.querySelectorAll("[data-bm-panel]").forEach(pn => pn.classList.toggle("active", pn.dataset.bmPanel === key));
+      });
+    });
+    body.querySelectorAll("[data-bm-view]").forEach(btn => {
+      btn.addEventListener("click", () => bridge.openProduct?.(btn.dataset.bmView));
+    });
+    body.querySelectorAll("[data-bm-add-one]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const p = bridge.products.find(x => x.id === btn.dataset.bmAddOne);
+        bridge.addToBag(btn.dataset.bmAddOne, 1);
+        if (p) bridge.toast(`${p.name} added!`);
+      });
+    });
+    body.querySelector("[data-bm-add-all]")?.addEventListener("click", () => {
+      b.items.forEach(id => bridge.addToBag(id, 1));
+      bridge.toast(`${b.title} (${prods.length} items) added to bag!`);
+    });
+    body.querySelector("[data-bm-buy-all]")?.addEventListener("click", () => {
+      b.items.forEach(id => bridge.addToBag(id, 1));
+      bridge.openBag();
+    });
+    bridge.openOverlay?.("#bundleModal");
+  }
+
   function renderBundles(bridge) {
     const grid = document.getElementById("bundleGrid");
     if (!grid) return;
+    const shortName = n => n
+      .replace("No Rice ", "")
+      .replace(" Premix Powder", "")
+      .replace(" Powder", "")
+      .replace(" & Kuppaimeni Infused", "")
+      .replace("Red Soil Sprouted ", "Sprouted ");
+
     grid.innerHTML = BUNDLES.map(b => {
       const imgs = b.items.slice(0, 3).map(id => {
         const p = bridge.products.find(x => x.id === id);
         return p ? `<img src="${p.image}" alt="${p.name}" />` : "";
       }).join("");
-      const names = b.items.map(id => bridge.products.find(x => x.id === id)?.name).filter(Boolean).join(" · ");
+      const chips = b.items.map(id => {
+        const p = bridge.products.find(x => x.id === id);
+        return p ? `<span>${shortName(p.name)}</span>` : "";
+      }).join("");
       return `
-        <article class="bundle-card reveal" style="--b-accent:${b.accent};">
+        <article class="bundle-card reveal" style="--b-accent:${b.accent};" data-open-bundle="${b.id}" role="button" tabindex="0" aria-label="View details for ${b.title}">
           <div class="bundle-top">
             <span class="bundle-tag">${b.tag}</span>
             <div class="bundle-stack">${imgs}</div>
           </div>
           <h3>${b.title}</h3>
           <p>${b.desc}</p>
-          <small class="bundle-list">${names}</small>
+          <div class="bundle-chip-row">${chips}</div>
           <div class="bundle-actions">
             <button type="button" class="btn btn-primary btn-sm" data-add-bundle="${b.id}" data-cursor="action">Add ${b.items.length} staples +</button>
-            <button type="button" class="btn btn-outline btn-sm" data-buy-bundle="${b.id}" data-cursor="action">Add &amp; open bag</button>
+            <button type="button" class="btn btn-outline btn-sm" data-view-bundle="${b.id}" data-cursor="action">View pack &#8599;</button>
           </div>
         </article>`;
     }).join("");
 
+    grid.querySelectorAll("[data-open-bundle]").forEach(card => {
+      card.addEventListener("click", e => {
+        if (e.target.closest("[data-add-bundle]")) return;
+        const b = BUNDLES.find(x => x.id === card.dataset.openBundle);
+        if (b) openBundleModal(b, bridge);
+      });
+      card.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          const b = BUNDLES.find(x => x.id === card.dataset.openBundle);
+          if (b) openBundleModal(b, bridge);
+        }
+      });
+    });
     grid.querySelectorAll("[data-add-bundle]").forEach(btn => {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", e => {
+        e.stopPropagation();
         const b = BUNDLES.find(x => x.id === btn.dataset.addBundle);
         if (!b) return;
         b.items.forEach(id => bridge.addToBag(id, 1));
         bridge.toast(`${b.title} added to Enquiry Bag!`);
       });
     });
-    grid.querySelectorAll("[data-buy-bundle]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const b = BUNDLES.find(x => x.id === btn.dataset.buyBundle);
-        if (!b) return;
-        b.items.forEach(id => bridge.addToBag(id, 1));
-        bridge.openBag();
+    grid.querySelectorAll("[data-view-bundle]").forEach(btn => {
+      btn.addEventListener("click", e => {
+        e.stopPropagation();
+        const b = BUNDLES.find(x => x.id === btn.dataset.viewBundle);
+        if (b) openBundleModal(b, bridge);
       });
     });
   }

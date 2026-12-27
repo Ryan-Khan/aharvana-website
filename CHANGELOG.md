@@ -7,6 +7,15 @@ Fullscreen map demo: https://ryan-khan.github.io/aharvana-website/map-demo.html
 
 ---
 
+## [v1.15.0] — 2026-12-27
+### Tabbed Starter Bundle Preview Popup & Wrapped Card Pills
+- **Tabbed Bundle Preview Modal (`#bundleModal`):** Clicking any Starter Bundle card (or **`View pack ↗`**) now opens a rich popup (desktop dialog / mobile slide-up bottom sheet) with a pinned header, single clean scroll area, and pinned **`Add all X staples + | Add & open bag →`** footer.
+- **3 Interactive Tabs:**
+  - **`Included (X)`:** Visual product rows with real WebP photos, prep badges, descriptions, and 1-tap **`View`** (opens that item's Quick-Look modal) + **`+ Add`** buttons.
+  - **`How to enjoy`:** Numbered daily pairing routine explaining how the bundle staples fit across mornings, meals, and tea-time.
+  - **`Quality & notes`:** Honest natural commitments, allergen reminders, FSSAI details, and WhatsApp pricing confirmation note.
+- **Fixed Clipped Bundle Cards:** Replaced the overflowing dot-separated text line with clean wrapped ingredient pill chips and clearer **`View pack ↗`** actions.
+
 ## [v1.14.0] — 2026-12-27
 ### Zero-Overflow Audit Across All 9 Dimensions (`320px` → `1920px`+)
 - **Eliminated Horizontal Overflow on Every Phone:** Fixed `.stage-thumb-tabs` (real class name) & `.filter-pills` / `.menu-toolbar` / `.bulk-copy` `min-width: 0` bounds so `320px`–`1920px` all stay locked to exact viewport width with zero horizontal drift (`Call | WhatsApp | Bag (0)` all visible on every phone).
