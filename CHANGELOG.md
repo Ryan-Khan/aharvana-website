@@ -7,6 +7,24 @@ Fullscreen map demo: https://ryan-khan.github.io/aharvana-website/map-demo.html
 
 ---
 
+## [v1.14.0] — 2026-12-27
+### Zero-Overflow Audit Across All 9 Dimensions (`320px` → `1920px`+)
+- **Eliminated Horizontal Overflow on Every Phone:** Fixed `.stage-thumb-tabs` (real class name) & `.filter-pills` / `.menu-toolbar` / `.bulk-copy` `min-width: 0` bounds so `320px`–`1920px` all stay locked to exact viewport width with zero horizontal drift (`Call | WhatsApp | Bag (0)` all visible on every phone).
+- **Zero Mobile Floating-Button Collisions:** Hid duplicate `.bag-fab` & `.theme-fab` on phones (since `Bag` is pinned in the bottom bar) and lifted `#flavour-stage`, `#craft-moments`, and `#origins` bottom controls cleanly clear of the `↑` / `Ask Vana` buttons so all 6 Tamil Nadu map pills remain fully tappable.
+- **Clean Mobile Atlas Chrome:** Removed overlapping compass rose during mobile Stage 01 card view and tightened the top telemetry pill (`TAMIL NADU · CRAFT ATLAS · ALT 95 KM`) so nothing clips at the right edge.
+- **Universal Desktop & Laptop Polish:** Added `white-space: nowrap` to `.nav-link` + clean hamburger cutoff at `<= 1040px`, short-laptop `1280×720` `PURE.` clearance, and full `1920×1080` edge-to-edge hero height (`1020px` cap).
+
+## [v1.13.2] — 2026-12-27
+### Universal All-Device Dimensions Polish (`320px` → `1920px`+)
+- **Zero Wrapped Navigation (`<= 1040px` & `1041px–1180px`):** Added `white-space: nowrap` to `.nav-link`, tightened spacing on compact laptops (`1041px–1180px`), and switched cleanly to the mobile drawer at `<= 1040px` so nav links never stack onto 2 lines.
+- **Short Laptop Optimization (`max-height: 760px`):** Lifted `PURE.` and balanced the centerpiece bowl on `1280×720` laptops so flying millet flakes stay crisp below the wordmark.
+- **Full HD / Ultrawide Hero (`>= 1600px`):** Raised desktop hero height cap to `1020px` (`100dvh`) and widened container rhythm to `1380px` so `1920×1080` screens fill seamlessly edge-to-edge with zero bottom gap.
+- **Compact Laptop Seal Scale (`<= 1080px`):** Scaled `.hero-stamp.poster-stamp` proportionally (`76px`).
+
+## [v1.13.1] — 2026-12-27
+### Tablet & Phone Hero Composition Polish
+- Scaled left laddu & right dosa side dishes boldly on `681px–900px`, restored the 3-column bottom bar on tablet, and fixed `.hero-stamp.poster-stamp` specificity (`64px` tablet, `46px` phone, `38px` small phone).
+
 ## [v1.13.0] — 2026-12-27
 ### Live Touch Pointer, Tap Ripples & App-Grade Mobile Section Polish
 - **Live Touch Pointer & Expanding Ripple (`app.js`, `styles.css`, `map-demo.html`):** Added an organic Heritage Forest circle pointer that glides smoothly under your thumb while touching/dragging (adapting to terracotta/gold accents over buttons, cards, and photos), plus expanding tap ripple bursts and live hero ambient touch glow on phones & tablets.
