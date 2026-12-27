@@ -653,8 +653,9 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
   will-change: transform, opacity;
   filter: drop-shadow(0 8px 14px rgba(42, 22, 8, 0.2));
 }
-.ing-piece svg {
-  display: block; width: 100%; height: 100%;
+.ing-piece svg,
+.ing-piece img {
+  display: block; width: 100%; height: 100%; object-fit: contain;
   animation: ing-idle var(--idur, 5.2s) ease-in-out infinite alternate;
   animation-delay: var(--idelay, 0s);
 }

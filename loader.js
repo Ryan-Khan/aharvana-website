@@ -19,7 +19,15 @@
     "images/moringa-sea-salt.webp?v=23",
     "images/pantry-assortment.webp?v=23",
     "images/brand-card.webp",
-    "images/logo-wordmark-light.png"
+    "images/logo-wordmark-light.png",
+    "images/ing-flake-1.webp?v=24",
+    "images/ing-flake-2.webp?v=24",
+    "images/ing-almond-1.webp?v=24",
+    "images/ing-almond-2.webp?v=24",
+    "images/ing-almond-3.webp?v=24",
+    "images/ing-leaf-1.webp?v=24",
+    "images/ing-leaf-2.webp?v=24",
+    "images/ing-laddu-half.webp?v=24"
   ];
 
   // Strong refs keep decoded bitmaps hot in RAM (zero scroll pop-in!)
