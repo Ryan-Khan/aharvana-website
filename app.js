@@ -617,7 +617,7 @@ function setSlide(idx, dirOverride) {
     img.classList.remove("slide-out-next", "slide-out-prev");
     copy?.classList.remove("swapping-next", "swapping-prev");
     if (ghost) ghost.style.opacity = "1";
-  }, 210);
+  }, 320);
   $$(".stage-thumb").forEach((t, i) => {
     t.classList.toggle("active", i === currentSlide);
     t.setAttribute("aria-selected", String(i === currentSlide));
@@ -698,7 +698,7 @@ function renderMoments() {
       if (!isDesktopSticky()) return;
       const { topAbs, travel } = getScrollRange();
       const targetPct = Math.min(1, Math.max(0, (window.scrollY - topAbs) / travel));
-      smoothPct += (targetPct - smoothPct) * 0.14;
+      smoothPct += (targetPct - smoothPct) * 0.085;
       applyArc(smoothPct);
     },
     jumpTo: (idx) => {
@@ -1136,11 +1136,12 @@ function initMotion() {
   let smoothY = window.scrollY;
   let lastY = window.scrollY;
   let vel = 0;
+  let stageP = 0;
   let heroMx = 0, heroMy = 0, targetHeroMx = 0, targetHeroMy = 0;
 
   const renderFrame = () => {
     const sy = window.scrollY;
-    smoothY += (sy - smoothY) * 0.14;
+    smoothY += (sy - smoothY) * 0.11;
     heroMx += (targetHeroMx - heroMx) * 0.1;
     heroMy += (targetHeroMy - heroMy) * 0.1;
     const delta = sy - lastY;
@@ -1186,7 +1187,8 @@ function initMotion() {
         const travel = Math.max(1, sr.height - (window.innerHeight - navOffset));
         const rawP = (navOffset - sr.top) / travel;
         const p = Math.min(1, Math.max(0, rawP));
-        if (stageScrollBar) stageScrollBar.style.transform = `scaleX(${Math.max(0.08, p).toFixed(4)})`;
+        stageP += (p - stageP) * 0.075;
+        if (stageScrollBar) stageScrollBar.style.transform = `scaleX(${Math.max(0.06, stageP).toFixed(4)})`;
         const inRunway = rawP >= -0.05 && rawP <= 1.05;
         if (inRunway) {
           stageSection.classList.add("scroll-active");
@@ -1194,14 +1196,14 @@ function initMotion() {
           if (targetIdx !== currentSlide && rawP >= 0 && rawP <= 1) {
             setSlide(targetIdx, targetIdx > currentSlide ? 1 : -1);
           }
-          const shiftX = (0.5 - p) * 260;
+          const shiftX = (0.5 - stageP) * 210;
           if (stageGhost) stageGhost.style.transform = `translate3d(calc(-50% + ${shiftX.toFixed(1)}px), -50%, 0)`;
           if (stagePhoto) {
-            const localPhase = (p * FLAVOUR_SLIDES.length) % 1;
+            const localPhase = (stageP * FLAVOUR_SLIDES.length) % 1;
             const wave = Math.sin(localPhase * Math.PI);
-            const rotZ = (localPhase - 0.5) * 9;
-            const sc = 0.94 + wave * 0.08;
-            stagePhoto.style.transform = `translate3d(${((0.5 - localPhase) * 22).toFixed(1)}px, ${((0.5 - p) * 28).toFixed(1)}px, 0) rotate(${rotZ.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+            const rotZ = (localPhase - 0.5) * 7;
+            const sc = 0.95 + wave * 0.065;
+            stagePhoto.style.transform = `translate3d(${((0.5 - localPhase) * 18).toFixed(1)}px, ${((0.5 - stageP) * 22).toFixed(1)}px, 0) rotate(${rotZ.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
           }
         } else {
           stageSection.classList.remove("scroll-active");
@@ -1375,14 +1377,14 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!stagePaused && !stageEl?.classList.contains("scroll-active") && !document.hidden) {
       setSlide(currentSlide + 1, 1);
     }
-  }, 6000);
+  }, 9000);
   const restartStageTimer = () => {
     clearInterval(stageTimer);
     stageTimer = setInterval(() => {
       if (!stagePaused && !stageEl?.classList.contains("scroll-active") && !document.hidden) {
         setSlide(currentSlide + 1, 1);
       }
-    }, 6000);
+    }, 9000);
   };
   const goToStageSlide = idx => {
     const target = (idx + FLAVOUR_SLIDES.length) % FLAVOUR_SLIDES.length;
