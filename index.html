@@ -4,12 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#173a27" id="metaThemeColor" />
+  <link rel="icon" href="images/logo-emblem.png" type="image/png" />
   <title>AHARVANA — Wholesome Food. Rooted in Tradition.</title>
   <meta name="description" content="Thoughtfully crafted South Indian whole foods, millets, traditional laddus, and pantry essentials from Villupuram, Tamil Nadu. 100% all-natural, no refined sugar or flour. FSSAI Lic. No. 22425374000354." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,700;1,9..144,800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=13" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,700;1,9..144,800&family=Noto+Sans+Tamil:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=14" />
 </head>
 <body>
   <!-- Subtle tactile print grain overlay -->
@@ -48,6 +49,10 @@
       </nav>
 
       <div class="nav-actions">
+        <button type="button" class="lang-toggle" id="langToggle" aria-label="Switch language between English and Tamil" title="Switch language">
+          <span class="lang-opt active" data-lang="en">EN</span>
+          <span class="lang-opt" data-lang="ta">&#2980;&#2990;&#3007;&#2996;&#3021;</span>
+        </button>
         <button type="button" class="icon-btn" id="searchBtn" aria-label="Search products" title="Search">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
         </button>
@@ -371,6 +376,22 @@
       </div>
     </section>
 
+    <!-- 6b. Curated Starter Bundles (One-Tap Combos) -->
+    <section class="bundles-section" id="bundles">
+      <div class="container">
+        <div class="bundles-head reveal">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span>Ready-to-order combos</div>
+            <h2 class="section-title">Start with a curated <em class="serif-accent">bundle.</em></h2>
+          </div>
+          <p class="section-note">One tap adds every staple to your Enquiry Bag &mdash; customize quantities anytime on WhatsApp.</p>
+        </div>
+        <div class="bundle-grid" id="bundleGrid">
+          <!-- Populated by extras.js -->
+        </div>
+      </div>
+    </section>
+
     <!-- 7. Product Catalogue -->
     <section class="products-section" id="products">
       <div class="container">
@@ -438,7 +459,10 @@
 
         <div class="catalogue-footer reveal">
           <p class="disclaimer">Product images are illustrative serving suggestions. Always check your pack label for current ingredients, pack weights, and allergen details.</p>
-          <button type="button" class="btn btn-outline" id="openBagFromMenu" data-cursor="action">Review enquiry bag &rarr;</button>
+          <div class="catalogue-footer-btns">
+            <button type="button" class="btn btn-outline" id="printCatalogueBtn" data-cursor="action">Print / Save PDF catalogue</button>
+            <button type="button" class="btn btn-outline" id="openBagFromMenu" data-cursor="action">Review enquiry bag &rarr;</button>
+          </div>
         </div>
       </div>
     </section>
@@ -539,6 +563,75 @@
           <div class="promo-actions">
             <a href="#products" class="btn btn-primary" data-cursor="action">Build your enquiry bag</a>
             <a href="tel:+917395993690" class="btn btn-outline" data-cursor="action">Call +91 73959 93690</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10b. Interactive Tamil Nadu Craft & Ingredient Origins Map -->
+    <section class="origins-section" id="origins">
+      <div class="container origins-grid">
+        <div class="origins-copy reveal">
+          <div class="eyebrow"><span class="eyebrow-dot"></span>Rooted in Tamil Nadu</div>
+          <h2 class="section-title">Crafted around <em class="serif-accent">Villupuram.</em></h2>
+          <p class="section-sub">Explore the traditional South Indian ingredients and methods behind every AHARVANA jar &mdash; click any pin to inspect what goes in.</p>
+          <div class="origin-detail-card" id="originDetailCard">
+            <span class="origin-badge" id="originBadge">HQ &amp; Kitchen</span>
+            <h3 id="originTitle">Villupuram, Tamil Nadu</h3>
+            <p id="originDesc">Home of AHARVANA &mdash; No. 33, Pillaiyar Koil Street, Thirunandhipuram (605651). Small-batch whole foods, FSSAI Lic. No. 22425374000354.</p>
+            <small id="originMeta">Click any ingredient pin on the map &rarr;</small>
+          </div>
+          <div class="origin-pills" id="originPills"></div>
+        </div>
+
+        <div class="origins-map-wrap reveal">
+          <svg class="tn-map-svg" viewBox="0 0 380 460" role="img" aria-label="Stylized map of Tamil Nadu highlighting Villupuram and craft ingredients">
+            <defs>
+              <linearGradient id="tnFill" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#e5eed9"/>
+                <stop offset="100%" stop-color="#f4ebd6"/>
+              </linearGradient>
+            </defs>
+            <path class="tn-shape" d="M214 26 L262 34 L290 62 L278 106 L252 132 L262 174 L248 214 L256 248 L224 278 L210 318 L188 352 L176 392 L152 426 L128 432 L114 402 L120 364 L106 330 L82 296 L72 252 L88 214 L68 176 L86 138 L126 110 L158 76 L186 42 Z" fill="url(#tnFill)" stroke="#173a27" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M188 62 C214 82 238 118 228 168 C218 214 198 258 172 308" stroke="#173a27" stroke-width="1" stroke-dasharray="4 8" opacity="0.22" fill="none"/>
+            <circle cx="222" cy="148" r="34" fill="none" stroke="#9e4722" stroke-width="1.2" stroke-dasharray="3 6" opacity="0.45"/>
+            <circle cx="222" cy="148" r="56" fill="none" stroke="#173a27" stroke-width="0.9" opacity="0.18"/>
+            <g id="originPins"></g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10c. Gifting & Bulk Order Builder -->
+    <section class="bulk-section" id="bulk">
+      <div class="container">
+        <div class="bulk-card reveal">
+          <div class="bulk-copy">
+            <div class="eyebrow"><span class="eyebrow-dot"></span>Festivals &middot; Weddings &middot; Corporate</div>
+            <h2 class="section-title">Gifting &amp; bulk <em class="serif-accent">hampers.</em></h2>
+            <p class="section-sub">Planning custom boxes or family bulk orders? Configure your hamper below and send a clean enquiry straight to WhatsApp.</p>
+            <div class="bulk-form">
+              <label>Occasion
+                <select id="bulkOccasion">
+                  <option>Festival / Diwali gifting</option>
+                  <option>Wedding / Family function</option>
+                  <option>Corporate hampers</option>
+                  <option>Monthly family bulk order</option>
+                </select>
+              </label>
+              <label>Estimated boxes: <strong id="bulkCountOut">25</strong>
+                <input type="range" id="bulkCount" min="10" max="300" step="5" value="25" />
+              </label>
+              <div class="bulk-items-wrap">
+                <span class="bulk-label">Include staples</span>
+                <div class="bulk-checks" id="bulkChecks"></div>
+              </div>
+            </div>
+          </div>
+          <div class="bulk-summary">
+            <span class="bulk-sum-tag">Live bulk enquiry preview</span>
+            <pre class="bulk-preview" id="bulkPreview"></pre>
+            <a class="btn btn-primary" id="bulkWaLink" target="_blank" rel="noopener noreferrer" data-cursor="action">Send bulk enquiry on WhatsApp &#8599;</a>
           </div>
         </div>
       </div>
@@ -722,6 +815,7 @@
         <p class="pm-desc" id="pmDesc"></p>
         <ul class="pm-bullets" id="pmBullets"></ul>
         <div class="pm-meta-note" id="pmPrep"></div>
+        <div class="pm-prep-strip" id="pmPrepStrip" aria-label="Preparation steps"></div>
         <p class="pm-disclaimer">Contact us for current pack sizes, exact ingredients, allergen information, prices, and availability. Photo is an illustrative serving suggestion.</p>
         <div class="pm-actions">
           <div class="stepper">
@@ -807,7 +901,11 @@
   <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
   <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
 
+  <!-- Print-only branded catalogue sheet -->
+  <div class="print-catalogue-sheet" id="printCatalogue" aria-hidden="true"></div>
+
   <script src="vana-ai.js?v=7"></script>
-  <script src="app.js?v=13"></script>
+  <script src="app.js?v=14"></script>
+  <script src="extras.js?v=14"></script>
 </body>
 </html>

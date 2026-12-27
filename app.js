@@ -971,6 +971,7 @@ function openProductModal(id) {
   $("#pmPrep").textContent = `${p.badge} • ${p.prep}`;
   $("#pmQty").textContent = "1";
   unlockBadge("pantry");
+  window.AharvanaExtras?.renderPrepStrip(p.id);
   openOverlay("#productModal");
 }
 
@@ -1704,4 +1705,14 @@ document.addEventListener("DOMContentLoaded", () => {
     if (navigator.share) { try { await navigator.share(data); } catch {} }
     else { try { await navigator.clipboard.writeText(location.href); toast("Link copied!"); } catch { toast("Share ready!"); } }
   });
+
+  // Clean public bridge for extras.js
+  window.AharvanaBridge = {
+    brand: BRAND,
+    products: PRODUCTS,
+    addToBag: (id, qty = 1) => addToBag(id, qty),
+    openBag: () => openOverlay("#bagDrawer"),
+    toast
+  };
+  window.AharvanaExtras?.init?.();
 });
