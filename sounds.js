@@ -6,7 +6,7 @@
 (() => {
   const STORE_KEY = "aharvana-sound-v1";
   let muted = false;
-  try { muted = localStorage.getItem(STORE_KEY) === "off"; } catch {}
+  try { localStorage.removeItem(STORE_KEY); } catch {}
 
   let ctx = null;
   let lastHoverAt = 0;
@@ -174,6 +174,112 @@
       src.start(now);
       noisePop(0.24, 1800, 0.012, 0.04);
     },
+    batterPour() {
+      const c = ensureCtx();
+      if (!c) return;
+      const now = c.currentTime;
+      const dur = 0.48;
+      const len = Math.max(1, Math.floor(c.sampleRate * dur));
+      const buf = c.createBuffer(1, len, c.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        d[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
+      }
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      const lp = c.createBiquadFilter();
+      lp.type = "bandpass";
+      lp.frequency.setValueAtTime(480, now);
+      lp.frequency.exponentialRampToValueAtTime(920, now + dur);
+      lp.Q.setValueAtTime(1.2, now);
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.036, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      src.connect(lp); lp.connect(g); g.connect(c.destination);
+      src.start(now);
+      tone(210, 0.14, { type: "sine", vol: 0.026, endFreq: 145, delay: 0.08 });
+      noisePop(0.28, 3600, 0.016, 0.18);
+    },
+    ladleSwirl() {
+      const c = ensureCtx();
+      if (!c) return;
+      const now = c.currentTime;
+      const dur = 0.72;
+      const len = Math.max(1, Math.floor(c.sampleRate * dur));
+      const buf = c.createBuffer(1, len, c.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        const u = i / len;
+        const pulse = 0.65 + 0.35 * Math.sin(u * Math.PI * 8);
+        d[i] = (Math.random() * 2 - 1) * Math.sin(u * Math.PI) * pulse;
+      }
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      const bp = c.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.setValueAtTime(1750, now);
+      bp.frequency.linearRampToValueAtTime(2850, now + dur);
+      bp.Q.setValueAtTime(1.3, now);
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.026, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      src.connect(bp); bp.connect(g); g.connect(c.destination);
+      src.start(now);
+      tone(1180, 0.08, { type: "sine", vol: 0.009, endFreq: 1360, delay: 0.05 });
+    },
+    gheeSizzle() {
+      const c = ensureCtx();
+      if (!c) return;
+      const now = c.currentTime;
+      const dur = 0.64;
+      const len = Math.max(1, Math.floor(c.sampleRate * dur));
+      const buf = c.createBuffer(1, len, c.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        const u = i / len;
+        const env = Math.min(1, u * 18) * Math.pow(1 - u, 1.1);
+        const pop = Math.random() > 0.972 ? 2.1 : 0.68;
+        d[i] = (Math.random() * 2 - 1) * env * pop;
+      }
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      const hp = c.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.setValueAtTime(4200, now);
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.036, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      src.connect(hp); hp.connect(g); g.connect(c.destination);
+      src.start(now);
+      tone(860, 0.05, { type: "sine", vol: 0.015, endFreq: 1120, delay: 0.03 });
+      tone(980, 0.05, { type: "sine", vol: 0.012, endFreq: 1260, delay: 0.14 });
+    },
+    dosaToast() {
+      const c = ensureCtx();
+      if (!c) return;
+      const now = c.currentTime;
+      const dur = 0.58;
+      const len = Math.max(1, Math.floor(c.sampleRate * dur));
+      const buf = c.createBuffer(1, len, c.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        const u = i / len;
+        const crackle = Math.random() > 0.98 ? 1.9 : 0.65;
+        d[i] = (Math.random() * 2 - 1) * Math.sin(u * Math.PI) * crackle;
+      }
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      const bp = c.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.setValueAtTime(3200, now);
+      bp.frequency.linearRampToValueAtTime(4800, now + dur);
+      bp.Q.setValueAtTime(0.85, now);
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.025, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      src.connect(bp); bp.connect(g); g.connect(c.destination);
+      src.start(now);
+    },
     fold() {
       noisePop(0.11, 2600, 0.018);
       noisePop(0.08, 3200, 0.014, 0.09);
@@ -245,21 +351,6 @@
   }
 
   function init() {
-    const btn = document.getElementById("soundToggle");
-    if (btn) {
-      updateMuteBtn();
-      btn.addEventListener("click", e => {
-        e.stopPropagation();
-        muted = !muted;
-        try { localStorage.setItem(STORE_KEY, muted ? "off" : "on"); } catch {}
-        updateMuteBtn();
-        if (!muted) {
-          ensureCtx();
-          play("badge");
-        }
-      });
-    }
-
     // Unlock audio context gently on first user pointerdown/keydown
     const unlock = () => {
       ensureCtx();

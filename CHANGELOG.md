@@ -7,6 +7,16 @@ Fullscreen map demo: https://ryan-khan.github.io/aharvana-website/map-demo.html
 
 ---
 
+## [v1.21.0] — 2026-12-27
+### Gundu Spoon Swirl, Ghee-Then-Golden-Brown Dosa Sequence, Dedicated SFX & Mute Button Removed
+- **Authentic South Indian Dosa Choreography (`bowl-scene.js`):**
+  1. **Pour (`0.008–0.048`):** Stainless-steel round **gundu karandi** tilts and pours lentil batter onto the hot tawa (`batterPour` SFX).
+  2. **Spread (`0.048–0.122`):** The **gundu karandi** presses down and spirals outward round-and-round (`ang = sp * 22`) spreading the dosa wide and thin beneath it (`ladleSwirl` SFX), then lifts off.
+  3. **Ghee (`0.122–0.175`):** Gleaming **brass ghee spoon** drizzles a shimmering golden stream of melted ghee over the dosa (`gheeSizzle` SFX), leaving glossy droplets & a rich clearcoat sheen puddle.
+  4. **Golden-Brown Toast (`0.15–0.215`):** **After** the ghee hits the hot surface, the dosa toasts into rich crispy golden-brown lace (`dosaToast` SFX).
+  5. **Spatula Fold (`0.215–0.258`):** Flat steel **dosai karandi** slides under the edge and folds the dosa cleanly in half (`fold` SFX).
+- **Mute Button Removed (`index.html`, `sounds.js`):** Removed `#soundToggle` from the header and cleared any prior mute flag so the organic cooking & UI soundscape stays active cleanly on interaction. Bumped `sounds.js?v=21`, `bowl-scene.js?v=10`, and `sw.js` cache to `aharvana-pwa-v6`.
+
 ## [v1.20.0] — 2026-12-27
 ### Rebuilt PBR 3D Cinema (`MeshPhysicalMaterial` + 3D Instanced Crumb Laddus + Grounded Feast)
 - **Integrated Rebuilt PBR Engine (`bowl-scene.js`):** Upgraded both `#bowl-film` and `#kitchen-film` to **`MeshPhysicalMaterial`** with glossy `clearcoat` highlights (banana leaf wax, silky milk, golden ghee dosa crust, chutneys, glazed dates), soft **contact shadows**, organic `lumpy()`/`ellip()` food geometry, a **beveled glass-top gas stove** with 6-arm burner grate & additive glowing blue flames shared permanently across dosa & idli, and **`InstancedMesh` 3D crumbly date-almond-curry dough** (thousands of real 3D crumbs on the mash & **every single laddu**, plus 21 studded almond chips, glossy flax seeds & curry-leaf flakes per ball).
