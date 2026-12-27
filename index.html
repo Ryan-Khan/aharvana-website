@@ -251,27 +251,32 @@
       </div>
     </section>
 
-    <!-- 4. Curved Craft Moments Arc -->
+    <!-- 4. Sticky Scroll-Driven Craft Moments Arc -->
     <section class="moments-section" id="craft-moments">
-      <div class="container moments-head reveal">
-        <div class="eyebrow"><span class="eyebrow-dot"></span>Inside the craft</div>
-        <h2 class="section-title">The little rituals are the <em class="serif-accent">big things.</em></h2>
-        <p class="section-sub">Drag or step through how traditional Tamil Nadu wisdom shapes every AHARVANA jar and pack.</p>
-      </div>
+      <div class="moments-sticky">
+        <div class="moments-bg-word" id="momentsBgWord" aria-hidden="true">RITUALS.</div>
 
-      <div class="moments-track-wrap">
-        <div class="moments-track" id="momentsTrack" tabindex="0" aria-label="Craft moments gallery">
-          <!-- Populated by app.js -->
+        <div class="container moments-head reveal">
+          <div class="eyebrow"><span class="eyebrow-dot"></span>Inside the craft</div>
+          <h2 class="section-title">The little rituals are the <em class="serif-accent">big things.</em></h2>
+          <p class="section-sub">Scroll down to glide through every traditional Tamil Nadu dish &mdash; click any card for a closer look.</p>
         </div>
-      </div>
 
-      <div class="container moments-controls">
-        <button type="button" class="circle-btn" id="arcPrev" aria-label="Previous moment">&larr;</button>
-        <div class="moments-progress">
-          <div class="moments-progress-bar" id="arcProgress"></div>
+        <div class="moments-track-wrap">
+          <div class="moments-track" id="momentsTrack" tabindex="0" aria-label="Craft moments gallery">
+            <!-- Populated by app.js -->
+          </div>
         </div>
-        <span class="moments-counter" id="arcCounter">01 / 07</span>
-        <button type="button" class="circle-btn" id="arcNext" aria-label="Next moment">&rarr;</button>
+
+        <div class="container moments-controls">
+          <button type="button" class="circle-btn" id="arcPrev" aria-label="Previous dish">&larr;</button>
+          <div class="moments-progress">
+            <div class="moments-progress-bar" id="arcProgress"></div>
+          </div>
+          <span class="moments-counter" id="arcCounter">01 / 07</span>
+          <button type="button" class="circle-btn" id="arcNext" aria-label="Next dish">&rarr;</button>
+          <span class="moments-scroll-hint" aria-hidden="true">&#8595; Scroll</span>
+        </div>
       </div>
     </section>
 

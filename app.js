@@ -177,13 +177,13 @@ const FLAVOUR_SLIDES = [
 ];
 
 const MOMENTS = [
-  { step: "01", title: "Sunlit millet mornings", text: "Whole-grain millet flakes paired with roasted nuts, seeds & dried fruits.", img: "images/multi-millet-cereal.png" },
-  { step: "02", title: "Lentil-based classics", text: "No-rice idli & dosa batter rooted in familiar South Indian mornings.", img: "images/idli-dosa-premix.png" },
-  { step: "03", title: "Naturally sweetened", text: "Curry leaves, almonds, and flax seeds held together with dates.", img: "images/curry-almond-laddu.png" },
-  { step: "04", title: "Nutty golden warmth", text: "Sesame seeds and almonds bringing traditional plant protein to snack time.", img: "images/sesame-almond-laddu.png" },
-  { step: "05", title: "Chutney in seconds", text: "Roasted groundnut chutney premix — just add water and serve warm.", img: "images/groundnut-chutney-premix.png" },
-  { step: "06", title: "Semman heritage craft", text: "Naturally sprouted toor dal prepared with traditional red-soil processing.", img: "images/sprouted-toor-dal.png" },
-  { step: "07", title: "Herbal botanicals", text: "Sea salt infused with moringa and kuppaimeni leaf extracts.", img: "images/moringa-sea-salt.png" }
+  { id: "multi-millet-cereal", step: "01", title: "Sunlit millet mornings", text: "Whole-grain millet flakes paired with roasted nuts, seeds & dried fruits.", img: "images/multi-millet-cereal.png" },
+  { id: "idli-dosa-premix", step: "02", title: "Lentil-based classics", text: "No-rice idli & dosa batter rooted in familiar South Indian mornings.", img: "images/idli-dosa-premix.png" },
+  { id: "curry-almond-laddu", step: "03", title: "Naturally sweetened", text: "Curry leaves, almonds, and flax seeds held together with dates.", img: "images/curry-almond-laddu.png" },
+  { id: "sesame-almond-laddu", step: "04", title: "Nutty golden warmth", text: "Sesame seeds and almonds bringing traditional plant protein to snack time.", img: "images/sesame-almond-laddu.png" },
+  { id: "groundnut-chutney-premix", step: "05", title: "Chutney in seconds", text: "Roasted groundnut chutney premix — just add water and serve warm.", img: "images/groundnut-chutney-premix.png" },
+  { id: "sprouted-toor-dal", step: "06", title: "Semman heritage craft", text: "Naturally sprouted toor dal prepared with traditional red-soil processing.", img: "images/sprouted-toor-dal.png" },
+  { id: "moringa-sea-salt", step: "07", title: "Herbal botanicals", text: "Sea salt infused with moringa and kuppaimeni leaf extracts.", img: "images/moringa-sea-salt.png" }
 ];
 
 const FAQS = [
@@ -553,51 +553,110 @@ function setSlide(idx) {
   });
 }
 
-/* Craft Moments Curved Arc */
+/* Sticky Scroll-Driven Craft Moments Arc */
+let momentsCtrl = null;
 function renderMoments() {
+  const section = $("#craft-moments");
   const track = $("#momentsTrack");
+  const bgWord = $("#momentsBgWord");
+  const progressBar = $("#arcProgress");
+  const counterEl = $("#arcCounter");
+
   track.innerHTML = MOMENTS.map(m => `
-    <article class="moment-card">
-      <img src="${m.img}" alt="${m.title}" loading="lazy" />
+    <button type="button" class="moment-card" data-cursor="photo" data-open-product="${m.id}" aria-label="View ${m.title}">
+      <img src="${m.img}" alt="${m.title}" decoding="async" />
       <div class="moment-body">
         <span>${m.step} / 0${MOMENTS.length}</span>
         <h3>${m.title}</h3>
         <p>${m.text}</p>
       </div>
-    </article>
+    </button>
   `).join("");
 
   const cards = $$(".moment-card", track);
-  const updateArc = () => {
-    const max = Math.max(1, track.scrollWidth - track.clientWidth);
-    const pct = Math.min(1, Math.max(0, track.scrollLeft / max));
-    const idx = Math.min(MOMENTS.length, Math.max(1, Math.round(pct * (MOMENTS.length - 1)) + 1));
-    $("#arcProgress").style.width = `${((idx / MOMENTS.length) * 100).toFixed(1)}%`;
-    $("#arcCounter").textContent = `${String(idx).padStart(2, "0")} / 0${MOMENTS.length}`;
+  cards.forEach(c => c.addEventListener("click", () => openProductModal(c.dataset.openProduct)));
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const center = track.getBoundingClientRect().left + track.clientWidth / 2;
-    cards.forEach(card => {
-      const cr = card.getBoundingClientRect();
-      const norm = Math.max(-1.6, Math.min(1.6, (cr.left + cr.width / 2 - center) / (track.clientWidth * 0.48)));
-      const archY = Math.pow(norm, 2) * 34;
-      const rot = norm * 5.2;
-      const sc = 1.03 - Math.min(0.08, Math.abs(norm) * 0.045);
+  const isDesktopSticky = () =>
+    window.innerWidth > 768 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  let smoothPct = 0;
+  let activeIdx = 0;
+
+  const getScrollRange = () => {
+    const sr = section.getBoundingClientRect();
+    const topAbs = window.scrollY + sr.top - 76;
+    const travel = Math.max(1, section.offsetHeight - (window.innerHeight - 76));
+    return { topAbs, travel };
+  };
+
+  const applyArc = (pct) => {
+    const vw = window.innerWidth;
+    const cardW = cards[0]?.offsetWidth || 320;
+    const gap = 28;
+    const totalW = cards.length * cardW + (cards.length - 1) * gap;
+    const startX = vw / 2 - cardW / 2;
+    const endX = vw / 2 - totalW + cardW / 2;
+    const x = startX + (endX - startX) * pct;
+    track.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0)`;
+
+    if (bgWord) {
+      bgWord.style.transform = `translate3d(calc(-50% + ${((0.5 - pct) * 260).toFixed(1)}px), -50%, 0)`;
+    }
+
+    const idxFloat = pct * (cards.length - 1);
+    const nearest = Math.min(cards.length - 1, Math.max(0, Math.round(idxFloat)));
+    activeIdx = nearest;
+    progressBar.style.width = `${(pct * 100).toFixed(1)}%`;
+    counterEl.textContent = `${String(nearest + 1).padStart(2, "0")} / 0${cards.length}`;
+
+    cards.forEach((card, i) => {
+      const dist = i - idxFloat;
+      const clamped = Math.max(-2.4, Math.min(2.4, dist));
+      const archY = Math.pow(clamped, 2) * 22;
+      const rot = clamped * 4.4;
+      const sc = 1.06 - Math.min(0.14, Math.abs(clamped) * 0.07);
+      const op = Math.max(0.42, 1 - Math.abs(clamped) * 0.22);
       card.style.transform = `translate3d(0, ${archY.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
-      card.style.opacity = String(Math.max(0.58, 1 - Math.abs(norm) * 0.2));
+      card.style.opacity = op.toFixed(3);
+      card.classList.toggle("is-active", i === nearest);
     });
   };
-  track.addEventListener("scroll", () => requestAnimationFrame(updateArc), { passive: true });
-  window.addEventListener("resize", updateArc, { passive: true });
-  requestAnimationFrame(updateArc);
-  $("#arcPrev").addEventListener("click", () => track.scrollBy({ left: -340, behavior: "smooth" }));
-  $("#arcNext").addEventListener("click", () => track.scrollBy({ left: 340, behavior: "smooth" }));
 
-  // Drag to scroll
-  let down = false, startX = 0, startL = 0;
-  track.addEventListener("pointerdown", e => { down = true; startX = e.clientX; startL = track.scrollLeft; });
-  window.addEventListener("pointerup", () => { down = false; });
-  track.addEventListener("pointermove", e => { if (down) track.scrollLeft = startL - (e.clientX - startX); });
+  momentsCtrl = {
+    tick: () => {
+      if (!isDesktopSticky()) return;
+      const { topAbs, travel } = getScrollRange();
+      const targetPct = Math.min(1, Math.max(0, (window.scrollY - topAbs) / travel));
+      smoothPct += (targetPct - smoothPct) * 0.14;
+      applyArc(smoothPct);
+    },
+    jumpTo: (idx) => {
+      const clamped = Math.max(0, Math.min(cards.length - 1, idx));
+      if (!isDesktopSticky()) {
+        cards[clamped]?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+        return;
+      }
+      const { topAbs, travel } = getScrollRange();
+      const targetY = topAbs + (clamped / (cards.length - 1)) * travel;
+      window.scrollTo({ top: targetY, behavior: "smooth" });
+    }
+  };
+
+  // Mobile horizontal fallback counter sync
+  const wrap = $(".moments-track-wrap", section);
+  wrap?.addEventListener("scroll", () => {
+    if (isDesktopSticky()) return;
+    const max = Math.max(1, wrap.scrollWidth - wrap.clientWidth);
+    const pct = Math.min(1, Math.max(0, wrap.scrollLeft / max));
+    const idx = Math.min(cards.length, Math.max(1, Math.round(pct * (cards.length - 1)) + 1));
+    progressBar.style.width = `${(pct * 100).toFixed(1)}%`;
+    counterEl.textContent = `${String(idx).padStart(2, "0")} / 0${cards.length}`;
+  }, { passive: true });
+
+  $("#arcPrev").addEventListener("click", () => momentsCtrl.jumpTo(activeIdx - 1));
+  $("#arcNext").addEventListener("click", () => momentsCtrl.jumpTo(activeIdx + 1));
+  window.addEventListener("resize", () => { if (isDesktopSticky()) applyArc(smoothPct); }, { passive: true });
+  if (isDesktopSticky()) applyArc(0);
 }
 
 /* Taste Compass Interactive Matcher */
@@ -711,6 +770,10 @@ function renderFAQs() {
 function openOverlay(id) {
   lastFocus = document.activeElement;
   closeAllOverlays(false);
+  const fol = $(".cursor-follower");
+  const lbl = $(".cursor-label");
+  if (fol) fol.dataset.kind = "";
+  if (lbl) lbl.textContent = "";
   $("#backdrop").hidden = false;
   $(id).hidden = false;
   document.body.style.overflow = "hidden";
@@ -1036,6 +1099,9 @@ function initMotion() {
           stagePhoto.style.transform = `translate3d(0, ${((0.5 - p) * 64).toFixed(1)}px, 0) rotate(${rotZ.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
         }
       }
+
+      // 2b. Sticky vertical-to-horizontal Craft Moments scroll runway
+      if (momentsCtrl) momentsCtrl.tick();
 
       // 3. Kinetic Scroll-Velocity Marquee skew
       if (marqueeTrack) {

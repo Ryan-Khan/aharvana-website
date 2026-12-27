@@ -41,7 +41,7 @@ body {
   background: var(--cream);
   color: var(--brand-ink);
   line-height: 1.55;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   transition: background-color 0.35s ease, color 0.35s ease;
 }
@@ -561,43 +561,81 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 .flavour-stage.paused .stage-thumb.active .stage-tab-meter { animation-play-state: paused; }
 @keyframes stage-meter-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
-/* 4. Curved Moments Arc */
-.moments-section { padding: 92px 0; background: var(--cream); overflow: hidden; }
-.moments-head { text-align: center; margin-bottom: 36px; }
+/* 4. Sticky Vertical-to-Horizontal Scroll Moments Arc */
+.moments-section {
+  position: relative;
+  height: 290vh;
+  background: var(--cream);
+  padding: 0;
+}
+.moments-sticky {
+  position: sticky; top: 76px;
+  height: calc(100svh - 76px); min-height: 540px; max-height: 860px;
+  display: flex; flex-direction: column; justify-content: center; gap: 18px;
+  overflow: hidden; padding: 28px 0 36px;
+}
+.moments-bg-word {
+  position: absolute; left: 50%; top: 54%; z-index: 0;
+  transform: translate(-50%, -50%);
+  font-family: var(--display); font-weight: 800;
+  font-size: clamp(6rem, 21vw, 20rem); letter-spacing: -0.05em; line-height: 0.8;
+  color: color-mix(in srgb, var(--primary) 4.8%, transparent);
+  pointer-events: none; user-select: none; white-space: nowrap;
+  will-change: transform;
+}
+.moments-head { position: relative; z-index: 2; text-align: center; margin-bottom: 6px; }
 .moments-head .section-sub { margin: 0 auto; }
-.moments-track-wrap { width: 100%; overflow: hidden; padding: 24px 0 36px; }
+.moments-track-wrap { position: relative; z-index: 2; width: 100%; overflow: visible; padding: 26px 0 38px; }
 .moments-track {
-  display: flex; gap: 22px; padding: 14px max(24px, calc((100vw - 1220px) / 2));
-  overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; cursor: grab;
+  display: flex; align-items: stretch; gap: 28px;
+  width: max-content;
+  will-change: transform;
+  padding: 0;
 }
-.moments-track::-webkit-scrollbar { display: none; }
-.moments-track:active { cursor: grabbing; }
 .moment-card {
-  flex: 0 0 min(320px, 78vw); scroll-snap-align: center;
+  position: relative; flex: 0 0 320px; text-align: left;
   border-radius: 26px; overflow: hidden; background: var(--paper);
-  border: 1px solid var(--line); box-shadow: var(--shadow-soft);
-  transition: transform 0.45s cubic-bezier(.22,1,.36,1), box-shadow 0.3s ease;
+  border: 1.5px solid var(--line); box-shadow: var(--shadow-soft);
+  cursor: pointer; padding: 0;
+  will-change: transform, opacity;
+  transition: border-color 0.25s ease, box-shadow 0.28s ease;
 }
-.moment-card:nth-child(odd) { transform: translateY(10px) rotate(-1.5deg); }
-.moment-card:nth-child(even) { transform: translateY(-6px) rotate(1.3deg); }
-.moment-card:hover { transform: translateY(-8px) rotate(0deg) scale(1.02); box-shadow: var(--shadow-lg); }
+.moment-card.is-active {
+  border-color: var(--accent);
+  box-shadow: 0 28px 60px rgba(23, 58, 39, 0.2);
+}
 .moment-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform 0.6s cubic-bezier(.22,1,.36,1); }
-.moment-card:hover img { transform: scale(1.065); }
+.moment-card:hover img, .moment-card.is-active img { transform: scale(1.055); }
 .moment-body { padding: 16px 18px 20px; }
 .moment-body span { font-size: 10px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: var(--green); }
-.moment-body h3 { margin: 5px 0 6px; font-family: var(--display); font-size: 1.15rem; line-height: 1.2; }
+.moment-body h3 { margin: 5px 0 6px; font-family: var(--display); font-size: 1.15rem; line-height: 1.2; color: var(--brand-ink); }
 .moment-body p { margin: 0; font-size: 13px; color: var(--muted); }
 
-.moments-controls { display: flex; align-items: center; gap: 14px; justify-content: center; }
+.moments-controls { position: relative; z-index: 2; display: flex; align-items: center; gap: 14px; justify-content: center; flex-wrap: wrap; }
 .circle-btn {
   width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--line);
   background: var(--paper); font-weight: 700; display: grid; place-items: center;
   transition: transform 0.18s ease, border-color 0.18s ease;
 }
 .circle-btn:hover { transform: scale(1.06); border-color: var(--primary); }
-.moments-progress { width: 160px; height: 4px; border-radius: 99px; background: var(--line); overflow: hidden; }
-.moments-progress-bar { height: 100%; width: 16.6%; background: var(--primary); border-radius: 99px; transition: width 0.3s ease; }
+.moments-progress { width: 180px; height: 4.5px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.moments-progress-bar { height: 100%; width: 0%; background: var(--primary); border-radius: 99px; will-change: width; }
 .moments-counter { font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 56px; text-align: center; }
+.moments-scroll-hint {
+  padding: 5px 11px; border-radius: 99px; font-size: 10.5px; font-weight: 800;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  background: var(--sage); color: var(--green); border: 1px solid var(--line);
+}
+
+@media (max-width: 768px), (prefers-reduced-motion: reduce) {
+  .moments-section { height: auto; padding: 72px 0; }
+  .moments-sticky { position: static; height: auto; max-height: none; overflow: hidden; padding: 0; }
+  .moments-track-wrap { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 18px 20px 28px; }
+  .moments-track-wrap::-webkit-scrollbar { display: none; }
+  .moments-track { width: auto; transform: none !important; gap: 16px; }
+  .moment-card { flex: 0 0 78vw; scroll-snap-align: center; transform: none !important; opacity: 1 !important; }
+  .moments-scroll-hint { display: none; }
+}
 
 /* 5. Gold Marquee Ticker */
 .marquee-band {
