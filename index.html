@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,700;1,9..144,800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=11" />
+  <link rel="stylesheet" href="styles.css?v=12" />
 </head>
 <body>
   <!-- Subtle tactile print grain overlay -->
@@ -266,15 +266,28 @@
       </div>
     </section>
 
-    <!-- 4. Sticky Scroll-Driven Craft Moments Arc -->
+    <!-- 4. Sticky Scroll-Driven Craft Moments Arc (Full-Bleed Portrait Fan + Live BG) -->
     <section class="moments-section" id="craft-moments">
       <div class="moments-sticky">
+        <div class="moments-live-bg" aria-hidden="true">
+          <span class="m-orb m-orb-1"></span>
+          <span class="m-orb m-orb-2"></span>
+          <span class="m-orb m-orb-3"></span>
+          <span class="m-sheen"></span>
+          <svg class="moments-horizon" viewBox="0 0 1440 220" preserveAspectRatio="none" fill="none">
+            <path d="M-40 16 C 420 210, 1020 210, 1480 16" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M-40 52 C 420 236, 1020 236, 1480 52" stroke="currentColor" stroke-width="0.9" stroke-dasharray="5 12" opacity="0.55"/>
+          </svg>
+        </div>
         <div class="moments-bg-word" id="momentsBgWord" aria-hidden="true">RITUALS.</div>
 
         <div class="container moments-head reveal">
-          <div class="eyebrow"><span class="eyebrow-dot"></span>Inside the craft</div>
-          <h2 class="section-title">The little rituals are the <em class="serif-accent">big things.</em></h2>
-          <p class="section-sub">Scroll down to glide through every traditional Tamil Nadu dish &mdash; click any card for a closer look.</p>
+          <div class="eyebrow"><span class="eyebrow-dot"></span>The little rituals are the big things</div>
+          <h2 class="moments-super-title">
+            Not another snack.<br />
+            A pause. A ritual.<br />
+            <span class="moments-accent">Your healthiest part of the day.</span>
+          </h2>
         </div>
 
         <div class="moments-track-wrap">
@@ -283,14 +296,24 @@
           </div>
         </div>
 
-        <div class="container moments-controls">
-          <button type="button" class="circle-btn" id="arcPrev" aria-label="Previous dish">&larr;</button>
-          <div class="moments-progress">
-            <div class="moments-progress-bar" id="arcProgress"></div>
+        <div class="moments-caption-strip" aria-hidden="true">
+          <span>&mdash; Scroll to discover &middot; Click any dish to explore</span>
+        </div>
+
+        <div class="container moments-controls-bar">
+          <p class="moments-side-note">For busy mornings. For quiet evenings.<br />The &ldquo;feel good every day&rdquo; kind of pantry.</p>
+          <div class="moments-controls-center">
+            <button type="button" class="circle-btn" id="arcPrev" aria-label="Previous dish">&larr;</button>
+            <div class="moments-counter-stack">
+              <strong class="moments-counter" id="arcCounter">01 / 07</strong>
+              <small id="arcCurrentName">Multi-Millet Cereal</small>
+              <div class="moments-progress">
+                <div class="moments-progress-bar" id="arcProgress"></div>
+              </div>
+            </div>
+            <button type="button" class="circle-btn" id="arcNext" aria-label="Next dish">&rarr;</button>
           </div>
-          <span class="moments-counter" id="arcCounter">01 / 07</span>
-          <button type="button" class="circle-btn" id="arcNext" aria-label="Next dish">&rarr;</button>
-          <span class="moments-scroll-hint" aria-hidden="true">&#8595; Scroll</span>
+          <button type="button" class="moments-side-cta" data-scroll="#compass">Find your match &#8599;</button>
         </div>
       </div>
     </section>
@@ -566,6 +589,34 @@
         </div>
       </div>
     </section>
+    <!-- 12b. Closing Manifesto Sign-Off Band -->
+    <section class="signoff-band" id="signoff">
+      <div class="signoff-live-bg" aria-hidden="true">
+        <span class="so-orb so-orb-1"></span>
+        <span class="so-orb so-orb-2"></span>
+        <span class="so-sheen"></span>
+        <div class="signoff-watermark" id="signoffWatermark">CLEAN.</div>
+      </div>
+      <div class="container signoff-inner reveal">
+        <div class="eyebrow"><span class="eyebrow-dot"></span>One honest promise &middot; Every single day</div>
+        <h2 class="signoff-title">
+          Eat clean.<br />
+          Stay steady.<br />
+          <em class="serif-accent">Feel rooted.</em>
+        </h2>
+        <p class="signoff-sub">Whole grains, dates, and timeless Tamil Nadu craft &mdash; made for busy mornings, quiet tea times, and every generation at the table.</p>
+        <div class="signoff-pills">
+          <span>100% All-Natural</span>
+          <span>No Refined Sugar</span>
+          <span>Zero Shortcuts</span>
+          <span>Direct from Farmers</span>
+        </div>
+        <div class="signoff-actions">
+          <button type="button" class="btn btn-primary" data-scroll="#products" data-cursor="action">Explore the pantry &#8599;</button>
+          <a href="https://wa.me/917395993690?text=Vanakkam%20AHARVANA!%20I%20would%20like%20to%20enquire%20about%20your%20wholesome%20staples." target="_blank" rel="noopener noreferrer" class="btn btn-outline" data-cursor="action">Order on WhatsApp</a>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- 13. Footer -->
@@ -756,6 +807,6 @@
   <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
 
   <script src="vana-ai.js?v=7"></script>
-  <script src="app.js?v=11"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>

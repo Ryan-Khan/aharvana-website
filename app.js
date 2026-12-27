@@ -636,10 +636,11 @@ function renderMoments() {
   track.innerHTML = MOMENTS.map(m => `
     <button type="button" class="moment-card" data-cursor="photo" data-open-product="${m.id}" aria-label="View ${m.title}">
       <img src="${m.img}" alt="${m.title}" decoding="async" />
-      <div class="moment-body">
-        <span>${m.step} / 0${MOMENTS.length}</span>
+      <span class="moment-scrim" aria-hidden="true"></span>
+      <span class="moment-top-tag">${m.step} / 0${MOMENTS.length} &middot; The Craft</span>
+      <div class="moment-overlay">
         <h3>${m.title}</h3>
-        <p>${m.text}</p>
+        <span class="moment-arrow" aria-hidden="true">&#8599;</span>
       </div>
     </button>
   `).join("");
@@ -662,8 +663,8 @@ function renderMoments() {
 
   const applyArc = (pct) => {
     const vw = window.innerWidth;
-    const cardW = cards[0]?.offsetWidth || 320;
-    const gap = 28;
+    const cardW = cards[0]?.offsetWidth || 278;
+    const gap = 24;
     const totalW = cards.length * cardW + (cards.length - 1) * gap;
     const startX = vw / 2 - cardW / 2;
     const endX = vw / 2 - totalW + cardW / 2;
@@ -679,14 +680,16 @@ function renderMoments() {
     activeIdx = nearest;
     progressBar.style.width = `${(pct * 100).toFixed(1)}%`;
     counterEl.textContent = `${String(nearest + 1).padStart(2, "0")} / 0${cards.length}`;
+    const nameEl = $("#arcCurrentName");
+    if (nameEl && MOMENTS[nearest]) nameEl.textContent = MOMENTS[nearest].title;
 
     cards.forEach((card, i) => {
       const dist = i - idxFloat;
-      const clamped = Math.max(-2.4, Math.min(2.4, dist));
-      const archY = Math.pow(clamped, 2) * 22;
-      const rot = clamped * 4.4;
-      const sc = 1.06 - Math.min(0.14, Math.abs(clamped) * 0.07);
-      const op = Math.max(0.42, 1 - Math.abs(clamped) * 0.22);
+      const clamped = Math.max(-2.6, Math.min(2.6, dist));
+      const archY = Math.pow(clamped, 2) * 20;
+      const rot = clamped * 4.8;
+      const sc = 1.07 - Math.min(0.14, Math.abs(clamped) * 0.065);
+      const op = Math.max(0.55, 1 - Math.abs(clamped) * 0.16);
       card.style.transform = `translate3d(0, ${archY.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
       card.style.opacity = op.toFixed(3);
       card.classList.toggle("is-active", i === nearest);
@@ -722,6 +725,8 @@ function renderMoments() {
     const idx = Math.min(cards.length, Math.max(1, Math.round(pct * (cards.length - 1)) + 1));
     progressBar.style.width = `${(pct * 100).toFixed(1)}%`;
     counterEl.textContent = `${String(idx).padStart(2, "0")} / 0${cards.length}`;
+    const nameEl = $("#arcCurrentName");
+    if (nameEl && MOMENTS[idx - 1]) nameEl.textContent = MOMENTS[idx - 1].title;
   }, { passive: true });
 
   $("#arcPrev").addEventListener("click", () => momentsCtrl.jumpTo(activeIdx - 1));
@@ -1244,6 +1249,17 @@ function initMotion() {
           const sc = 0.93 + pp * 0.07;
           promoBanner.style.transform = `scale(${sc.toFixed(3)})`;
           if (promoStamp) promoStamp.style.transform = `rotate(${(16 - pp * 8).toFixed(1)}deg) translateY(${((1 - pp) * 18).toFixed(1)}px)`;
+        }
+      }
+
+      // 6. Closing manifesto watermark drift
+      const signoffEl = $("#signoff");
+      const signoffWm = $("#signoffWatermark");
+      if (signoffEl && signoffWm) {
+        const sor = signoffEl.getBoundingClientRect();
+        if (sor.top < window.innerHeight && sor.bottom > 0) {
+          const sop = (window.innerHeight - sor.top) / (window.innerHeight + sor.height);
+          signoffWm.style.transform = `translate3d(calc(-50% + ${((0.5 - sop) * 200).toFixed(1)}px), -50%, 0)`;
         }
       }
     }
