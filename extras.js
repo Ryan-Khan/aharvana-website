@@ -603,8 +603,17 @@
         vbTN = [TN_CX - ew * 0.08 - ew / 2, TN_CY + (0.5 - safeCenterFrac) * eh - eh / 2, ew, eh];
       }
     };
+    let lastExpand = -1, lastAlt = "", lastCoord = "", lastTag = "", lastStIdx = -1, lastLiveInteractive = null, lastHudVis = null;
+    let mapTop = 0, mapTravel = 1, mapRunning = false, lastAppliedZ = -1;
+    const measureMap = () => {
+      if (!section) return;
+      const sr = section.getBoundingClientRect();
+      mapTop = window.scrollY + sr.top;
+      mapTravel = Math.max(1, sr.height - window.innerHeight);
+    };
     computeBoxes();
-    window.addEventListener("resize", () => { computeBoxes(); applyZoom(smoothZ); });
+    measureMap();
+    window.addEventListener("resize", () => { computeBoxes(); measureMap(); lastExpand = -1; lastAppliedZ = -1; applyZoom(smoothZ); }, { passive: true });
 
     const easeIO = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -624,27 +633,31 @@
       const tExpand = easeIO(clamp(p / 0.28));
       const tDive = easeIO(clamp((p - 0.28) / 0.54));
 
-      // 1) Expand the map portal from framed card -> full 100vw x 100dvh on BOTH desktop & phones!
-      const top = (isPhone ? 39 : 12) * (1 - tExpand);
-      const right = 5 * (1 - tExpand);
-      const bottom = 11 * (1 - tExpand);
-      const left = (isPhone ? 5 : 45) * (1 - tExpand);
-      const rad = (isPhone ? 22 : 28) * (1 - tExpand);
-      const clipStr = `inset(${top.toFixed(2)}% ${right.toFixed(2)}% ${bottom.toFixed(2)}% ${left.toFixed(2)}% round ${rad.toFixed(1)}px)`;
-      if (portal) portal.style.clipPath = clipStr;
-      if (portalFrame) {
-        portalFrame.style.clipPath = clipStr;
-        portalFrame.style.opacity = Math.max(0, 1 - tExpand * 1.4).toFixed(3);
+      // 1) Expand the map portal from framed card -> full 100vw x 100dvh (only repaint clip-path when changing!)
+      if (Math.abs(tExpand - lastExpand) > 0.0005) {
+        lastExpand = tExpand;
+        const top = (isPhone ? 39 : 12) * (1 - tExpand);
+        const right = 5 * (1 - tExpand);
+        const bottom = 11 * (1 - tExpand);
+        const left = (isPhone ? 5 : 45) * (1 - tExpand);
+        const rad = (isPhone ? 22 : 28) * (1 - tExpand);
+        const clipStr = tExpand >= 0.999 ? "none" : `inset(${top.toFixed(2)}% ${right.toFixed(2)}% ${bottom.toFixed(2)}% ${left.toFixed(2)}% round ${rad.toFixed(1)}px)`;
+        if (portal) portal.style.clipPath = clipStr;
+        if (portalFrame) {
+          portalFrame.style.clipPath = clipStr;
+          portalFrame.style.opacity = Math.max(0, 1 - tExpand * 1.4).toFixed(3);
+        }
+        if (introFloat) {
+          const io = Math.max(0, 1 - tExpand * 1.55);
+          introFloat.style.opacity = io.toFixed(3);
+          introFloat.style.transform = isPhone
+            ? `translate3d(0, ${(-28 * tExpand).toFixed(1)}px, 0)`
+            : `translate3d(${(-42 * tExpand).toFixed(1)}px, -48%, 0)`;
+          introFloat.style.pointerEvents = io > 0.2 ? "auto" : "none";
+        }
       }
-      if (introFloat) {
-        const io = Math.max(0, 1 - tExpand * 1.55);
-        introFloat.style.opacity = io.toFixed(3);
-        introFloat.style.transform = isPhone
-          ? `translate3d(0, ${(-28 * tExpand).toFixed(1)}px, 0)`
-          : `translate3d(${(-42 * tExpand).toFixed(1)}px, -48%, 0)`;
-        introFloat.style.pointerEvents = io > 0.2 ? "auto" : "none";
-      }
-      if (hudBar) hudBar.classList.toggle("visible", p > 0.16);
+      const hv = p > 0.16;
+      if (hudBar && hv !== lastHudVis) { lastHudVis = hv; hudBar.classList.toggle("visible", hv); }
 
       // 2) Smooth camera: framed India -> fullscreen India -> exponential dive to Tamil Nadu!
       const vb = p <= 0.28 ? lerpBox(vbCard, vbFull, tExpand, false) : lerpBox(vbFull, vbTN, tDive, true);
@@ -663,28 +676,33 @@
       if (tnHalo) tnHalo.style.opacity = haloOp.toFixed(3);
       if (graticule) graticule.style.opacity = gratOp.toFixed(3);
       if (districts) districts.style.opacity = distOp.toFixed(3);
-      if (liveLayer) {
-        liveLayer.style.opacity = liveOp.toFixed(3);
-        liveLayer.classList.toggle("is-interactive", liveOp > 0.65);
-        liveLayer.style.pointerEvents = liveOp > 0.65 ? "auto" : "none";
+      if (liveLayer) liveLayer.style.opacity = liveOp.toFixed(3);
+      const li = liveOp > 0.65;
+      if (li !== lastLiveInteractive) {
+        lastLiveInteractive = li;
+        if (liveLayer) {
+          liveLayer.classList.toggle("is-interactive", li);
+          liveLayer.style.pointerEvents = li ? "auto" : "none";
+        }
+        if (dockFloat) dockFloat.classList.toggle("visible", li);
       }
-      if (dockFloat) dockFloat.classList.toggle("visible", liveOp > 0.65);
 
-      // 4) Telemetry HUD & stage pills
+      // 4) Telemetry HUD & stage pills (only touch DOM when values change!)
       if (zoomBar) zoomBar.style.transform = `scaleX(${Math.max(0.06, p).toFixed(4)})`;
-      const altKm = Math.round(2400 * Math.pow(95 / 2400, tDive));
-      const lat = (20.59 + (11.94 - 20.59) * tDive).toFixed(2);
-      const lon = (78.96 + (79.49 - 78.96) * tDive).toFixed(2);
-      if (altText) altText.textContent = `ALT ${altKm.toLocaleString()} KM`;
-      if (coords) coords.textContent = `${lat}° N / ${lon}° E`;
+      const altTxt = `ALT ${Math.round(2400 * Math.pow(95 / 2400, tDive)).toLocaleString()} KM`;
+      if (altText && altTxt !== lastAlt) { lastAlt = altTxt; altText.textContent = altTxt; }
+      const coordTxt = `${(20.59 + (11.94 - 20.59) * tDive).toFixed(2)}° N / ${(78.96 + (79.49 - 78.96) * tDive).toFixed(2)}° E`;
+      if (coords && coordTxt !== lastCoord) { lastCoord = coordTxt; coords.textContent = coordTxt; }
       const isTa = window.AharvanaExtras?.getLang?.() === "ta";
-      if (tagText) {
-        tagText.textContent = tDive > 0.84
-          ? (isTa ? "தமிழ்நாடு · கைவினை வரைபடம்" : "TAMIL NADU · CRAFT ATLAS")
-          : (isTa ? "இந்தியா · பாரம்பரிய வரைபடம்" : "INDIA · HERITAGE ATLAS");
-      }
+      const tagTxt = tDive > 0.84
+        ? (isTa ? "தமிழ்நாடு · கைவினை வரைபடம்" : "TAMIL NADU · CRAFT ATLAS")
+        : (isTa ? "இந்தியா · பாரம்பரிய வரைபடம்" : "INDIA · HERITAGE ATLAS");
+      if (tagText && tagTxt !== lastTag) { lastTag = tagTxt; tagText.textContent = tagTxt; }
       const stIdx = p < 0.16 ? 0 : p < 0.72 ? 1 : 2;
-      stagePills.forEach((sp, i) => sp.classList.toggle("active", i === stIdx));
+      if (stIdx !== lastStIdx) {
+        lastStIdx = stIdx;
+        stagePills.forEach((sp, i) => sp.classList.toggle("active", i === stIdx));
+      }
     };
 
     if (reduced) {
@@ -697,16 +715,31 @@
       if (liveLayer) { liveLayer.style.opacity = "1"; liveLayer.style.pointerEvents = "auto"; }
     } else if (section && svg) {
       applyZoom(0);
+      lastAppliedZ = 0;
       const tickMap = () => {
-        const sr = section.getBoundingClientRect();
-        const travel = Math.max(1, sr.height - window.innerHeight);
-        const target = clamp(-sr.top / travel, 0, 1);
-        smoothZ += (target - smoothZ) * 0.12;
-        if (Math.abs(target - smoothZ) < 0.0004) smoothZ = target;
-        applyZoom(smoothZ);
-        requestAnimationFrame(tickMap);
+        const target = clamp((window.scrollY - mapTop) / mapTravel, 0, 1);
+        smoothZ += (target - smoothZ) * 0.16;
+        if (Math.abs(target - smoothZ) < 0.0005) smoothZ = target;
+        if (Math.abs(smoothZ - lastAppliedZ) > 0.0002) {
+          lastAppliedZ = smoothZ;
+          applyZoom(smoothZ);
+        }
+        if (smoothZ !== target) {
+          requestAnimationFrame(tickMap);
+        } else {
+          mapRunning = false;
+        }
       };
-      requestAnimationFrame(tickMap);
+      const wakeMap = () => {
+        if (!mapRunning) {
+          mapRunning = true;
+          requestAnimationFrame(tickMap);
+        }
+      };
+      window.addEventListener("scroll", wakeMap, { passive: true });
+      window.addEventListener("resize", () => { measureMap(); wakeMap(); }, { passive: true });
+      window.addEventListener("load", () => { measureMap(); wakeMap(); }, { once: true });
+      wakeMap();
     }
   }
 
@@ -825,7 +858,17 @@
     };
 
     let current = "en";
+    let tamilFontsLoaded = false;
+    const loadTamilFonts = () => {
+      if (tamilFontsLoaded) return;
+      tamilFontsLoaded = true;
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = "https://fonts.googleapis.com/css2?family=Anek+Tamil:wght@500;700;800&family=Noto+Sans+Tamil:wght@400;600;700;800&family=Noto+Serif+Tamil:wght@600;700&display=swap";
+      document.head.appendChild(link);
+    };
     const applyLang = lang => {
+      if (lang === "ta") loadTamilFonts();
       current = lang;
       document.documentElement.classList.toggle("lang-ta", lang === "ta");
       btn.classList.toggle("is-ta", lang === "ta");
@@ -901,6 +944,7 @@
         bridge.syncSlideEn?.();
       }
       try { localStorage.setItem("aharvana-lang", lang); } catch {}
+      requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
     };
 
     window.AharvanaExtras.applySlideLang = idx => applySlideLang(idx, current);

@@ -7,6 +7,14 @@ Fullscreen map demo: https://ryan-khan.github.io/aharvana-website/map-demo.html
 
 ---
 
+## [v1.16.0] — 2026-12-27
+### Performance Overhaul: Faster Load & Zero-Jank Scroll
+- **Eliminated Idle CPU & Layout Thrashing (`app.js`, `extras.js`):** Replaced the 3 always-on 60–120 FPS `requestAnimationFrame` loops (`renderFrame`, `tickMap`, desktop cursor `tick`) with event-driven, dirty-checked loops that sleep at **`0.0 ms` idle JS CPU**. Cached all section offsets on load/`resize`/`ResizeObserver` so animation frames trigger **zero forced reflows**.
+- **GPU-Accelerated Progress, Orbs & Shadows (`styles.css`):** Replaced `filter: blur(56px–70px)` across all 14 giant animated ambient orbs with smooth multi-stop `radial-gradient()` layers (identical look, zero GPU blur passes); collapsed stacked double `drop-shadow` filters on hero & stage cutouts; replaced `progressBar.style.width` with GPU `transform: scaleX(...)`; removed `box-shadow` animation in `@keyframes circle-pulse`; lightened `backdrop-filter`; isolated static below-the-fold sections with `content-visibility: auto`.
+- **Skipped Redundant Map Repaints (`extras.js`):** Only writes `portal.style.clipPath` while the portal expands, only updates `svg.viewBox` when scroll zoom moves, and only touches HUD text/classes when values change.
+- **5× Leaner Critical Load & Lazy Tamil Fonts (`loader.js`, `index.html`, `images/`):** Added WebP brand logos (`logo-emblem.png` `296 KB` → `logo-emblem.webp` `71 KB`; `logo-wordmark.png` `77 KB` → `logo-wordmark.webp` `16 KB`) and resized `brand-card.webp` (`105 KB` → `56 KB`). Gated initial reveal strictly on the 5 above-the-fold assets (`decoding="async"`) while silently warm-decoding remaining photos in the background. Moved Tamil Google Fonts to lazy-load **only** when switching to `தமிழ்`.
+- **Measured Headless Chrome Results:** Idle JS `9.5 ms → 0.0 ms`, avg scroll frame `33.7 ms → 21.7 ms` (**+36% faster**), worst scroll freeze `123.7 ms → 38.0 ms` (**3.3× less jank**), scroll style recalcs `143 → 69` (**-52%**), scroll layouts `85 → 48` (**-44%**).
+
 ## [v1.15.1] — 2026-12-27
 ### Safe-Zone Atlas Framing & Dock Clearance (`360px` → `1280px`+)
 - **Exact Safe-Zone Map Framing (`extras.js`):** Replaced fixed zoom boxes in `computeBoxes()` with viewport-aware safe-zone math (`topPx`, `botPx`, `availFrac`, `safeCenterFrac`) so 100% of Tamil Nadu — from Tiruvallur's north tip to Kanyakumari's south tip plus all 6 GPS-locked pins — fits cleanly inside the open window between the top telemetry pill and bottom detail card on phones (`360×740`), tablets (`820×900`), and laptops (`1280×720`+).

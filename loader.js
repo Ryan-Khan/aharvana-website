@@ -1,15 +1,19 @@
 /* ============================================================
-   AHARVANA — Instant Real-Asset Preloader & Decode Curtain
-   Parallel-downloads + decodes every right-sized WebP photo
-   into RAM and snaps open the moment assets are ready.
+   AHARVANA — Ultra-Fast Real-Asset Preloader & Warm Cache
+   Reveals the page the instant critical above-the-fold hero &
+   brand assets are decoded, then silently streams & decodes
+   every remaining photo in the background (zero scroll pop-in).
    ============================================================ */
 (() => {
-  const ASSETS = [
+  const CRITICAL = [
     "images/hero-bowl-cutout.webp?v=23",
     "images/hero-dosa-cutout.webp?v=23",
     "images/hero-laddu-cutout.webp?v=23",
-    "images/logo-emblem.png",
-    "images/logo-wordmark.png",
+    "images/logo-emblem.webp?v=45",
+    "images/logo-wordmark.webp?v=45"
+  ];
+
+  const SECONDARY = [
     "images/multi-millet-cereal.webp?v=23",
     "images/idli-dosa-premix.webp?v=23",
     "images/curry-almond-laddu.webp?v=23",
@@ -18,7 +22,7 @@
     "images/sprouted-toor-dal.webp?v=23",
     "images/moringa-sea-salt.webp?v=23",
     "images/pantry-assortment.webp?v=23",
-    "images/brand-card.webp",
+    "images/brand-card.webp?v=45",
     "images/logo-wordmark-light.png",
     "images/ing-flake-1.webp?v=24",
     "images/ing-flake-2.webp?v=24",
@@ -30,16 +34,14 @@
     "images/ing-laddu-half.webp?v=24"
   ];
 
-  // Strong refs keep decoded bitmaps hot in RAM (zero scroll pop-in!)
   const cache = (window.__aharvanaPreloaded = []);
-  const MIN_SHOW_MS = 160;
-  const MAX_WAIT_MS = 6000;
-  const startAt = performance.now();
+  const MAX_WAIT_MS = 2400;
 
   let doneCount = 0;
-  const totalCount = ASSETS.length + 1; // +1 for font check (capped at 1.2s)
+  const totalCount = CRITICAL.length + 1; // +1 capped font check
   let displayedPct = 0;
   let finished = false;
+  let secondaryStarted = false;
   let rafId = null;
 
   const getEls = () => ({
@@ -49,43 +51,54 @@
     status: document.getElementById("loaderStatus")
   });
 
-  function statusFor(p) {
-    if (p < 40) return "Gathering whole grains…";
-    if (p < 80) return "Preparing the pantry…";
-    return "Ready.";
+  function warmSecondary() {
+    if (secondaryStarted) return;
+    secondaryStarted = true;
+    const run = () => {
+      SECONDARY.forEach(src => {
+        const img = new Image();
+        img.decoding = "async";
+        img.loading = "eager";
+        cache.push(img);
+        img.src = src;
+        if (img.decode) img.decode().catch(() => {});
+      });
+    };
+    if ("requestIdleCallback" in window) {
+      requestIdleCallback(run, { timeout: 350 });
+    } else {
+      setTimeout(run, 120);
+    }
   }
 
   function finish() {
     if (finished) return;
     finished = true;
-    const wait = Math.max(0, MIN_SHOW_MS - (performance.now() - startAt));
+    if (rafId) cancelAnimationFrame(rafId);
     const { screen, bar, pct, status } = getEls();
     if (bar) bar.style.transform = "scaleX(1)";
     if (pct) pct.textContent = "100%";
     if (status) status.textContent = "Ready.";
 
-    setTimeout(() => {
-      if (rafId) cancelAnimationFrame(rafId);
-      document.documentElement.classList.remove("is-loading");
-      document.documentElement.classList.add("site-loaded");
-      if (screen) {
-        screen.classList.add("is-done");
-        setTimeout(() => screen.remove(), 620);
-      }
-    }, wait);
+    document.documentElement.classList.remove("is-loading");
+    document.documentElement.classList.add("site-loaded");
+    if (screen) {
+      screen.classList.add("is-done");
+      setTimeout(() => screen.remove(), 380);
+    }
+    warmSecondary();
   }
 
   function tickProgress() {
     if (finished) return;
     const targetPct = Math.min(100, Math.round((doneCount / totalCount) * 100));
-    displayedPct += (targetPct - displayedPct) * 0.42;
-    const shown = targetPct === 100 && displayedPct > 96 ? 100 : Math.floor(displayedPct);
+    displayedPct += (targetPct - displayedPct) * 0.45;
+    const shown = targetPct === 100 ? 100 : Math.floor(displayedPct);
     const { bar, pct, status } = getEls();
-    if (bar) bar.style.transform = `scaleX(${Math.max(0.05, displayedPct / 100).toFixed(4)})`;
+    if (bar) bar.style.transform = `scaleX(${Math.max(0.08, displayedPct / 100).toFixed(3)})`;
     if (pct) pct.textContent = `${shown}%`;
-    if (status) status.textContent = statusFor(shown);
-
-    if (doneCount >= totalCount && shown >= 98) {
+    if (status) status.textContent = shown < 60 ? "Preparing the kitchen…" : "Ready.";
+    if (doneCount >= totalCount) {
       finish();
       return;
     }
@@ -94,21 +107,13 @@
 
   function markOne() {
     doneCount = Math.min(totalCount, doneCount + 1);
-    if (doneCount >= totalCount && !finished) {
-      // Nudge UI straight to 100% smoothly
-      const { bar, pct, status } = getEls();
-      if (bar) bar.style.transform = "scaleX(1)";
-      if (pct) pct.textContent = "100%";
-      if (status) status.textContent = "Ready.";
-      finish();
-    }
+    if (doneCount >= totalCount && !finished) finish();
   }
 
-  // Parallel download + eager bitmap decode
-  ASSETS.forEach(src => {
+  CRITICAL.forEach(src => {
     const img = new Image();
-    img.decoding = "sync";
-    img.loading = "eager";
+    img.decoding = "async";
+    img.fetchPriority = "high";
     cache.push(img);
     img.src = src;
     if (img.decode) {
@@ -122,12 +127,12 @@
     }
   });
 
-  // Quick non-blocking web font check (max 1.2s so display swaps never delay reveal)
+  // Short non-blocking font check (swap display ensures zero invisible text)
   let fontMarked = false;
   const markFont = () => { if (!fontMarked) { fontMarked = true; markOne(); } };
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(markFont, markFont);
-    setTimeout(markFont, 1200);
+    setTimeout(markFont, 320);
   } else {
     markFont();
   }

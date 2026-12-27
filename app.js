@@ -716,20 +716,25 @@ function renderMoments() {
     !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   let smoothPct = 0;
-  let activeIdx = 0;
+  let activeIdx = -1;
+  let cachedCardW = 278;
+  let cachedTopAbs = 0;
+  let cachedTravel = 1;
 
-  const getScrollRange = () => {
+  const measureMoments = () => {
     const sr = section.getBoundingClientRect();
     const navH = window.innerWidth <= 680 ? 60 : 76;
-    const topAbs = window.scrollY + sr.top - navH;
-    const travel = Math.max(1, section.offsetHeight - (window.innerHeight - navH));
-    return { topAbs, travel };
+    cachedTopAbs = window.scrollY + sr.top - navH;
+    cachedTravel = Math.max(1, section.offsetHeight - (window.innerHeight - navH));
+    const isPhone = window.innerWidth <= 768;
+    cachedCardW = cards[0]?.offsetWidth || (isPhone ? Math.round(window.innerWidth * 0.62) : 278);
   };
+  const getScrollRange = () => ({ topAbs: cachedTopAbs, travel: cachedTravel });
 
   const applyArc = (pct) => {
     const vw = window.innerWidth;
     const isPhone = vw <= 768;
-    const cardW = cards[0]?.offsetWidth || (isPhone ? Math.round(vw * 0.62) : 278);
+    const cardW = cachedCardW;
     const gap = isPhone ? 14 : 24;
     const totalW = cards.length * cardW + (cards.length - 1) * gap;
     const startX = vw / 2 - cardW / 2;
@@ -743,11 +748,14 @@ function renderMoments() {
 
     const idxFloat = pct * (cards.length - 1);
     const nearest = Math.min(cards.length - 1, Math.max(0, Math.round(idxFloat)));
-    activeIdx = nearest;
-    progressBar.style.width = `${(pct * 100).toFixed(1)}%`;
-    counterEl.textContent = `${String(nearest + 1).padStart(2, "0")} / 0${cards.length}`;
-    const nameEl = $("#arcCurrentName");
-    if (nameEl && MOMENTS[nearest]) nameEl.textContent = MOMENTS[nearest].title;
+    progressBar.style.transform = `scaleX(${Math.max(0, Math.min(1, pct)).toFixed(4)})`;
+    if (nearest !== activeIdx) {
+      activeIdx = nearest;
+      counterEl.textContent = `${String(nearest + 1).padStart(2, "0")} / 0${cards.length}`;
+      const nameEl = $("#arcCurrentName");
+      if (nameEl && MOMENTS[nearest]) nameEl.textContent = MOMENTS[nearest].title;
+      cards.forEach((c, i) => c.classList.toggle("is-active", i === nearest));
+    }
 
     cards.forEach((card, i) => {
       const dist = i - idxFloat;
@@ -758,17 +766,25 @@ function renderMoments() {
       const op = Math.max(0.55, 1 - Math.abs(clamped) * 0.16);
       card.style.transform = `translate3d(0, ${archY.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
       card.style.opacity = op.toFixed(3);
-      card.classList.toggle("is-active", i === nearest);
     });
   };
 
+  measureMoments();
+  applyArc(0);
   momentsCtrl = {
-    tick: () => {
-      if (!isDesktopSticky()) return;
-      const { topAbs, travel } = getScrollRange();
-      const targetPct = Math.min(1, Math.max(0, (window.scrollY - topAbs) / travel));
-      smoothPct += (targetPct - smoothPct) * 0.085;
+    measure: measureMoments,
+    tick: (sy) => {
+      if (!isDesktopSticky()) return false;
+      const vh = window.innerHeight;
+      if (sy + vh < cachedTopAbs - 260 || sy > cachedTopAbs + cachedTravel + vh + 260) return false;
+      const targetPct = Math.min(1, Math.max(0, (sy - cachedTopAbs) / cachedTravel));
+      smoothPct += (targetPct - smoothPct) * 0.14;
+      if (Math.abs(targetPct - smoothPct) < 0.0008) {
+        if (smoothPct === targetPct) return false;
+        smoothPct = targetPct;
+      }
       applyArc(smoothPct);
+      return Math.abs(targetPct - smoothPct) >= 0.0008;
     },
     jumpTo: (idx) => {
       const clamped = Math.max(0, Math.min(cards.length - 1, idx));
@@ -776,6 +792,7 @@ function renderMoments() {
         cards[clamped]?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
         return;
       }
+      measureMoments();
       const { topAbs, travel } = getScrollRange();
       const targetY = topAbs + (clamped / (cards.length - 1)) * travel;
       window.scrollTo({ top: targetY, behavior: "smooth" });
@@ -1210,150 +1227,200 @@ function initMotion() {
   let vel = 0;
   let stageP = 0;
   let heroMx = 0, heroMy = 0, targetHeroMx = 0, targetHeroMy = 0;
+  let loopRunning = false;
+  let lastPct = -1;
+  let lastBackTop = false;
+  let lastFloatShow = false;
+  let lastNavCleared = false;
+  let lastSkew = 0;
+
+  // Cached layout geometry — zero forced reflow inside animation frames!
+  const stageSection = $("#flavour-stage");
+  const stageScrollBar = $("#stageScrollBar");
+  const storyEl = $("#story");
+  const signoffEl = $("#signoff");
+  const signoffWm = $("#signoffWatermark");
+  const floatRight = $(".float-right");
+  const navLinks = $$(".nav-link");
+  const heroEl = $("#home");
+  let L = { max: 1, vw: window.innerWidth, vh: window.innerHeight, stageTop: 0, stageH: 1, storyTop: 0, storyH: 1, promoTop: 0, promoH: 1, signTop: 0, signH: 1, heroRect: null };
+  const measureLayout = () => {
+    const sy = window.scrollY;
+    L.vw = window.innerWidth;
+    L.vh = window.innerHeight;
+    L.max = Math.max(1, document.documentElement.scrollHeight - L.vh);
+    if (stageSection) { const r = stageSection.getBoundingClientRect(); L.stageTop = sy + r.top; L.stageH = r.height; }
+    if (storyEl) { const r = storyEl.getBoundingClientRect(); L.storyTop = sy + r.top; L.storyH = r.height; }
+    if (promoBanner) { const r = promoBanner.getBoundingClientRect(); L.promoTop = sy + r.top; L.promoH = r.height; }
+    if (signoffEl) { const r = signoffEl.getBoundingClientRect(); L.signTop = sy + r.top; L.signH = r.height; }
+    if (heroEl) { L.heroRect = heroEl.getBoundingClientRect(); }
+    if (momentsCtrl?.measure) momentsCtrl.measure();
+  };
+  measureLayout();
 
   const renderFrame = () => {
     const sy = window.scrollY;
-    smoothY += (sy - smoothY) * 0.11;
-    heroMx += (targetHeroMx - heroMx) * 0.1;
-    heroMy += (targetHeroMy - heroMy) * 0.1;
+    smoothY += (sy - smoothY) * 0.14;
+    if (Math.abs(sy - smoothY) < 0.25) smoothY = sy;
+    heroMx += (targetHeroMx - heroMx) * 0.14;
+    if (Math.abs(targetHeroMx - heroMx) < 0.002) heroMx = targetHeroMx;
+    heroMy += (targetHeroMy - heroMy) * 0.14;
+    if (Math.abs(targetHeroMy - heroMy) < 0.002) heroMy = targetHeroMy;
     const delta = sy - lastY;
     lastY = sy;
-    vel += (delta - vel) * 0.18;
+    vel += (delta - vel) * 0.22;
+    if (Math.abs(vel) < 0.06 && delta === 0) vel = 0;
 
-    const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    const pct = Math.min(1, Math.max(0, sy / max));
-    ring.style.strokeDashoffset = String(circ * (1 - pct));
-    if (scrollLine) scrollLine.style.transform = `scaleX(${pct.toFixed(4)})`;
-    backTop.classList.toggle("show", pct > 0.04);
-    $(".float-right")?.classList.toggle("show", sy > 240);
+    const pct = Math.min(1, Math.max(0, sy / L.max));
+    if (Math.abs(pct - lastPct) > 0.0005) {
+      lastPct = pct;
+      ring.style.strokeDashoffset = String(circ * (1 - pct));
+      if (scrollLine) scrollLine.style.transform = `scaleX(${pct.toFixed(4)})`;
+    }
+    const bt = pct > 0.04;
+    if (bt !== lastBackTop) { lastBackTop = bt; backTop.classList.toggle("show", bt); }
+    const fs = sy > 240;
+    if (fs !== lastFloatShow) { lastFloatShow = fs; floatRight?.classList.toggle("show", fs); }
+
+    let moreWork = (sy !== smoothY) || (heroMx !== targetHeroMx) || (heroMy !== targetHeroMy) || (vel !== 0);
 
     if (!reduced) {
-      // 1. Poster hero cinematic depth scrub + blended mouse parallax (zero conflict on desktop & mobile!)
-      const isMobHero = window.innerWidth <= 900;
-      const hp = Math.min(1.4, Math.max(0, smoothY / 820));
-      if (heroWord) {
-        if (isMobHero) {
-          heroWord.style.transform = `translate3d(0, ${(-smoothY * 0.16).toFixed(1)}px, 0) scale(${(1 + hp * 0.06).toFixed(3)})`;
-        } else {
-          heroWord.style.transform = `translate3d(calc(-50% + ${(heroMx * -14).toFixed(1)}px), calc(-50% - ${(smoothY * 0.24).toFixed(1)}px + ${(heroMy * -8).toFixed(1)}px), 0) scale(${(1 + hp * 0.08).toFixed(3)})`;
+      // 1. Poster hero depth scrub (only when hero is near viewport!)
+      if (smoothY < L.vh * 1.45) {
+        const isMobHero = L.vw <= 900;
+        const hp = Math.min(1.4, Math.max(0, smoothY / 820));
+        if (heroWord) {
+          if (isMobHero) {
+            heroWord.style.transform = `translate3d(0, ${(-smoothY * 0.16).toFixed(1)}px, 0) scale(${(1 + hp * 0.06).toFixed(3)})`;
+          } else {
+            heroWord.style.transform = `translate3d(calc(-50% + ${(heroMx * -14).toFixed(1)}px), calc(-50% - ${(smoothY * 0.24).toFixed(1)}px + ${(heroMy * -8).toFixed(1)}px), 0) scale(${(1 + hp * 0.08).toFixed(3)})`;
+          }
+          heroWord.style.opacity = Math.max(0.22, 1 - hp * 0.65).toFixed(3);
         }
-        heroWord.style.opacity = String(Math.max(0.22, 1 - hp * 0.65));
-      }
-      if (heroMain) {
-        if (isMobHero) {
-          heroMain.style.transform = `translate3d(0, ${(smoothY * 0.11).toFixed(1)}px, 0) scale(${(1 - hp * 0.06).toFixed(3)})`;
-        } else {
-          heroMain.style.transform = `translate3d(calc(-50% + ${(heroMx * 20).toFixed(1)}px), ${(smoothY * 0.14 + heroMy * 10).toFixed(1)}px, 0) scale(${(1 - hp * 0.08).toFixed(3)}) rotate(${(heroMx * 2.2).toFixed(2)}deg)`;
-        }
-      }
-      if (heroStamp) {
-        heroStamp.style.transform = `rotate(${(smoothY * 0.26).toFixed(1)}deg)`;
-      }
-      if (posterLeft) {
-        posterLeft.style.transform = `translate3d(${(-hp * 72 + heroMx * -18).toFixed(1)}px, ${(-hp * 42 + heroMy * -12).toFixed(1)}px, 0) rotate(${(9 - hp * 16).toFixed(1)}deg)`;
-      }
-      if (posterRight) {
-        posterRight.style.transform = `translate3d(${(hp * 72 + heroMx * 18).toFixed(1)}px, ${(-hp * 48 + heroMy * -10).toFixed(1)}px, 0) rotate(${(-10 + hp * 16).toFixed(1)}deg)`;
-      }
-      // Reset nav active dot cleanly when scrolled right back to the hero top
-      if (sy < 320) $$(".nav-link").forEach(a => a.classList.remove("active"));
-
-      // 2. Flavour Stage sticky scroll-driven slide scrub + ghost glide + live dish arc
-      const stageSection = $("#flavour-stage");
-      const sr = stageSection.getBoundingClientRect();
-      const stageScrollBar = $("#stageScrollBar");
-      const isStickyStage = !reduced && sr.height > window.innerHeight * 1.15;
-      if (isStickyStage) {
-        stageSection.classList.add("scroll-active");
-        const isPhoneStage = window.innerWidth <= 960;
-        const navOffset = window.innerWidth <= 680 ? 58 : 72;
-        const travel = Math.max(1, sr.height - (window.innerHeight - navOffset));
-        const rawP = (navOffset - sr.top) / travel;
-        const p = Math.min(1, Math.max(0, rawP));
-        stageP += (p - stageP) * 0.085;
-        if (stageScrollBar) stageScrollBar.style.transform = `scaleX(${Math.max(0.06, stageP).toFixed(4)})`;
-        // Keep currentSlide strictly locked to scroll position:
-        // above stage -> 01 Millet, inside -> 01 -> 02 -> 03, below -> 03 Dates Laddu
-        const targetIdx = Math.min(FLAVOUR_SLIDES.length - 1, Math.floor(p * FLAVOUR_SLIDES.length));
-        if (targetIdx !== currentSlide) {
-          setSlide(targetIdx, targetIdx > currentSlide ? 1 : -1);
-        }
-        const inRunway = rawP >= -0.25 && rawP <= 1.25;
-        if (inRunway) {
-          const shiftX = (0.5 - stageP) * (isPhoneStage ? 115 : 210);
-          if (stageGhost) stageGhost.style.transform = `translate3d(calc(-50% + ${shiftX.toFixed(1)}px), -50%, 0)`;
-          if (stagePhoto) {
-            const localPhase = (stageP * FLAVOUR_SLIDES.length) % 1;
-            const wave = Math.sin(localPhase * Math.PI);
-            const rotZ = (localPhase - 0.5) * (isPhoneStage ? 5 : 7);
-            const sc = 0.95 + wave * 0.06;
-            const ingScale = isPhoneStage ? 0.62 : 1;
-            stagePhoto.style.transform = `translate3d(${((0.5 - localPhase) * (isPhoneStage ? 10 : 18)).toFixed(1)}px, ${((0.5 - stageP) * (isPhoneStage ? 12 : 22)).toFixed(1)}px, 0) rotate(${rotZ.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
-            // Drive falling / floating dish ingredients smoothly with scroll phase
-            stageIngNodes.forEach(node => {
-              const dy = Number(node.dataset.dy || 80) * localPhase * ingScale;
-              const dx = Number(node.dataset.dx || 0) * localPhase * ingScale;
-              const rot = Number(node.dataset.rot || 0) + Number(node.dataset.spin || 60) * localPhase;
-              const op = node.classList.contains("steam") ? 0.65 : Math.min(1, Math.sin(Math.max(0.05, Math.min(0.95, localPhase)) * Math.PI) * 1.25);
-              node.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`;
-              node.style.opacity = op.toFixed(3);
-            });
+        if (heroMain) {
+          if (isMobHero) {
+            heroMain.style.transform = `translate3d(0, ${(smoothY * 0.11).toFixed(1)}px, 0) scale(${(1 - hp * 0.06).toFixed(3)})`;
+          } else {
+            heroMain.style.transform = `translate3d(calc(-50% + ${(heroMx * 20).toFixed(1)}px), ${(smoothY * 0.14 + heroMy * 10).toFixed(1)}px, 0) scale(${(1 - hp * 0.08).toFixed(3)}) rotate(${(heroMx * 2.2).toFixed(2)}deg)`;
           }
         }
-      } else if (sr.top < window.innerHeight + 140 && sr.bottom > -140) {
-        const p = (window.innerHeight - sr.top) / (window.innerHeight + sr.height);
-        const shiftX = (0.5 - p) * 240;
-        if (stageGhost) stageGhost.style.transform = `translate3d(calc(-50% + ${shiftX.toFixed(1)}px), -50%, 0)`;
-        if (stagePhoto) {
-          const rotZ = (p - 0.5) * 12;
-          const sc = 0.93 + Math.sin(Math.min(1, Math.max(0, p)) * Math.PI) * 0.1;
-          stagePhoto.style.transform = `translate3d(0, ${((0.5 - p) * 48).toFixed(1)}px, 0) rotate(${rotZ.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+        if (heroStamp) heroStamp.style.transform = `rotate(${(smoothY * 0.26).toFixed(1)}deg)`;
+        if (posterLeft) posterLeft.style.transform = `translate3d(${(-hp * 72 + heroMx * -18).toFixed(1)}px, ${(-hp * 42 + heroMy * -12).toFixed(1)}px, 0) rotate(${(9 - hp * 16).toFixed(1)}deg)`;
+        if (posterRight) posterRight.style.transform = `translate3d(${(hp * 72 + heroMx * 18).toFixed(1)}px, ${(-hp * 48 + heroMy * -10).toFixed(1)}px, 0) rotate(${(-10 + hp * 16).toFixed(1)}deg)`;
+      }
+      const nc = sy < 320;
+      if (nc && !lastNavCleared) { lastNavCleared = true; navLinks.forEach(a => a.classList.remove("active")); }
+      else if (!nc && lastNavCleared) { lastNavCleared = false; }
+
+      // 2. Flavour Stage (cached rect + offscreen skip!)
+      if (stageSection) {
+        const srTop = L.stageTop - sy;
+        const srBot = srTop + L.stageH;
+        if (srTop < L.vh + 220 && srBot > -220) {
+          const isStickyStage = L.stageH > L.vh * 1.15;
+          if (isStickyStage) {
+            if (!stageSection.classList.contains("scroll-active")) stageSection.classList.add("scroll-active");
+            const isPhoneStage = L.vw <= 960;
+            const navOffset = L.vw <= 680 ? 58 : 72;
+            const travel = Math.max(1, L.stageH - (L.vh - navOffset));
+            const rawP = (navOffset - srTop) / travel;
+            const p = Math.min(1, Math.max(0, rawP));
+            stageP += (p - stageP) * 0.14;
+            if (Math.abs(p - stageP) < 0.0008) stageP = p;
+            else moreWork = true;
+            if (stageScrollBar) stageScrollBar.style.transform = `scaleX(${Math.max(0.06, stageP).toFixed(4)})`;
+            const targetIdx = Math.min(FLAVOUR_SLIDES.length - 1, Math.floor(p * FLAVOUR_SLIDES.length));
+            if (targetIdx !== currentSlide) setSlide(targetIdx, targetIdx > currentSlide ? 1 : -1);
+            if (rawP >= -0.25 && rawP <= 1.25) {
+              const shiftX = (0.5 - stageP) * (isPhoneStage ? 115 : 210);
+              if (stageGhost) stageGhost.style.transform = `translate3d(calc(-50% + ${shiftX.toFixed(1)}px), -50%, 0)`;
+              if (stagePhoto) {
+                const localPhase = (stageP * FLAVOUR_SLIDES.length) % 1;
+                const wave = Math.sin(localPhase * Math.PI);
+                const rotZ = (localPhase - 0.5) * (isPhoneStage ? 5 : 7);
+                const sc = 0.95 + wave * 0.06;
+                const ingScale = isPhoneStage ? 0.62 : 1;
+                stagePhoto.style.transform = `translate3d(${((0.5 - localPhase) * (isPhoneStage ? 10 : 18)).toFixed(1)}px, ${((0.5 - stageP) * (isPhoneStage ? 12 : 22)).toFixed(1)}px, 0) rotate(${rotZ.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+                stageIngNodes.forEach(node => {
+                  const dy = Number(node.dataset.dy || 80) * localPhase * ingScale;
+                  const dx = Number(node.dataset.dx || 0) * localPhase * ingScale;
+                  const rot = Number(node.dataset.rot || 0) + Number(node.dataset.spin || 60) * localPhase;
+                  const op = node.classList.contains("steam") ? 0.65 : Math.min(1, Math.sin(Math.max(0.05, Math.min(0.95, localPhase)) * Math.PI) * 1.25);
+                  node.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`;
+                  node.style.opacity = op.toFixed(3);
+                });
+              }
+            }
+          }
         }
       }
 
       // 2b. Sticky vertical-to-horizontal Craft Moments scroll runway
-      if (momentsCtrl) momentsCtrl.tick();
+      if (momentsCtrl && momentsCtrl.tick(sy)) moreWork = true;
 
-      // 3. Kinetic Scroll-Velocity Marquee skew
+      // 3. Kinetic Scroll-Velocity Marquee skew (only write when changed)
       if (marqueeTrack) {
         const skew = Math.max(-7, Math.min(7, -vel * 0.18));
-        marqueeTrack.parentElement.style.transform = `skewX(${skew.toFixed(2)}deg)`;
+        if (Math.abs(skew - lastSkew) > 0.04) {
+          lastSkew = skew;
+          marqueeTrack.parentElement.style.transform = `skewX(${skew.toFixed(2)}deg)`;
+        }
       }
 
       // 4. Story Emblem orbital depth
-      const str = $("#story").getBoundingClientRect();
-      if (str.top < window.innerHeight && str.bottom > 0) {
-        const sp = (window.innerHeight - str.top) / (window.innerHeight + str.height);
-        if (storyEmblem) storyEmblem.style.transform = `translate3d(0, ${((0.5 - sp) * 34).toFixed(1)}px, 0) scale(${(0.92 + Math.sin(sp * Math.PI) * 0.1).toFixed(3)})`;
-        if (storyHalo) storyHalo.style.transform = `rotate(${(sp * 140).toFixed(1)}deg)`;
+      if (storyEl) {
+        const stTop = L.storyTop - sy;
+        if (stTop < L.vh && stTop + L.storyH > 0) {
+          const sp = (L.vh - stTop) / (L.vh + L.storyH);
+          if (storyEmblem) storyEmblem.style.transform = `translate3d(0, ${((0.5 - sp) * 34).toFixed(1)}px, 0) scale(${(0.92 + Math.sin(sp * Math.PI) * 0.1).toFixed(3)})`;
+          if (storyHalo) storyHalo.style.transform = `rotate(${(sp * 140).toFixed(1)}deg)`;
+        }
       }
 
       // 5. Promo banner zoom-settle
       if (promoBanner) {
-        const pr = promoBanner.getBoundingClientRect();
-        if (pr.top < window.innerHeight && pr.bottom > 0) {
-          const pp = Math.min(1, Math.max(0, (window.innerHeight - pr.top) / (window.innerHeight * 0.85)));
-          const sc = 0.93 + pp * 0.07;
-          promoBanner.style.transform = `scale(${sc.toFixed(3)})`;
+        const prTop = L.promoTop - sy;
+        if (prTop < L.vh && prTop + L.promoH > 0) {
+          const pp = Math.min(1, Math.max(0, (L.vh - prTop) / (L.vh * 0.85)));
+          promoBanner.style.transform = `scale(${(0.93 + pp * 0.07).toFixed(3)})`;
           if (promoStamp) promoStamp.style.transform = `rotate(${(16 - pp * 8).toFixed(1)}deg) translateY(${((1 - pp) * 18).toFixed(1)}px)`;
         }
       }
 
       // 6. Closing manifesto watermark drift
-      const signoffEl = $("#signoff");
-      const signoffWm = $("#signoffWatermark");
       if (signoffEl && signoffWm) {
-        const sor = signoffEl.getBoundingClientRect();
-        if (sor.top < window.innerHeight && sor.bottom > 0) {
-          const sop = (window.innerHeight - sor.top) / (window.innerHeight + sor.height);
+        const soTop = L.signTop - sy;
+        if (soTop < L.vh && soTop + L.signH > 0) {
+          const sop = (L.vh - soTop) / (L.vh + L.signH);
           signoffWm.style.transform = `translate3d(calc(-50% + ${((0.5 - sop) * 200).toFixed(1)}px), -50%, 0)`;
         }
       }
     }
 
-    requestAnimationFrame(renderFrame);
+    if (moreWork) {
+      requestAnimationFrame(renderFrame);
+    } else {
+      loopRunning = false;
+    }
   };
-  requestAnimationFrame(renderFrame);
+
+  const kickLoop = () => {
+    if (!loopRunning) {
+      loopRunning = true;
+      requestAnimationFrame(renderFrame);
+    }
+  };
+  window.addEventListener("scroll", kickLoop, { passive: true });
+  window.addEventListener("resize", () => { measureLayout(); kickLoop(); }, { passive: true });
+  if ("ResizeObserver" in window) {
+    let roTimer = null;
+    new ResizeObserver(() => {
+      clearTimeout(roTimer);
+      roTimer = setTimeout(() => { measureLayout(); kickLoop(); }, 120);
+    }).observe(document.body);
+  }
+  window.addEventListener("load", () => { measureLayout(); kickLoop(); }, { once: true });
+  kickLoop();
 
   // Reveal & active nav observer
   const revObs = new IntersectionObserver(entries => {
@@ -1387,16 +1454,18 @@ function initMotion() {
   // Hero pointer glow + 3D parallax + Business Card tilt + Custom Cursor
   if (!reduced && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
     const hero = $("#home");
+    hero.addEventListener("pointerenter", () => { L.heroRect = hero.getBoundingClientRect(); }, { passive: true });
     hero.addEventListener("pointermove", e => {
-      const r = hero.getBoundingClientRect();
+      const r = L.heroRect || (L.heroRect = hero.getBoundingClientRect());
       const px = ((e.clientX - r.left) / r.width) * 100;
       const py = ((e.clientY - r.top) / r.height) * 100;
       hero.style.setProperty("--pointer-x", `${px}%`);
       hero.style.setProperty("--pointer-y", `${py}%`);
       targetHeroMx = (e.clientX - r.left) / r.width - 0.5;
       targetHeroMy = (e.clientY - r.top) / r.height - 0.5;
-    });
-    hero.addEventListener("pointerleave", () => { targetHeroMx = 0; targetHeroMy = 0; });
+      kickLoop();
+    }, { passive: true });
+    hero.addEventListener("pointerleave", () => { targetHeroMx = 0; targetHeroMy = 0; kickLoop(); });
 
     if (bcard) {
       bcard.addEventListener("pointermove", e => {
@@ -1415,7 +1484,19 @@ function initMotion() {
     const dot = $(".cursor-dot");
     const fol = $(".cursor-follower");
     const lbl = $(".cursor-label");
-    let tx = -100, ty = -100, fx = -100, fy = -100;
+    let tx = -100, ty = -100, fx = -100, fy = -100, curRunning = false;
+    const tick = () => {
+      fx += (tx - fx) * 0.2;
+      fy += (ty - fy) * 0.2;
+      fol.style.left = fx.toFixed(1) + "px";
+      fol.style.top = fy.toFixed(1) + "px";
+      if (Math.abs(tx - fx) > 0.25 || Math.abs(ty - fy) > 0.25) {
+        requestAnimationFrame(tick);
+      } else {
+        curRunning = false;
+      }
+    };
+    const wakeCur = () => { if (!curRunning) { curRunning = true; requestAnimationFrame(tick); } };
     window.addEventListener("pointermove", e => {
       tx = e.clientX; ty = e.clientY;
       dot.style.left = tx + "px"; dot.style.top = ty + "px";
@@ -1427,18 +1508,11 @@ function initMotion() {
       dot.style.opacity = isPhoto ? "0" : "1";
       fol.style.opacity = "1";
       document.body.classList.toggle("cursor-hide-dot", isPhoto);
+      wakeCur();
     }, { passive: true });
     window.addEventListener("pointerdown", () => fol.classList.add("pressed"), { passive: true });
     window.addEventListener("pointerup", () => fol.classList.remove("pressed"), { passive: true });
     document.addEventListener("mouseleave", () => { dot.style.opacity = "0"; fol.style.opacity = "0"; });
-    const tick = () => {
-      fx += (tx - fx) * 0.16;
-      fy += (ty - fy) * 0.16;
-      fol.style.left = fx + "px";
-      fol.style.top = fy + "px";
-      requestAnimationFrame(tick);
-    };
-    tick();
   }
 
   // Live organic Touch Pointer + Ripple Ring for phones & tablets (mirrors desktop circle cursor!)
