@@ -7,6 +7,13 @@ Fullscreen map demo: https://ryan-khan.github.io/aharvana-website/map-demo.html
 
 ---
 
+## [v1.12.0] — 2026-12-27
+### Full All-Phone Compatibility & Mobile Scroll Animations
+- **Unlocked All 3 Signature Scroll Animations on Phones:** Enabled sticky scroll-driven **Flavour Stage** (with scaled falling real ingredient cutouts), sticky vertical-to-horizontal fanned **Craft Moments** arc gallery, and the **3-act card → fullscreen India → standalone Tamil Nadu zoom dissolve** across all phones (falling back to static only when `prefers-reduced-motion: reduce` is enabled).
+- **Responsive Poster Hero Across Every Size (`320px` → `430px` → Landscape):** Rebuilt mobile hero into a balanced centered stack (`PURE.` above centerpiece bowl, floating left laddu & right dosa flanking symmetrically, zero text overlap, clean compact header with `Logo | EN/தமிழ் | Search | Menu`).
+- **iOS Safari & Android Notch Polish:** Added `viewport-fit=cover`, `100dvh`/`100svh` fallbacks, `env(safe-area-inset-*)` padding, `font-size: 16px` on form inputs (prevents iOS auto-zoom), `touch-action: pan-y` on sticky runways, and lifted floating buttons/toasts cleanly above the sticky mobile bar.
+- **Fullscreen Map Demo Mobile Polish (`map-demo.html`):** Safe-area HUD stacking and repositioned scroll-zoom cue cleanly above the bottom card.
+
 ## [v1.11.0] — 2026-12-27 (`299d312`)
 ### Card-to-Fullscreen India → Tamil Nadu Zoom & Button-Only Vana
 - **3-Act Fullscreen Scroll-Zoom Atlas (`#origins`)** — Starts with the real open-source India map framed in a right-side rounded portal card, smoothly expands edge-to-edge (`100vw × 100vh`) as you scroll, dives exponentially into standalone Tamil Nadu (dissolving all other 34 states & UTs), reveals 37 real district borders, and fades in the 6 GPS-projected craft pins only once landed (`299d312`).

@@ -404,24 +404,38 @@
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const TN_CX = 232.35, TN_CY = 459.5, TN_W = 62.4, TN_H = 84.91;
+    let isPhone = window.innerWidth <= 960;
     let vbCard = [0, 0, 600, 540];
     let vbFull = [0, 0, 600, 540];
     let vbTN = [171, 405, 122, 110];
 
     const computeBoxes = () => {
+      isPhone = window.innerWidth <= 960;
       const ar = window.innerWidth / Math.max(1, window.innerHeight);
-      // Fullscreen India box filling 100vw x 100vh comfortably
-      const fh = 552, fw = Math.max(610, fh * ar);
-      vbFull = [300 - fw / 2, 270 - fh / 2, fw, fh];
-      // Card-phase box: shifts India RIGHT so it sits dead-center inside inset(12% 5% 11% 45%)!
-      const ch = 760, cw = ch * ar;
-      const shiftRight = cw * 0.20;
-      vbCard = [300 - shiftRight - cw / 2, 272 - ch / 2, cw, ch];
-      // Zoomed Tamil Nadu box: tall centered silhouette with room for bottom-left detail card
-      const eh = TN_H * 1.38, ew = Math.max(eh * ar, TN_W * 1.95);
-      const finalEh = ew / ar;
-      const shiftLeft = window.innerWidth > 960 ? -5 : 0;
-      vbTN = [TN_CX + shiftLeft - ew / 2, TN_CY - finalEh / 2, ew, finalEh];
+      if (isPhone) {
+        // Fullscreen India box sized to span phone width cleanly edge-to-edge
+        const fw = 590, fh = fw / ar;
+        vbFull = [300 - fw / 2, 270 - fh / 2, fw, fh];
+        // Card-phase box: centers India cleanly inside bottom inset(39% 5% 11% 5%)!
+        const cw = 720, ch = cw / ar;
+        const shiftDown = ch * 0.14;
+        vbCard = [300 - cw / 2, 272 - shiftDown - ch / 2, cw, ch];
+        // Zoomed Tamil Nadu box: frames standalone TN cleanly ABOVE the bottom frosted card!
+        const ew = 98, eh = ew / ar;
+        vbTN = [TN_CX - ew / 2, TN_CY + eh * 0.11 - eh / 2, ew, eh];
+      } else {
+        // Fullscreen India box filling 100vw x 100vh comfortably
+        const fh = 552, fw = Math.max(610, fh * ar);
+        vbFull = [300 - fw / 2, 270 - fh / 2, fw, fh];
+        // Card-phase box: shifts India RIGHT so it sits dead-center inside inset(12% 5% 11% 45%)!
+        const ch = 760, cw = ch * ar;
+        const shiftRight = cw * 0.20;
+        vbCard = [300 - shiftRight - cw / 2, 272 - ch / 2, cw, ch];
+        // Zoomed Tamil Nadu box: tall centered silhouette with room for bottom-left detail card
+        const eh = TN_H * 1.38, ew = Math.max(eh * ar, TN_W * 1.95);
+        const finalEh = ew / ar;
+        vbTN = [TN_CX - 5 - ew / 2, TN_CY - finalEh / 2, ew, finalEh];
+      }
     };
     computeBoxes();
     window.addEventListener("resize", () => { computeBoxes(); applyZoom(smoothZ); });
@@ -444,12 +458,12 @@
       const tExpand = easeIO(clamp(p / 0.28));
       const tDive = easeIO(clamp((p - 0.28) / 0.54));
 
-      // 1) Expand the map portal from right-side rounded card -> full 100vw x 100vh!
-      const top = 12 * (1 - tExpand);
+      // 1) Expand the map portal from framed card -> full 100vw x 100dvh on BOTH desktop & phones!
+      const top = (isPhone ? 39 : 12) * (1 - tExpand);
       const right = 5 * (1 - tExpand);
       const bottom = 11 * (1 - tExpand);
-      const left = 45 * (1 - tExpand);
-      const rad = 28 * (1 - tExpand);
+      const left = (isPhone ? 5 : 45) * (1 - tExpand);
+      const rad = (isPhone ? 22 : 28) * (1 - tExpand);
       const clipStr = `inset(${top.toFixed(2)}% ${right.toFixed(2)}% ${bottom.toFixed(2)}% ${left.toFixed(2)}% round ${rad.toFixed(1)}px)`;
       if (portal) portal.style.clipPath = clipStr;
       if (portalFrame) {
@@ -459,7 +473,9 @@
       if (introFloat) {
         const io = Math.max(0, 1 - tExpand * 1.55);
         introFloat.style.opacity = io.toFixed(3);
-        introFloat.style.transform = `translate(${(-42 * tExpand).toFixed(1)}px, -48%)`;
+        introFloat.style.transform = isPhone
+          ? `translate3d(0, ${(-28 * tExpand).toFixed(1)}px, 0)`
+          : `translate3d(${(-42 * tExpand).toFixed(1)}px, -48%, 0)`;
         introFloat.style.pointerEvents = io > 0.2 ? "auto" : "none";
       }
       if (hudBar) hudBar.classList.toggle("visible", p > 0.16);
@@ -505,7 +521,7 @@
       stagePills.forEach((sp, i) => sp.classList.toggle("active", i === stIdx));
     };
 
-    if (window.innerWidth <= 960 || reduced) {
+    if (reduced) {
       if (portal) portal.style.clipPath = "none";
       svg?.setAttribute("viewBox", `${(TN_CX - 46).toFixed(2)} ${(TN_CY - 48).toFixed(2)} 92 96`);
       if (otherStates) otherStates.style.opacity = "0";

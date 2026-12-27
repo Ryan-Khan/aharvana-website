@@ -713,22 +713,24 @@ function renderMoments() {
   cards.forEach(c => c.addEventListener("click", () => openProductModal(c.dataset.openProduct)));
 
   const isDesktopSticky = () =>
-    window.innerWidth > 768 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   let smoothPct = 0;
   let activeIdx = 0;
 
   const getScrollRange = () => {
     const sr = section.getBoundingClientRect();
-    const topAbs = window.scrollY + sr.top - 76;
-    const travel = Math.max(1, section.offsetHeight - (window.innerHeight - 76));
+    const navH = window.innerWidth <= 680 ? 60 : 76;
+    const topAbs = window.scrollY + sr.top - navH;
+    const travel = Math.max(1, section.offsetHeight - (window.innerHeight - navH));
     return { topAbs, travel };
   };
 
   const applyArc = (pct) => {
     const vw = window.innerWidth;
-    const cardW = cards[0]?.offsetWidth || 278;
-    const gap = 24;
+    const isPhone = vw <= 768;
+    const cardW = cards[0]?.offsetWidth || (isPhone ? Math.round(vw * 0.62) : 278);
+    const gap = isPhone ? 14 : 24;
     const totalW = cards.length * cardW + (cards.length - 1) * gap;
     const startX = vw / 2 - cardW / 2;
     const endX = vw / 2 - totalW + cardW / 2;
@@ -736,7 +738,7 @@ function renderMoments() {
     track.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0)`;
 
     if (bgWord) {
-      bgWord.style.transform = `translate3d(calc(-50% + ${((0.5 - pct) * 260).toFixed(1)}px), -50%, 0)`;
+      bgWord.style.transform = `translate3d(calc(-50% + ${((0.5 - pct) * (isPhone ? 130 : 260)).toFixed(1)}px), -50%, 0)`;
     }
 
     const idxFloat = pct * (cards.length - 1);
@@ -750,9 +752,9 @@ function renderMoments() {
     cards.forEach((card, i) => {
       const dist = i - idxFloat;
       const clamped = Math.max(-2.6, Math.min(2.6, dist));
-      const archY = Math.pow(clamped, 2) * 20;
-      const rot = clamped * 4.8;
-      const sc = 1.07 - Math.min(0.14, Math.abs(clamped) * 0.065);
+      const archY = Math.pow(clamped, 2) * (isPhone ? 13 : 20);
+      const rot = clamped * (isPhone ? 3.8 : 4.8);
+      const sc = (isPhone ? 1.04 : 1.07) - Math.min(0.14, Math.abs(clamped) * 0.065);
       const op = Math.max(0.55, 1 - Math.abs(clamped) * 0.16);
       card.style.transform = `translate3d(0, ${archY.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
       card.style.opacity = op.toFixed(3);
@@ -1226,14 +1228,23 @@ function initMotion() {
     $(".float-right")?.classList.toggle("show", sy > 240);
 
     if (!reduced) {
-      // 1. Poster hero cinematic depth scrub + blended mouse parallax (zero conflict!)
+      // 1. Poster hero cinematic depth scrub + blended mouse parallax (zero conflict on desktop & mobile!)
+      const isMobHero = window.innerWidth <= 900;
       const hp = Math.min(1.4, Math.max(0, smoothY / 820));
       if (heroWord) {
-        heroWord.style.transform = `translate3d(calc(-50% + ${(heroMx * -14).toFixed(1)}px), calc(-50% - ${(smoothY * 0.24).toFixed(1)}px + ${(heroMy * -8).toFixed(1)}px), 0) scale(${(1 + hp * 0.08).toFixed(3)})`;
+        if (isMobHero) {
+          heroWord.style.transform = `translate3d(0, ${(-smoothY * 0.16).toFixed(1)}px, 0) scale(${(1 + hp * 0.06).toFixed(3)})`;
+        } else {
+          heroWord.style.transform = `translate3d(calc(-50% + ${(heroMx * -14).toFixed(1)}px), calc(-50% - ${(smoothY * 0.24).toFixed(1)}px + ${(heroMy * -8).toFixed(1)}px), 0) scale(${(1 + hp * 0.08).toFixed(3)})`;
+        }
         heroWord.style.opacity = String(Math.max(0.22, 1 - hp * 0.65));
       }
       if (heroMain) {
-        heroMain.style.transform = `translate3d(calc(-50% + ${(heroMx * 20).toFixed(1)}px), ${(smoothY * 0.14 + heroMy * 10).toFixed(1)}px, 0) scale(${(1 - hp * 0.08).toFixed(3)}) rotate(${(heroMx * 2.2).toFixed(2)}deg)`;
+        if (isMobHero) {
+          heroMain.style.transform = `translate3d(0, ${(smoothY * 0.11).toFixed(1)}px, 0) scale(${(1 - hp * 0.06).toFixed(3)})`;
+        } else {
+          heroMain.style.transform = `translate3d(calc(-50% + ${(heroMx * 20).toFixed(1)}px), ${(smoothY * 0.14 + heroMy * 10).toFixed(1)}px, 0) scale(${(1 - hp * 0.08).toFixed(3)}) rotate(${(heroMx * 2.2).toFixed(2)}deg)`;
+        }
       }
       if (heroStamp) {
         heroStamp.style.transform = `rotate(${(smoothY * 0.26).toFixed(1)}deg)`;
@@ -1251,14 +1262,15 @@ function initMotion() {
       const stageSection = $("#flavour-stage");
       const sr = stageSection.getBoundingClientRect();
       const stageScrollBar = $("#stageScrollBar");
-      const isStickyStage = window.innerWidth > 960 && sr.height > window.innerHeight * 1.15;
+      const isStickyStage = !reduced && sr.height > window.innerHeight * 1.15;
       if (isStickyStage) {
         stageSection.classList.add("scroll-active");
-        const navOffset = 72;
+        const isPhoneStage = window.innerWidth <= 960;
+        const navOffset = window.innerWidth <= 680 ? 58 : 72;
         const travel = Math.max(1, sr.height - (window.innerHeight - navOffset));
         const rawP = (navOffset - sr.top) / travel;
         const p = Math.min(1, Math.max(0, rawP));
-        stageP += (p - stageP) * 0.075;
+        stageP += (p - stageP) * 0.085;
         if (stageScrollBar) stageScrollBar.style.transform = `scaleX(${Math.max(0.06, stageP).toFixed(4)})`;
         // Keep currentSlide strictly locked to scroll position:
         // above stage -> 01 Millet, inside -> 01 -> 02 -> 03, below -> 03 Dates Laddu
@@ -1268,18 +1280,19 @@ function initMotion() {
         }
         const inRunway = rawP >= -0.25 && rawP <= 1.25;
         if (inRunway) {
-          const shiftX = (0.5 - stageP) * 210;
+          const shiftX = (0.5 - stageP) * (isPhoneStage ? 115 : 210);
           if (stageGhost) stageGhost.style.transform = `translate3d(calc(-50% + ${shiftX.toFixed(1)}px), -50%, 0)`;
           if (stagePhoto) {
             const localPhase = (stageP * FLAVOUR_SLIDES.length) % 1;
             const wave = Math.sin(localPhase * Math.PI);
-            const rotZ = (localPhase - 0.5) * 7;
-            const sc = 0.95 + wave * 0.065;
-            stagePhoto.style.transform = `translate3d(${((0.5 - localPhase) * 18).toFixed(1)}px, ${((0.5 - stageP) * 22).toFixed(1)}px, 0) rotate(${rotZ.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+            const rotZ = (localPhase - 0.5) * (isPhoneStage ? 5 : 7);
+            const sc = 0.95 + wave * 0.06;
+            const ingScale = isPhoneStage ? 0.62 : 1;
+            stagePhoto.style.transform = `translate3d(${((0.5 - localPhase) * (isPhoneStage ? 10 : 18)).toFixed(1)}px, ${((0.5 - stageP) * (isPhoneStage ? 12 : 22)).toFixed(1)}px, 0) rotate(${rotZ.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
             // Drive falling / floating dish ingredients smoothly with scroll phase
             stageIngNodes.forEach(node => {
-              const dy = Number(node.dataset.dy || 80) * localPhase;
-              const dx = Number(node.dataset.dx || 0) * localPhase;
+              const dy = Number(node.dataset.dy || 80) * localPhase * ingScale;
+              const dx = Number(node.dataset.dx || 0) * localPhase * ingScale;
               const rot = Number(node.dataset.rot || 0) + Number(node.dataset.spin || 60) * localPhase;
               const op = node.classList.contains("steam") ? 0.65 : Math.min(1, Math.sin(Math.max(0.05, Math.min(0.95, localPhase)) * Math.PI) * 1.25);
               node.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`;
@@ -1465,7 +1478,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Flavour Stage (sticky scroll-driven on desktop; auto-advance only on mobile / non-sticky layouts!)
   const stageEl = $("#flavour-stage");
-  const isMobileAutoStage = () => window.innerWidth <= 960 || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isMobileAutoStage = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let stagePaused = false;
   let stageTimer = setInterval(() => {
     if (!stagePaused && isMobileAutoStage() && !document.hidden) {
