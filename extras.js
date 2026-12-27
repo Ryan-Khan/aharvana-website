@@ -37,37 +37,37 @@
 
   const ORIGINS = [
     {
-      id: "hq", x: 256, y: 146, label: "Villupuram", badge: "HQ & Kitchen", isHq: true, align: "start",
+      id: "hq", x: 332, y: 176, label: "Villupuram", badge: "HQ & Kitchen", isHq: true, align: "end",
       title: "Villupuram, Tamil Nadu",
       desc: "Home of AHARVANA — No. 33, Pillaiyar Koil Street, Thirunandhipuram (605651). Small-batch whole foods, FSSAI Lic. No. 22425374000354.",
       meta: "All 7 staples • Personal WhatsApp dispatch"
     },
     {
-      id: "semman", x: 214, y: 210, label: "Semman Dal", badge: "Traditional Craft", align: "end",
+      id: "semman", x: 274, y: 268, label: "Semman Dal", badge: "Traditional Craft", align: "end",
       title: "Red Soil (Semman) Processing",
       desc: "Natural sprouting combined with Tamil Nadu's traditional red-soil Semman method preserves texture and heritage with no additives.",
       meta: "Featured in: Red Soil Sprouted Toor Dal"
     },
     {
-      id: "millets", x: 162, y: 158, label: "Millets", badge: "Whole Grains", align: "end",
+      id: "millets", x: 204, y: 196, label: "Millet Belt", badge: "Whole Grains", align: "end",
       title: "Hardy South Indian Millets",
       desc: "Traditional millet flakes paired with roasted nuts, seeds, and dried fruits — hearty everyday energy with no added sugar.",
       meta: "Featured in: Multi-Millet Cereal"
     },
     {
-      id: "curry", x: 184, y: 294, label: "Curry Leaf", badge: "Botanicals", align: "end",
+      id: "curry", x: 238, y: 396, label: "Curry Leaf", badge: "Botanicals", align: "end",
       title: "Curry Leaves & Dates",
       desc: "Aromatic green curry leaves roasted and blended with almonds, flax seeds, and naturally sweet dates — zero refined sugar.",
       meta: "Featured in: Curry Leaves & Almonds Laddu"
     },
     {
-      id: "moringa", x: 264, y: 244, label: "Moringa Salt", badge: "Coastal & Herbal", align: "start",
+      id: "moringa", x: 338, y: 312, label: "Sea Salt & Moringa", badge: "Coastal & Herbal", align: "end",
       title: "Moringa, Kuppaimeni & Sea Salt",
       desc: "Coarse coastal sea salt infused with traditional moringa (murungai) and kuppaimeni extracts for everyday culinary seasoning.",
       meta: "Featured in: Moringa & Kuppaimeni Infused Sea Salt"
     },
     {
-      id: "nuts", x: 142, y: 238, label: "Groundnuts", badge: "Protein & Crunch", align: "end",
+      id: "nuts", x: 186, y: 314, label: "Groundnuts", badge: "Protein & Crunch", align: "end",
       title: "Groundnuts & Sesame Seeds",
       desc: "Roasted groundnuts for instant just-add-water chutney and toasted black/white sesame seeds blended into classic almond laddus.",
       meta: "Featured in: Chutney Premix & Sesame Laddu"
@@ -315,28 +315,48 @@
     if (!pinsG || !pillsEl) return;
     const hq = ORIGINS[0];
 
+    const card = document.getElementById("originDetailCard");
     const selectOrigin = id => {
       const o = ORIGINS.find(x => x.id === id) || ORIGINS[0];
-      document.getElementById("originBadge").textContent = o.badge;
-      document.getElementById("originTitle").textContent = o.title;
-      document.getElementById("originDesc").textContent = o.desc;
-      document.getElementById("originMeta").textContent = o.meta;
+      if (card) {
+        card.classList.add("swapping");
+        setTimeout(() => {
+          document.getElementById("originBadge").textContent = o.badge;
+          document.getElementById("originTitle").textContent = o.title;
+          document.getElementById("originDesc").textContent = o.desc;
+          document.getElementById("originMeta").textContent = o.meta;
+          card.classList.remove("swapping");
+        }, 160);
+      }
       pinsG.querySelectorAll(".tn-pin").forEach(g => g.classList.toggle("active", g.dataset.oid === o.id));
       routesG?.querySelectorAll(".tn-route").forEach(r => r.classList.toggle("active", o.isHq || r.dataset.oid === o.id));
+      routesG?.querySelectorAll(".tn-bead").forEach(b => b.classList.toggle("active", o.isHq || b.dataset.oid === o.id));
       pillsEl.querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.oid === o.id));
     };
 
     const NS = "http://www.w3.org/2000/svg";
     if (routesG) {
       routesG.innerHTML = "";
-      ORIGINS.filter(o => !o.isHq).forEach(o => {
-        const mx = (o.x + hq.x) / 2 + (o.x < hq.x ? -18 : 18);
-        const my = (o.y + hq.y) / 2 - 20;
+      ORIGINS.filter(o => !o.isHq).forEach((o, idx) => {
+        const mx = (o.x + hq.x) / 2 + (idx % 2 === 0 ? -24 : 26);
+        const my = (o.y + hq.y) / 2 - 28;
+        const dPath = `M${o.x} ${o.y} Q${mx} ${my} ${hq.x} ${hq.y}`;
         const p = document.createElementNS(NS, "path");
         p.setAttribute("class", "tn-route active");
         p.dataset.oid = o.id;
-        p.setAttribute("d", `M${o.x} ${o.y} Q${mx} ${my} ${hq.x} ${hq.y}`);
+        p.setAttribute("d", dPath);
         routesG.appendChild(p);
+
+        const bead = document.createElementNS(NS, "circle");
+        bead.setAttribute("class", "tn-bead active");
+        bead.setAttribute("r", "3.2");
+        bead.dataset.oid = o.id;
+        const anim = document.createElementNS(NS, "animateMotion");
+        anim.setAttribute("dur", `${(3.4 + idx * 0.45).toFixed(2)}s`);
+        anim.setAttribute("repeatCount", "indefinite");
+        anim.setAttribute("path", dPath);
+        bead.appendChild(anim);
+        routesG.appendChild(bead);
       });
     }
 

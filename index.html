@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anek+Tamil:wght@500;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,700;1,9..144,800&family=Noto+Sans+Tamil:wght@400;500;600;700;800&family=Noto+Serif+Tamil:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20" />
+  <link rel="stylesheet" href="styles.css?v=21" />
   <script src="loader.js?v=20"></script>
 </head>
 <body>
@@ -615,64 +615,122 @@
 
         <div class="origins-map-wrap reveal">
           <div class="tn-map-frame">
-            <span class="map-frame-tag">TAMIL NADU &middot; INDIA</span>
-            <span class="map-frame-coords">11.94&deg;N &nbsp;79.49&deg;E</span>
-            <svg class="tn-map-svg" viewBox="0 0 420 500" role="img" aria-label="Editorial map of Tamil Nadu highlighting Villupuram HQ and craft ingredients">
+            <div class="map-frame-head">
+              <span class="map-frame-tag"><i class="mf-dot"></i>TAMIL NADU CRAFT ATLAS &middot; INDIA</span>
+              <span class="map-frame-coords">11.9416&deg; N &nbsp;/&nbsp; 79.4861&deg; E</span>
+            </div>
+            <svg class="tn-map-svg" viewBox="0 0 600 620" role="img" aria-label="Interactive atlas map of Tamil Nadu highlighting Villupuram HQ and craft ingredients">
               <defs>
-                <linearGradient id="tnLand" x1="0" y1="0" x2="0.8" y2="1">
-                  <stop offset="0%" stop-color="#dfecd4"/>
-                  <stop offset="55%" stop-color="#ecf2df"/>
-                  <stop offset="100%" stop-color="#f6ebd3"/>
+                <linearGradient id="tnLandV2" x1="0" y1="0" x2="0.85" y2="1">
+                  <stop offset="0%" stop-color="#d8eac8"/>
+                  <stop offset="48%" stop-color="#e9f1db"/>
+                  <stop offset="100%" stop-color="#f5e6ca"/>
                 </linearGradient>
-                <linearGradient id="tnSea" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stop-color="rgba(23,58,39,0.03)"/>
-                  <stop offset="100%" stop-color="rgba(23,58,39,0.08)"/>
+                <linearGradient id="tnHillV2" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#b8d1a7" stop-opacity="0.65"/>
+                  <stop offset="100%" stop-color="#d9e7cb" stop-opacity="0.1"/>
                 </linearGradient>
-                <filter id="tnShadow" x="-15%" y="-15%" width="130%" height="130%">
-                  <feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#173a27" flood-opacity="0.14"/>
+                <linearGradient id="tnOceanV2" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#e8eee6"/>
+                  <stop offset="100%" stop-color="#dde6df"/>
+                </linearGradient>
+                <filter id="tnDropV2" x="-12%" y="-12%" width="124%" height="128%">
+                  <feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#173a27" flood-opacity="0.18"/>
                 </filter>
+                <pattern id="seaHatch" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)">
+                  <line x1="0" y1="7" x2="14" y2="7" stroke="#173a27" stroke-width="0.5" opacity="0.06"/>
+                </pattern>
               </defs>
-              <!-- Faint atlas graticule grid -->
-              <g stroke="#173a27" stroke-width="0.6" opacity="0.08">
-                <line x1="0" y1="90" x2="420" y2="90"/>
-                <line x1="0" y1="185" x2="420" y2="185"/>
-                <line x1="0" y1="280" x2="420" y2="280"/>
-                <line x1="0" y1="375" x2="420" y2="375"/>
-                <line x1="95" y1="0" x2="95" y2="500"/>
-                <line x1="205" y1="0" x2="205" y2="500"/>
-                <line x1="315" y1="0" x2="315" y2="500"/>
+
+              <!-- Ocean backdrop & subtle hatch -->
+              <rect x="0" y="0" width="600" height="620" rx="22" fill="url(#tnOceanV2)"/>
+              <rect x="0" y="0" width="600" height="620" rx="22" fill="url(#seaHatch)"/>
+
+              <!-- Faint atlas latitude / longitude graticule + edge ticks -->
+              <g stroke="#173a27" stroke-width="0.6" opacity="0.1">
+                <line x1="0" y1="100" x2="600" y2="100"/>
+                <line x1="0" y1="210" x2="600" y2="210"/>
+                <line x1="0" y1="320" x2="600" y2="320"/>
+                <line x1="0" y1="430" x2="600" y2="430"/>
+                <line x1="0" y1="540" x2="600" y2="540"/>
+                <line x1="110" y1="0" x2="110" y2="620"/>
+                <line x1="230" y1="0" x2="230" y2="620"/>
+                <line x1="350" y1="0" x2="350" y2="620"/>
+                <line x1="470" y1="0" x2="470" y2="620"/>
               </g>
-              <!-- Bay of Bengal gentle coastal ripple lines -->
-              <g stroke="#173a27" stroke-width="1" fill="none" opacity="0.12" stroke-linecap="round">
-                <path d="M322 108 C338 114, 344 128, 336 142"/>
-                <path d="M336 168 C354 176, 356 196, 344 212"/>
-                <path d="M308 268 C326 276, 326 298, 310 314"/>
-                <path d="M276 352 C292 362, 290 382, 272 396"/>
+              <g font-family="ui-monospace, Menlo, monospace" font-size="8.5" fill="#173a27" opacity="0.42">
+                <text x="10" y="96">13&deg;N</text>
+                <text x="10" y="206">12&deg;N</text>
+                <text x="10" y="316">11&deg;N</text>
+                <text x="10" y="426">10&deg;N</text>
+                <text x="10" y="536">9&deg;N</text>
+                <text x="115" y="16">77&deg;E</text>
+                <text x="235" y="16">78&deg;E</text>
+                <text x="355" y="16">79&deg;E</text>
+                <text x="475" y="16">80&deg;E</text>
               </g>
-              <!-- Stylized sea watermark label -->
-              <text x="348" y="250" font-family="DM Sans, sans-serif" font-size="9" font-weight="700" letter-spacing="3.5" fill="#173a27" opacity="0.24" transform="rotate(78 348 250)">BAY OF BENGAL</text>
-              <!-- Clean detailed Tamil Nadu silhouette -->
-              <path class="tn-shape" filter="url(#tnShadow)" d="M244 26 C262 28, 286 30, 300 42 C308 50, 304 68, 296 86 C290 100, 286 116, 288 134 C290 154, 284 172, 278 190 C272 206, 272 224, 282 238 C288 248, 280 260, 266 266 C254 270, 244 282, 240 298 C236 314, 248 326, 246 336 C244 344, 232 346, 224 352 C214 360, 206 376, 198 394 C188 416, 174 442, 160 458 C154 464, 146 462, 142 452 C136 436, 134 416, 132 398 C130 378, 122 362, 114 346 C104 328, 92 310, 86 288 C80 266, 94 246, 102 228 C110 210, 102 190, 92 174 C82 158, 90 140, 106 128 C122 116, 142 108, 156 96 C170 84, 176 66, 192 52 C206 40, 226 24, 244 26 Z" fill="url(#tnLand)" stroke="#173a27" stroke-width="2" stroke-linejoin="round"/>
-              <!-- Western Ghats subtle mountain ridge hatch -->
-              <path d="M126 150 C118 186, 118 228, 108 266 C100 302, 120 342, 136 382 C142 398, 148 418, 150 434" stroke="#173a27" stroke-width="1.2" stroke-dasharray="3 6" opacity="0.28" fill="none"/>
-              <!-- Subtle decorative concentric radar rings around Villupuram HQ -->
-              <circle cx="256" cy="146" r="24" fill="none" stroke="#9e4722" stroke-width="1.2" opacity="0.38"/>
-              <circle cx="256" cy="146" r="46" fill="none" stroke="#9e4722" stroke-width="1" stroke-dasharray="4 6" opacity="0.32"/>
-              <circle cx="256" cy="146" r="74" fill="none" stroke="#173a27" stroke-width="0.9" opacity="0.14"/>
-              <!-- Minimalist compass rose (bottom-left) -->
-              <g transform="translate(56 430)" opacity="0.55">
-                <circle cx="0" cy="0" r="20" fill="none" stroke="#173a27" stroke-width="0.9"/>
-                <path d="M0 -18 L4 0 L0 18 L-4 0 Z" fill="#173a27"/>
-                <path d="M-18 0 L0 -3 L18 0 L0 3 Z" fill="#9e4722" opacity="0.7"/>
-                <text x="0" y="-24" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="8.5" font-weight="800" fill="#173a27">N</text>
+
+              <!-- Neighboring state silhouettes for real geographic context -->
+              <path d="M0 0 L345 0 L342 40 L318 62 L276 66 L246 86 L216 112 L176 138 L138 158 L98 186 L68 228 L42 268 L0 296 Z" fill="#efe9da" opacity="0.65" stroke="#173a27" stroke-width="0.9" stroke-dasharray="3 5" stroke-opacity="0.22"/>
+              <path d="M0 296 L42 268 L68 228 L98 186 L128 214 L118 258 L136 292 L120 338 L138 386 L158 430 L170 478 L188 524 L196 558 L142 620 L0 620 Z" fill="#ece6d6" opacity="0.6" stroke="#173a27" stroke-width="0.9" stroke-dasharray="3 5" stroke-opacity="0.2"/>
+              <!-- Sri Lanka hint across Palk Strait -->
+              <path d="M402 478 C426 462, 466 470, 488 504 C508 538, 496 588, 462 608 C430 622, 396 594, 392 552 C388 518, 386 492, 402 478 Z" fill="#efe9da" opacity="0.72" stroke="#173a27" stroke-width="1" stroke-dasharray="3 5" stroke-opacity="0.25"/>
+              <text x="444" y="548" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="8.5" font-weight="700" letter-spacing="2.2" fill="#173a27" opacity="0.26">SRI LANKA</text>
+              <text x="116" y="54" font-family="DM Sans, sans-serif" font-size="8.5" font-weight="700" letter-spacing="2.4" fill="#173a27" opacity="0.22">ANDHRA / KARNATAKA</text>
+              <text x="48" y="420" font-family="DM Sans, sans-serif" font-size="8.5" font-weight="700" letter-spacing="2.4" fill="#173a27" opacity="0.22" transform="rotate(-74 48 420)">KERALA</text>
+
+              <!-- Sea region labels & gentle coastal wave arcs -->
+              <text x="486" y="255" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="11" font-weight="800" letter-spacing="4" fill="#173a27" opacity="0.28" transform="rotate(74 486 255)">BAY OF BENGAL</text>
+              <text x="348" y="458" font-family="DM Sans, sans-serif" font-size="8.5" font-weight="700" letter-spacing="2" fill="#173a27" opacity="0.26">PALK STRAIT</text>
+              <text x="278" y="594" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="10" font-weight="800" letter-spacing="3.5" fill="#173a27" opacity="0.24">INDIAN OCEAN</text>
+              <g stroke="#173a27" stroke-width="1" fill="none" opacity="0.14" stroke-linecap="round">
+                <path d="M402 104 C422 110, 428 128, 418 144"/>
+                <path d="M416 178 C438 188, 442 210, 428 228"/>
+                <path d="M396 300 C418 310, 418 334, 398 352"/>
+                <path d="M352 400 C372 412, 368 434, 348 446"/>
               </g>
-              <!-- Dynamic curved supply arcs drawn by extras.js -->
+
+              <!-- Detailed Tamil Nadu landmass -->
+              <path class="tn-shape" filter="url(#tnDropV2)" d="M342 40 C366 44, 386 52, 392 68 C398 86, 388 106, 378 126 C370 144, 368 164, 372 184 C376 206, 368 228, 360 250 C354 270, 358 292, 370 310 C378 322, 364 338, 344 344 C328 348, 316 364, 312 384 C308 404, 326 418, 322 432 C318 442, 300 444, 290 454 C276 468, 266 490, 254 514 C242 538, 226 566, 206 582 C196 588, 186 582, 184 568 C182 546, 180 520, 174 494 C166 462, 152 434, 140 404 C128 372, 118 342, 126 312 C134 282, 124 256, 112 234 C100 212, 108 188, 128 172 C148 156, 174 140, 196 122 C218 104, 240 84, 266 68 C290 54, 318 38, 342 40 Z" fill="url(#tnLandV2)" stroke="#173a27" stroke-width="2.4" stroke-linejoin="round"/>
+
+              <!-- Western Ghats elevation ridge shading -->
+              <path d="M138 192 C164 198, 186 226, 174 268 C162 308, 174 348, 192 388 C206 418, 208 468, 198 518 C192 544, 186 558, 182 558 C174 522, 162 464, 142 404 C128 362, 120 330, 128 302 C134 276, 120 242, 112 222 C110 206, 122 190, 138 192 Z" fill="url(#tnHillV2)"/>
+              <path d="M148 206 C158 242, 144 282, 152 324 C160 366, 178 408, 188 456 C194 486, 194 522, 190 544" stroke="#173a27" stroke-width="1.2" stroke-dasharray="4 7" opacity="0.28" fill="none"/>
+
+              <!-- Rivers (Palar & Kaveri) -->
+              <path d="M236 102 C276 116, 318 118, 376 128" stroke="#538678" stroke-width="1.2" opacity="0.34" fill="none" stroke-linecap="round"/>
+              <path d="M158 258 C210 264, 248 286, 294 294 C324 300, 344 296, 368 304" stroke="#538678" stroke-width="1.5" opacity="0.36" fill="none" stroke-linecap="round"/>
+              <text x="278" y="283" font-family="DM Sans, sans-serif" font-size="8" font-weight="700" font-style="italic" fill="#376659" opacity="0.55">Kaveri</text>
+
+              <!-- Live pulsing radar rings around Villupuram HQ -->
+              <circle class="hq-radar hq-radar-1" cx="332" cy="176" r="24"/>
+              <circle class="hq-radar hq-radar-2" cx="332" cy="176" r="24"/>
+              <circle cx="332" cy="176" r="56" fill="none" stroke="#9e4722" stroke-width="1" stroke-dasharray="4 7" opacity="0.32"/>
+              <circle cx="332" cy="176" r="96" fill="none" stroke="#173a27" stroke-width="0.9" opacity="0.14"/>
+
+              <!-- Dynamic glowing supply arcs, moving light beads & pins -->
               <g id="originRoutes"></g>
               <g id="originPins"></g>
+
+              <!-- Editorial compass rose -->
+              <g transform="translate(520 88)" opacity="0.82">
+                <circle cx="0" cy="0" r="26" fill="rgba(255,253,247,0.78)" stroke="#173a27" stroke-width="1"/>
+                <circle cx="0" cy="0" r="20" fill="none" stroke="#173a27" stroke-width="0.6" stroke-dasharray="2 4"/>
+                <path d="M0 -21 L4.5 0 L0 21 L-4.5 0 Z" fill="#173a27"/>
+                <path d="M-21 0 L0 -3.5 L21 0 L0 3.5 Z" fill="#9e4722" opacity="0.85"/>
+                <circle cx="0" cy="0" r="2.5" fill="#fffdf7"/>
+                <text x="0" y="-31" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="9" font-weight="800" fill="#173a27">N</text>
+              </g>
             </svg>
-            <div class="map-legend">
-              <span><i class="lg-hq"></i>HQ &amp; Kitchen</span>
-              <span><i class="lg-ing"></i>Ingredient craft</span>
+            <div class="map-footer-bar">
+              <div class="map-legend">
+                <span><i class="lg-hq"></i>HQ &amp; Kitchen (Villupuram)</span>
+                <span><i class="lg-ing"></i>Ingredient craft</span>
+                <span><i class="lg-arc"></i>Active supply path</span>
+              </div>
+              <div class="map-scale">
+                <span>0</span><i></i><span>150 km</span>
+              </div>
             </div>
           </div>
         </div>
@@ -983,7 +1041,7 @@
 
   <script src="vana-ai.js?v=7"></script>
   <script src="app.js?v=19"></script>
-  <script src="extras.js?v=18"></script>
+  <script src="extras.js?v=21"></script>
   <script src="sounds.js?v=19"></script>
 </body>
 </html>
