@@ -2517,8 +2517,10 @@ html.lang-switching #bagFabText {
   .catalogue-footer-btns .btn { width: 100%; justify-content: center; }
   /* Taste Compass */
   .compass-grid { gap: 24px; }
-  .compass-orbit-wrap { margin: 14px auto 0; width: 150px; height: 150px; }
-  .compass-blob { width: 92px; height: 92px; }
+  .compass-orbit-wrap { margin: 16px auto 0; width: 176px; height: 176px; }
+  .compass-blob { width: 118px; height: 118px; padding: 12px; gap: 5px; }
+  .compass-needle { width: 36px; height: 36px; }
+  .compass-blob span { font-size: 9px; letter-spacing: 0.9px; line-height: 1.1; text-align: center; }
   .compass-card { padding: 20px 16px; border-radius: 22px; }
   .compass-opts button { min-height: 46px; }
   /* Story & Emblem */
@@ -2665,11 +2667,7 @@ html.lang-switching #bagFabText {
   }
 }
 
-/* Performance: isolate offscreen static sections & trim mobile particle shadows */
-#compass, #bundles, #products, #wellness, #craft-strip, #bulk, #contact, #faq, footer {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 620px;
-}
+/* Trim mobile particle shadows for silky scroll */
 @media (max-width: 960px) {
   .ing-piece { filter: none; }
 }

@@ -1406,6 +1406,7 @@ function initMotion() {
 
   const kickLoop = () => {
     if (!loopRunning) {
+      measureLayout();
       loopRunning = true;
       requestAnimationFrame(renderFrame);
     }

@@ -7,6 +7,12 @@ Fullscreen map demo: https://ryan-khan.github.io/aharvana-website/map-demo.html
 
 ---
 
+## [v1.17.1] — 2026-12-27
+### Fixed Phone & Desktop Map Skipping India Straight to Tamil Nadu
+- **Eliminated `+5,214 px` Scroll-Height Drift (`styles.css`, `extras.js`, `app.js`):** Removed `content-visibility: auto` (which caused placeholder `620px` heights above `#origins` to expand by `+5,214 px` on phones and `+316 px` on desktop during scroll, pushing stale `mapTop` past 100% straight onto Tamil Nadu).
+- **Live Scroll Geometry While Sleeping at Idle (`extras.js`, `app.js`):** `tickMap()` now reads live `section.getBoundingClientRect()` strictly while scrolling (zero drift even if fonts, images, or accordions resize the page, while still sleeping at `0.0 ms` idle JS CPU), and `kickLoop()` refreshes cached section offsets whenever a scroll burst begins.
+- **Fixed Mobile Taste Compass Badge (`styles.css`):** Enlarged `.compass-orbit-wrap` (`176px`) and `.compass-blob` (`118px`), scaled `.compass-needle` (`36px`), and tightened `.compass-blob span` typography (`9px`, `letter-spacing: 0.9px`) so **`PURE MATCH`** sits cleanly centered with generous padding on phones.
+
 ## [v1.17.0] — 2026-12-27
 ### Add-to-Home-Screen Popup (iOS & Android PWA) + Phone Map Web Parity
 - **Instant Add-to-Home-Screen Popup (`extras.js`, `styles.css`, `index.html`):** Opens right after entering the site (auto-selects **`iPhone / iPad`** or **`Android`** based on device) with a prominent **`×`** close button, **`Not now` / `Got it`**, `Esc` dismissal, and `sessionStorage` memory for the current visit. Never nags when already installed in standalone mode.

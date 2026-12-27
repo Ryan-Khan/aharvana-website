@@ -711,7 +711,9 @@
       applyZoom(0);
       lastAppliedZ = 0;
       const tickMap = () => {
-        const target = clamp((window.scrollY - mapTop) / mapTravel, 0, 1);
+        const sr = section.getBoundingClientRect();
+        const travel = Math.max(1, sr.height - window.innerHeight);
+        const target = clamp(-sr.top / travel, 0, 1);
         smoothZ += (target - smoothZ) * 0.16;
         if (Math.abs(target - smoothZ) < 0.0005) smoothZ = target;
         if (Math.abs(smoothZ - lastAppliedZ) > 0.0002) {
