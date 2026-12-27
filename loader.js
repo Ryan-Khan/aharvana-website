@@ -1,33 +1,35 @@
 /* ============================================================
-   AHARVANA — Real-Asset Preloader Curtain
-   Preloads all site images + fonts before smoothly revealing
-   the Hero, with a generous safety cap so visitors never wait forever.
+   AHARVANA — Real-Asset Preloader & Decode Curtain
+   Downloads AND decodes every site image + web font before
+   lifting the curtain so zero images ever pop in after reveal.
    ============================================================ */
 (() => {
   const ASSETS = [
     "images/logo-emblem.png",
     "images/logo-wordmark.png",
     "images/logo-wordmark-light.png",
-    "images/hero-bowl-cutout.png?v=11",
-    "images/hero-dosa-cutout.png?v=16",
-    "images/hero-laddu-cutout.png?v=16",
-    "images/multi-millet-cereal.png?v=10",
-    "images/idli-dosa-premix.png?v=10",
-    "images/curry-almond-laddu.png?v=10",
-    "images/sesame-almond-laddu.png?v=10",
-    "images/groundnut-chutney-premix.png?v=10",
-    "images/sprouted-toor-dal.png?v=10",
-    "images/moringa-sea-salt.png?v=10",
-    "images/pantry-assortment.png?v=10",
+    "images/hero-bowl-cutout.webp?v=22",
+    "images/hero-dosa-cutout.webp?v=22",
+    "images/hero-laddu-cutout.webp?v=22",
+    "images/multi-millet-cereal.webp?v=22",
+    "images/idli-dosa-premix.webp?v=22",
+    "images/curry-almond-laddu.webp?v=22",
+    "images/sesame-almond-laddu.webp?v=22",
+    "images/groundnut-chutney-premix.webp?v=22",
+    "images/sprouted-toor-dal.webp?v=22",
+    "images/moringa-sea-salt.webp?v=22",
+    "images/pantry-assortment.webp?v=22",
     "images/brand-card.webp"
   ];
 
-  const MIN_SHOW_MS = 520;
-  const MAX_WAIT_MS = 8500;
+  // Retain strong references so the browser keeps every bitmap decoded in RAM
+  const cache = (window.__aharvanaPreloaded = []);
+  const MIN_SHOW_MS = 480;
+  const MAX_WAIT_MS = 22000;
   const startAt = performance.now();
 
   let doneCount = 0;
-  let totalCount = ASSETS.length + 1; // +1 for fonts
+  const totalCount = ASSETS.length + 2; // +1 fonts, +1 window.load + live DOM images
   let displayedPct = 0;
   let finished = false;
   let rafId = null;
@@ -65,13 +67,13 @@
         screen.classList.add("is-done");
         setTimeout(() => screen.remove(), 950);
       }
-    }, wait + 180);
+    }, wait + 160);
   }
 
   function tickProgress() {
     if (finished) return;
     const targetPct = Math.min(100, Math.round((doneCount / totalCount) * 100));
-    displayedPct += (targetPct - displayedPct) * 0.16;
+    displayedPct += (targetPct - displayedPct) * 0.18;
     const shown = targetPct === 100 && displayedPct > 98.5 ? 100 : Math.floor(displayedPct);
     const { bar, pct, status } = getEls();
     if (bar) bar.style.transform = `scaleX(${Math.max(0.03, displayedPct / 100).toFixed(4)})`;
@@ -89,32 +91,59 @@
     doneCount = Math.min(totalCount, doneCount + 1);
   }
 
-  // Kick off real image preloading immediately
-  ASSETS.forEach(src => {
+  // Preload AND decode every image into memory before marking done
+  function preloadAndDecode(src) {
     const img = new Image();
-    img.decoding = "async";
-    img.onload = markOne;
-    img.onerror = markOne;
+    img.decoding = "sync";
+    img.loading = "eager";
+    cache.push(img);
     img.src = src;
-  });
+    if (img.decode) {
+      img.decode().then(markOne, () => {
+        if (img.complete) markOne();
+        else { img.onload = markOne; img.onerror = markOne; }
+      });
+    } else {
+      img.onload = markOne;
+      img.onerror = markOne;
+    }
+  }
+  ASSETS.forEach(preloadAndDecode);
 
-  // Also wait for web fonts (with quick timeout so offline still finishes cleanly)
+  // Wait for web fonts
   let fontMarked = false;
   const markFont = () => { if (!fontMarked) { fontMarked = true; markOne(); } };
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(markFont, markFont);
-    setTimeout(markFont, 3200);
+    setTimeout(markFont, 5000);
   } else {
     markFont();
   }
 
-  // Start smooth progress bar animation as soon as DOM exists
+  // Wait for window.load AND decode any <img> elements rendered dynamically by app.js/extras.js
+  let domMarked = false;
+  const markDom = () => { if (!domMarked) { domMarked = true; markOne(); } };
+  window.addEventListener("load", () => {
+    const imgs = [...document.querySelectorAll("img")];
+    if (!imgs.length) return markDom();
+    Promise.all(imgs.map(el => {
+      if (el.complete && el.naturalWidth > 0) {
+        return el.decode ? el.decode().catch(() => {}) : Promise.resolve();
+      }
+      return new Promise(res => {
+        el.addEventListener("load", () => (el.decode ? el.decode().catch(() => {}).finally(res) : res()), { once: true });
+        el.addEventListener("error", res, { once: true });
+      });
+    })).finally(markDom);
+  }, { once: true });
+
+  // Start progress animation immediately once DOM is ready
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", () => { rafId = requestAnimationFrame(tickProgress); });
   } else {
     rafId = requestAnimationFrame(tickProgress);
   }
 
-  // Safety cap so slow networks never trap the user
+  // Generous fallback cap so broken networks never lock the page
   setTimeout(finish, MAX_WAIT_MS);
 })();
