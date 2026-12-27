@@ -1442,7 +1442,7 @@ document.addEventListener("DOMContentLoaded", () => {
   updateBadgeUI();
   renderSearch("");
   appendVanaMsg({
-    text: "Vanakkam! I'm Vana — AHARVANA's pantry guide. Tap any question above to get an instant answer, or type your own below!",
+    text: "Vanakkam! I'm Vana — AHARVANA's pantry guide. Tap any question above or pick a quick action below for an instant answer!",
     chips: ["Plan my day", "Breakfast ideas", "How do I order?"]
   }, "bot");
   initMotion();
@@ -1514,18 +1514,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Hero clickable photos
   $$("#home [data-open-product]").forEach(el => el.addEventListener("click", () => openProductModal(el.dataset.openProduct)));
-
-  // Taste Compass keyword clue
-  const runClue = () => {
-    const q = ($("#clueInput").value || "").trim().toLowerCase();
-    if (!q) return toast("Type a clue like 'dates', 'idli', or 'salt'");
-    const hits = PRODUCTS.filter(p => (p.name + " " + p.shortDesc + " " + p.tags.join(" ")).toLowerCase().includes(q));
-    if (!hits.length) return toast(`No exact match for "${q}" — try millet, laddu, chutney, or dal.`);
-    unlockBadge("compass");
-    showCompassMatches(`Matched for "${q}"`, hits.slice(0, 4));
-  };
-  $("#clueBtn").addEventListener("click", runClue);
-  $("#clueInput").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); runClue(); } });
 
   // Overlays & controls
   $("#searchBtn").addEventListener("click", () => { openOverlay("#searchModal"); setTimeout(() => $("#searchInput").focus(), 40); });
@@ -1619,13 +1607,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const collapsed = picker.classList.toggle("collapsed");
     e.currentTarget.setAttribute("aria-expanded", String(!collapsed));
   });
-  $("#vanaForm").addEventListener("submit", e => {
-    e.preventDefault();
-    const val = $("#vanaInput").value.trim();
-    if (!val) return;
-    $("#vanaInput").value = "";
-    askVana(val);
-  });
+  $$("#vanaQuickDock [data-vq]").forEach(btn => btn.addEventListener("click", () => {
+    const q = btn.dataset.vq;
+    vanaAsked.add(q);
+    askVana(q);
+  }));
+  $("#vanaOpenBagBtn")?.addEventListener("click", () => openOverlay("#bagDrawer"));
   $("#vanaResetBtn")?.addEventListener("click", () => {
     $("#vanaLog").innerHTML = "";
     vanaAsked.clear();
@@ -1633,7 +1620,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const activeTab = $("#vanaTabs .vana-tab.active");
     renderVanaChips(activeTab?.dataset.vcat || "popular", true);
     appendVanaMsg({
-      text: "Fresh start! Pick any question above or ask me about our 7 staples, ingredients, FSSAI & location, or ordering.",
+      text: "Fresh start! Tap any question above or quick button below to explore our 7 staples, ingredients, FSSAI & location, or ordering.",
       chips: ["Plan my day", "Show breakfast", "FSSAI & location"]
     }, "bot");
   });

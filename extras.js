@@ -148,8 +148,6 @@
     "#compass .eyebrow": "<span class='eyebrow-dot'></span>அஹர்வனா சுவை தேர்வு",
     "#compass .section-title": "உங்கள் சமையலறைக்கு <em class='serif-accent'>சரியான தேர்வு.</em>",
     "#compass .section-sub": "மூன்று எளிய குறிப்புகளைத் தேர்ந்தெடுங்கள் — உங்கள் தேவைக்கேற்ற அஹர்வனா பொருட்களை நாங்கள் பரிந்துரைப்போம்.",
-    ".compass-clue-box label": "அல்லது ஒரு குறிப்பை தட்டச்சு செய்க",
-    "#clueBtn": "பொருத்து",
     "#bundles .eyebrow": "<span class='eyebrow-dot'></span>தயாரான தொகுப்புகள்",
     "#bundles .section-title": "ஒரு சிறந்த <em class='serif-accent'>தொகுப்புடன்</em> தொடங்குங்கள்.",
     "#bundles .section-note": "ஒரே தட்டலில் அனைத்து பொருட்களையும் உங்கள் ஆர்டர் பையில் சேர்க்கலாம்.",

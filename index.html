@@ -13,7 +13,7 @@
   <link rel="preload" as="image" href="images/hero-bowl-cutout.webp?v=23" fetchpriority="high" />
   <link rel="preload" as="image" href="images/hero-laddu-cutout.webp?v=23" fetchpriority="high" />
   <link rel="preload" as="image" href="images/hero-dosa-cutout.webp?v=23" fetchpriority="high" />
-  <link rel="stylesheet" href="styles.css?v=28" />
+  <link rel="stylesheet" href="styles.css?v=29" />
   <script src="loader.js?v=26"></script>
 </head>
 <body>
@@ -370,7 +370,7 @@
         <div class="compass-left reveal">
           <div class="eyebrow"><span class="eyebrow-dot"></span>Aharvana Taste Lab</div>
           <h2 class="section-title">Your everyday pantry. <em class="serif-accent">Decoded.</em></h2>
-          <p class="section-sub">Pick three quick clues — or type what you feel like cooking or snacking on — and we'll match you with the right AHARVANA staples.</p>
+          <p class="section-sub">Pick three quick clues and we'll match you with the right AHARVANA staples for your kitchen.</p>
 
           <div class="compass-orbit-wrap" aria-hidden="true">
             <div class="compass-ring ring-outer"></div>
@@ -395,14 +395,6 @@
 
           <div id="compassBody">
             <!-- Interactive steps rendered by app.js -->
-          </div>
-
-          <div class="compass-clue-box">
-            <label for="clueInput">Or type a quick clue</label>
-            <div class="clue-row">
-              <input type="text" id="clueInput" placeholder='Try "dates", "no rice", "chutney", "salt", "millet"...' />
-              <button type="button" class="btn btn-primary btn-sm" id="clueBtn">Match</button>
-            </div>
           </div>
         </div>
       </div>
@@ -1089,10 +1081,12 @@
         </div>
       </div>
       <div class="vana-log" id="vanaLog"></div>
-      <form class="vana-form" id="vanaForm">
-        <input type="text" id="vanaInput" placeholder="Or type your own question..." />
-        <button type="submit" class="btn btn-primary btn-sm">Ask</button>
-      </form>
+      <div class="vana-quick-dock" id="vanaQuickDock" aria-label="Quick actions">
+        <button type="button" class="vana-act-btn" data-vq="Plan my day">Plan my day</button>
+        <button type="button" class="vana-act-btn" data-vq="Compare both laddus">Compare laddus</button>
+        <button type="button" class="vana-act-btn" data-vq="How do I order?">How to order</button>
+        <button type="button" class="vana-act-btn vana-act-primary" id="vanaOpenBagBtn">Enquiry bag &rarr;</button>
+      </div>
     </div>
   </aside>
 
@@ -1104,8 +1098,8 @@
   <div class="print-catalogue-sheet" id="printCatalogue" aria-hidden="true"></div>
 
   <script src="vana-ai.js?v=7"></script>
-  <script src="app.js?v=28"></script>
-  <script src="extras.js?v=28"></script>
+  <script src="app.js?v=29"></script>
+  <script src="extras.js?v=29"></script>
   <script src="sounds.js?v=19"></script>
 </body>
 </html>

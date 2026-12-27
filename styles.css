@@ -1976,8 +1976,23 @@ html.lang-switching #bagFabText {
 .vana-typing i:nth-child(2) { animation-delay: 0.16s; }
 .vana-typing i:nth-child(3) { animation-delay: 0.32s; }
 @keyframes vana-dot { 0%, 80%, 100% { transform: translateY(0); opacity: 0.35; } 40% { transform: translateY(-4px); opacity: 1; } }
-.vana-form { display: flex; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
-.vana-form input { flex: 1; padding: 10px 14px; border-radius: 99px; border: 1.5px solid var(--line); background: var(--cream); font-size: 13px; }
+.vana-quick-dock {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+  padding-top: 12px; border-top: 1px solid var(--line);
+}
+.vana-act-btn {
+  appearance: none; cursor: pointer;
+  padding: 10px 12px; border-radius: 12px;
+  background: var(--cream); border: 1.5px solid var(--line);
+  color: var(--primary); font-family: var(--body); font-size: 12.5px; font-weight: 700;
+  transition: transform 0.22s var(--ease-spring), border-color 0.22s ease, background 0.22s ease, color 0.22s ease;
+}
+.vana-act-btn:hover { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 7%, var(--paper)); transform: translateY(-1px); }
+.vana-act-btn:active { transform: scale(0.96); }
+.vana-act-btn.vana-act-primary {
+  background: var(--primary); border-color: var(--primary); color: #fffdf7;
+}
+.vana-act-btn.vana-act-primary:hover { background: var(--primary-dark, #0f281b); color: #fffdf7; }
 
 /* Toasts & Confetti */
 .toast-wrap { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 180; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
