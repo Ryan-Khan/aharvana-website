@@ -12,6 +12,9 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- Subtle tactile print grain overlay -->
+  <div class="grain-overlay" aria-hidden="true"></div>
+
   <!-- Custom desktop cursor -->
   <div class="cursor-dot" aria-hidden="true"></div>
   <div class="cursor-follower" aria-hidden="true"><span class="cursor-label"></span></div>
@@ -232,12 +235,15 @@
           <div class="stage-thumb-tabs" role="tablist" aria-label="Featured dishes">
             <button type="button" class="stage-thumb active" role="tab" aria-selected="true" data-slide="0">
               <img src="images/hero-bowl-cutout.png" alt="" /><span>Millet</span>
+              <i class="stage-tab-meter"></i>
             </button>
             <button type="button" class="stage-thumb" role="tab" aria-selected="false" data-slide="1">
               <img src="images/hero-dosa-cutout.png" alt="" /><span>Idli &amp; Dosa</span>
+              <i class="stage-tab-meter"></i>
             </button>
             <button type="button" class="stage-thumb" role="tab" aria-selected="false" data-slide="2">
               <img src="images/hero-laddu-cutout.png" alt="" /><span>Dates Laddu</span>
+              <i class="stage-tab-meter"></i>
             </button>
           </div>
           <button type="button" class="circle-btn" id="stageNext" aria-label="Next featured dish">&rarr;</button>
@@ -379,6 +385,14 @@
           <!-- Rendered by app.js -->
         </div>
 
+        <div class="live-bag-strip" id="liveBagStrip" hidden>
+          <div>
+            <strong id="liveBagSummary">0 items in your enquiry bag</strong>
+            <span>Ready to send directly on WhatsApp — live prices &amp; pack sizes confirmed personally.</span>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="liveBagOpenBtn" data-cursor="action">Review &amp; send on WhatsApp &#8599;</button>
+        </div>
+
         <div class="catalogue-footer reveal">
           <p class="disclaimer">Product images are illustrative serving suggestions. Always check your pack label for current ingredients, pack weights, and allergen details.</p>
           <button type="button" class="btn btn-outline" id="openBagFromMenu" data-cursor="action">Review enquiry bag &rarr;</button>
@@ -402,6 +416,7 @@
         <div class="story-copy reveal">
           <div class="eyebrow eyebrow-light"><span class="eyebrow-dot"></span>Our Founder's Story</div>
           <h2 class="section-title light">From personal loss to <em class="serif-accent">purpose.</em></h2>
+          <blockquote class="story-quote">&ldquo;Natural, minimally processed food with familiar flavours belongs on every family table &mdash; without compromise.&rdquo;</blockquote>
           <p>After losing her husband, mother, and father to diabetes and cardiac complications — and receiving her own prediabetes diagnosis — <strong>S. Hemamalini</strong> turned to mindful nutrition and sustainable lifestyle changes.</p>
           <p>That deeply personal journey inspired <strong>AHARVANA</strong>: a commitment to bringing natural, minimally processed foods with familiar South Indian flavours back to the everyday table — tasty enough for children, nourishing enough for older adults.</p>
           <p>From sprouted red-soil (<em>Semman</em>) toor dal to dates-sweetened curry-leaf laddus, every item celebrates honest ingredients sourced with care in Villupuram, Tamil Nadu.</p>
@@ -441,7 +456,36 @@
       </div>
     </section>
 
-    <!-- 10. Promo / Mood Banner -->
+    <!-- 10. Craft Journey Strip (3 Honest Heritage Pillars) -->
+    <section class="craft-strip-section" aria-label="How AHARVANA crafts every batch">
+      <div class="container">
+        <div class="craft-strip-head reveal">
+          <div class="eyebrow"><span class="eyebrow-dot"></span>From soil to pantry</div>
+          <h2 class="section-title">How every pack comes <em class="serif-accent">together.</em></h2>
+        </div>
+        <div class="craft-timeline">
+          <div class="craft-step reveal">
+            <span class="craft-step-num">01</span>
+            <h3>Locally sourced</h3>
+            <p>Whole grains, pulses, nuts, seeds, and botanicals sourced with care from local farmers across Tamil Nadu.</p>
+          </div>
+          <div class="craft-connector" aria-hidden="true"></div>
+          <div class="craft-step reveal">
+            <span class="craft-step-num">02</span>
+            <h3>Traditional craft</h3>
+            <p>Natural sprouting, Semman red-soil processing, and dates-based sweetening — zero refined sugar or artificial additives.</p>
+          </div>
+          <div class="craft-connector" aria-hidden="true"></div>
+          <div class="craft-step reveal">
+            <span class="craft-step-num">03</span>
+            <h3>Personal dispatch</h3>
+            <p>Enquire via WhatsApp or phone for live pricing, pack sizes, and prep instructions straight from Villupuram.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. Promo / Mood Banner -->
     <section class="promo-section">
       <div class="container">
         <div class="promo-banner reveal">

@@ -337,6 +337,12 @@ function saveBag() {
   $("#bagFabCount").textContent = total;
   $("#mobileBagCount").textContent = total;
   $("#bagFabText").textContent = total ? `${total} item${total > 1 ? "s" : ""}` : "Enquiry bag";
+  const strip = $("#liveBagStrip");
+  if (strip) {
+    strip.hidden = total === 0;
+    $("#liveBagSummary").textContent = `${total} item${total > 1 ? "s" : ""} in your enquiry bag`;
+  }
+  renderProducts();
   renderBagDrawer();
 }
 
@@ -456,11 +462,14 @@ function renderProducts() {
   else if (activeSort === "quick") list = [...list].sort((a, b) => a.prepMins - b.prepMins);
 
   $("#productCount").textContent = `${list.length} product${list.length !== 1 ? "s" : ""}`;
-  grid.innerHTML = list.map((p, i) => `
-    <article class="product-card" style="--stagger:${(i % 4) * 75}ms">
+  grid.innerHTML = list.map((p, i) => {
+    const qtyInBag = bag.find(x => x.id === p.id)?.qty || 0;
+    return `
+    <article class="product-card" style="--stagger:${(i % 4) * 45}ms">
       <div class="product-photo" data-cursor="photo" data-open-product="${p.id}">
-        <img src="${p.image}" alt="${p.name}" loading="lazy" />
+        <img src="${p.image}" alt="${p.name}" decoding="async" />
         <span class="product-badge">${p.badge}</span>
+        ${qtyInBag ? `<span class="product-in-bag">In bag: ${qtyInBag}</span>` : ""}
       </div>
       <div class="product-body">
         <span class="product-kicker">${p.categoryLabel}</span>
@@ -473,9 +482,10 @@ function renderProducts() {
         </div>
       </div>
     </article>
-  `).join("") + (activeFilter === "all" ? `
+  `;
+  }).join("") + (activeFilter === "all" ? `
     <article class="coming-soon-card" style="padding:0;overflow:hidden;border-style:solid;justify-content:flex-start;">
-      <img src="images/pantry-assortment.png" alt="Whole grains, pulses, nuts and dates assortment" style="width:100%;aspect-ratio:4/3;object-fit:cover;" loading="lazy" />
+      <img src="images/pantry-assortment.png" alt="Whole grains, pulses, nuts and dates assortment" style="width:100%;aspect-ratio:4/3;object-fit:cover;" decoding="async" />
       <div style="padding:18px 18px 20px;display:flex;flex-direction:column;align-items:center;flex:1;">
         <span>In the kitchen</span>
         <h3>More products coming soon</h3>
@@ -501,6 +511,10 @@ function renderProducts() {
     if (finePtr && !reduced) {
       card.addEventListener("pointermove", e => {
         const r = card.getBoundingClientRect();
+        const px = ((e.clientX - r.left) / r.width) * 100;
+        const py = ((e.clientY - r.top) / r.height) * 100;
+        card.style.setProperty("--mx", `${px}%`);
+        card.style.setProperty("--my", `${py}%`);
         const ax = (e.clientX - r.left) / r.width - 0.5;
         const ay = (e.clientY - r.top) / r.height - 0.5;
         card.style.transform = `perspective(700px) translateY(-6px) rotateY(${ax * 7}deg) rotateX(${-ay * 6}deg)`;
@@ -647,9 +661,21 @@ function showCompassMatches(archetype, matches) {
         `).join("")}
       </div>
     </div>
+    <button type="button" class="btn btn-primary btn-sm" id="compassAddAll">Add all matches</button>
     <button type="button" class="btn btn-outline btn-sm" id="compassRestart">Retake Taste Compass</button>
   `;
   $$("[data-compass-add]", body).forEach(b => b.addEventListener("click", () => addToBag(b.dataset.compassAdd, 1)));
+  $("#compassAddAll")?.addEventListener("click", () => {
+    matches.forEach(p => {
+      const hit = bag.find(x => x.id === p.id);
+      if (hit) hit.qty = Math.min(20, hit.qty + 1);
+      else bag.push({ id: p.id, qty: 1 });
+    });
+    saveBag();
+    unlockBadge("bag");
+    confettiBurst();
+    toast(`Added ${matches.length} matched staples to your bag!`);
+  });
   $("#compassRestart").addEventListener("click", () => { compassState = { step: 0, answers: {} }; renderCompass(); });
 }
 
@@ -958,10 +984,13 @@ function initMotion() {
   let smoothY = window.scrollY;
   let lastY = window.scrollY;
   let vel = 0;
+  let heroMx = 0, heroMy = 0, targetHeroMx = 0, targetHeroMy = 0;
 
   const renderFrame = () => {
     const sy = window.scrollY;
     smoothY += (sy - smoothY) * 0.14;
+    heroMx += (targetHeroMx - heroMx) * 0.1;
+    heroMy += (targetHeroMy - heroMy) * 0.1;
     const delta = sy - lastY;
     lastY = sy;
     vel += (delta - vel) * 0.18;
@@ -974,23 +1003,23 @@ function initMotion() {
     $(".float-right")?.classList.toggle("show", sy > 240);
 
     if (!reduced) {
-      // 1. Poster hero cinematic depth scrub (wordmark rises & fades, centerpiece drops/scales, edges glide outward!)
+      // 1. Poster hero cinematic depth scrub + blended mouse parallax (zero conflict!)
       const hp = Math.min(1.4, Math.max(0, smoothY / 820));
       if (heroWord) {
-        heroWord.style.transform = `translate(-50%, calc(-50% - ${smoothY * 0.24}px)) scale(${(1 + hp * 0.08).toFixed(3)})`;
+        heroWord.style.transform = `translate3d(calc(-50% + ${(heroMx * -14).toFixed(1)}px), calc(-50% - ${(smoothY * 0.24).toFixed(1)}px + ${(heroMy * -8).toFixed(1)}px), 0) scale(${(1 + hp * 0.08).toFixed(3)})`;
         heroWord.style.opacity = String(Math.max(0.22, 1 - hp * 0.65));
       }
       if (heroMain) {
-        heroMain.style.transform = `translateX(-50%) translateY(${(smoothY * 0.14).toFixed(1)}px) scale(${(1 - hp * 0.08).toFixed(3)})`;
+        heroMain.style.transform = `translate3d(calc(-50% + ${(heroMx * 20).toFixed(1)}px), ${(smoothY * 0.14 + heroMy * 10).toFixed(1)}px, 0) scale(${(1 - hp * 0.08).toFixed(3)}) rotate(${(heroMx * 2.2).toFixed(2)}deg)`;
       }
       if (heroStamp) {
-        heroStamp.style.transform = `rotate(${(smoothY * 0.24).toFixed(1)}deg)`;
+        heroStamp.style.transform = `rotate(${(smoothY * 0.26).toFixed(1)}deg)`;
       }
       if (posterLeft) {
-        posterLeft.style.transform = `translate3d(${(-hp * 72).toFixed(1)}px, ${(-hp * 40).toFixed(1)}px, 0) rotate(${(9 - hp * 16).toFixed(1)}deg)`;
+        posterLeft.style.transform = `translate3d(${(-hp * 72 + heroMx * -18).toFixed(1)}px, ${(-hp * 42 + heroMy * -12).toFixed(1)}px, 0) rotate(${(9 - hp * 16).toFixed(1)}deg)`;
       }
       if (posterRight) {
-        posterRight.style.transform = `translate3d(${(hp * 72).toFixed(1)}px, ${(-hp * 48).toFixed(1)}px, 0) rotate(${(-10 + hp * 16).toFixed(1)}deg)`;
+        posterRight.style.transform = `translate3d(${(hp * 72 + heroMx * 18).toFixed(1)}px, ${(-hp * 48 + heroMy * -10).toFixed(1)}px, 0) rotate(${(-10 + hp * 16).toFixed(1)}deg)`;
       }
       // Reset nav active dot cleanly when scrolled right back to the hero top
       if (sy < 320) $$(".nav-link").forEach(a => a.classList.remove("active"));
@@ -1076,17 +1105,18 @@ function initMotion() {
       const py = ((e.clientY - r.top) / r.height) * 100;
       hero.style.setProperty("--pointer-x", `${px}%`);
       hero.style.setProperty("--pointer-y", `${py}%`);
-      const ax = (e.clientX - r.left) / r.width - 0.5;
-      const ay = (e.clientY - r.top) / r.height - 0.5;
-      if (heroMain && window.scrollY < 160) {
-        heroMain.style.transform = `translateX(calc(-50% + ${(ax * 18).toFixed(1)}px)) translateY(${(ay * 10).toFixed(1)}px) rotate(${(ax * 2).toFixed(2)}deg)`;
-      }
+      targetHeroMx = (e.clientX - r.left) / r.width - 0.5;
+      targetHeroMy = (e.clientY - r.top) / r.height - 0.5;
     });
-    hero.addEventListener("pointerleave", () => { if (heroMain && window.scrollY < 160) heroMain.style.transform = "translateX(-50%)"; });
+    hero.addEventListener("pointerleave", () => { targetHeroMx = 0; targetHeroMy = 0; });
 
     if (bcard) {
       bcard.addEventListener("pointermove", e => {
         const r = bcard.getBoundingClientRect();
+        const px = ((e.clientX - r.left) / r.width) * 100;
+        const py = ((e.clientY - r.top) / r.height) * 100;
+        bcard.style.setProperty("--gx", `${px}%`);
+        bcard.style.setProperty("--gy", `${py}%`);
         const ax = (e.clientX - r.left) / r.width - 0.5;
         const ay = (e.clientY - r.top) / r.height - 0.5;
         bcard.style.transform = `perspective(900px) rotateY(${ax * 10}deg) rotateX(${-ay * 8}deg) scale(1.02)`;
@@ -1150,10 +1180,32 @@ document.addEventListener("DOMContentLoaded", () => {
   $$(".cat-tile").forEach(t => t.addEventListener("click", () => setFilter(t.dataset.catTile)));
   $("#sortSelect").addEventListener("change", e => { activeSort = e.target.value; renderProducts(); });
 
-  // Flavour Stage (thumb pills + prev/next arrows)
-  $$(".stage-thumb").forEach(t => t.addEventListener("click", () => setSlide(Number(t.dataset.slide))));
-  $("#stagePrev")?.addEventListener("click", () => setSlide(currentSlide - 1));
-  $("#stageNext")?.addEventListener("click", () => setSlide(currentSlide + 1));
+  // Flavour Stage (thumb pills + prev/next arrows + auto-advance with pause on hover + keyboard!)
+  const stageEl = $("#flavour-stage");
+  let stagePaused = false;
+  let stageTimer = setInterval(() => {
+    if (!stagePaused && !document.hidden) setSlide(currentSlide + 1);
+  }, 6000);
+  const restartStageTimer = () => {
+    clearInterval(stageTimer);
+    stageTimer = setInterval(() => {
+      if (!stagePaused && !document.hidden) setSlide(currentSlide + 1);
+    }, 6000);
+  };
+  stageEl?.addEventListener("pointerenter", () => { stagePaused = true; stageEl.classList.add("paused"); });
+  stageEl?.addEventListener("pointerleave", () => { stagePaused = false; stageEl.classList.remove("paused"); });
+  $$(".stage-thumb").forEach(t => t.addEventListener("click", () => { setSlide(Number(t.dataset.slide)); restartStageTimer(); }));
+  $("#stagePrev")?.addEventListener("click", () => { setSlide(currentSlide - 1); restartStageTimer(); });
+  $("#stageNext")?.addEventListener("click", () => { setSlide(currentSlide + 1); restartStageTimer(); });
+  $("#liveBagOpenBtn")?.addEventListener("click", () => openOverlay("#bagDrawer"));
+  document.addEventListener("keydown", e => {
+    if (e.target.matches("input, textarea, select")) return;
+    const sr = stageEl?.getBoundingClientRect();
+    if (sr && sr.top < window.innerHeight * 0.6 && sr.bottom > window.innerHeight * 0.4) {
+      if (e.key === "ArrowRight") { setSlide(currentSlide + 1); restartStageTimer(); }
+      else if (e.key === "ArrowLeft") { setSlide(currentSlide - 1); restartStageTimer(); }
+    }
+  });
   $("#stageAddBtn").addEventListener("click", () => addToBag(FLAVOUR_SLIDES[currentSlide].id, 1));
   $("#stageDetailBtn").addEventListener("click", () => openProductModal(FLAVOUR_SLIDES[currentSlide].id));
   $("#stagePhotoWrap").addEventListener("click", () => openProductModal(FLAVOUR_SLIDES[currentSlide].id));
