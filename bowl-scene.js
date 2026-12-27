@@ -1,8 +1,10 @@
 /* ==========================================================
    AHARVANA — Procedural 3D Scroll Cinema (Three.js r128)
    Film 1: #bowl-film (Terracotta bowl, milk pour, millet)
-   Film 2: #kitchen-film (Dosa, Idli, Laddu & full feast)
+   Film 2: #kitchen-film (Shared beveled stove, dosa, idli, crumbly 3D-instanced laddus & feast)
    ========================================================== */
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 function film(sec, stage, R, S, cam, frame, titles, holds, end, taMetaRight) {
   const q = c => stage.querySelector(c);
   const big = q(".f-big"), capWrap = q(".f-cap-wrap"), eyebrow = q(".f-eyebrow-text"), cap = q(".f-cap"), stepEl = q(".f-step"), metaBar = q(".f-meta-bar"), metaRight = metaBar?.querySelector("span:last-child"), card = q(".f-card");
@@ -16,7 +18,6 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end, taMetaRight) {
     stage.appendChild(rw);
     rail = rw.firstElementChild;
   }
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const total = end + holds.reduce((n, h) => n + h[1], 0);
   let s = 0, a = 0, last, shown = -1, lastBar = -1, swapTimer = 0, lastSfxAt = 0, prevNow = performance.now();
   const isTa = () => document.documentElement.classList.contains("lang-ta") || window.AharvanaExtras?.getLang?.() === "ta";
@@ -46,7 +47,7 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end, taMetaRight) {
       }
     }
     clearTimeout(swapTimer);
-    if (!animate || still) {
+    if (!animate || calm) {
       big.classList.remove("is-fading");
       if (capWrap) capWrap.classList.remove("is-fading");
       applyTitle(t);
@@ -127,17 +128,18 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end, taMetaRight) {
 
   (function loop(now) {
     requestAnimationFrame(loop);
-    const dt = Math.min(0.05, Math.max(0.001, ((now || performance.now()) - prevNow) * 0.001));
-    prevNow = now || performance.now();
+    const cur = now || performance.now();
+    const dt = Math.min(0.05, Math.max(0.001, (cur - prevNow) * 0.001));
+    prevNow = cur;
     const b = sec.getBoundingClientRect();
     if (b.bottom < 0 || b.top > innerHeight) return;
     const goal = Math.max(0, Math.min(1, -b.top / Math.max(1, b.height - stage.clientHeight)));
-    const kS = still ? 1 : 1 - Math.exp(-dt * 6.5);
+    const kS = calm ? 1 : 1 - Math.exp(-dt * 6.5);
     s += (goal - s) * kS;
     if (Math.abs(goal - s) < 0.00025) s = goal;
     const [p, slide] = map(s);
     if (slide >= 0 && slide !== shown) { shown = slide; fill(slide); }
-    const kA = still ? 1 : 1 - Math.exp(-dt * 5.8);
+    const kA = calm ? 1 : 1 - Math.exp(-dt * 5.8);
     a += ((slide >= 0 ? 1 : 0) - a) * kA;
     if (Math.abs((slide >= 0 ? 1 : 0) - a) < 0.001) a = slide >= 0 ? 1 : 0;
     const w = stage.clientWidth, h = stage.clientHeight, wide = w > 820;
@@ -164,721 +166,509 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end, taMetaRight) {
   })();
 }
 
-// ==========================================================
-// FILM 1: #bowl-film (Terracotta Bowl, Milk Pour & Millet)
-// ==========================================================
-(function () {
-  const sec = document.getElementById("bowl-film");
-  if (!sec || !window.THREE) return;
+const TITLES1 = [
+  [0, "Pure", "01 / 06 · Morning Ritual", "Scroll slowly to begin the", "craft.", "#f9e3d6", 0, "", ["தூய்மை", "01 / 06 · காலை சடங்கு", "மெதுவாக கீழே சுழன்று", "தொடங்குங்கள்."]],
+  [0.08, "Thrown", "02 / 06 · Clay & Wheel", "Every morning starts", "somewhere.", "#f9e3d6", 0, "wheel", ["மண்பாண்டம்", "02 / 06 · களிமண் & சக்கரம்", "ஒவ்வொரு காலையும் அழகாகத்", "தொடங்குகிறது."]],
+  [0.22, "Rooted", "03 / 06 · Terracotta Bowl", "Spinning down to warm", "stillness.", "#f7ddcd", 0, "wheel", ["வேரூன்றியது", "03 / 06 · சுடுமண் கிண்ணம்", "சுழற்சி அமைதியில் வந்து", "நிற்கிறது."]],
+  [0.42, "Poured", "04 / 06 · Fresh Milk", "A silky splash into the", "bowl.", "#fae9dc", 0, "milkPour", ["ஊற்றுதல்", "04 / 06 · சுத்தமான பால்", "கிண்ணத்தில் மிதமாக விழும்", "பால்."]],
+  [0.65, "Millet", "05 / 06 · Whole Grains", "Flakes, nuts, seeds and", "dates.", "#f9e3d6", 0, "cerealDrop", ["சிறுதானியம்", "05 / 06 · முழு தானியங்கள்", "பாதாம், விதைகள் மற்றும்", "பேரீச்சம்பழம்."]],
+  [0.8, "Soaked", "06 / 06 · Ready to Enjoy", "Every bite settles into the", "milk.", "#f7ddcd", 0, "leafServe", ["ஊறியது", "06 / 06 · சுவைக்கத் தயார்", "ஒவ்வொரு கடியும் பாலோடு", "கலக்கிறது."]]
+];
+const TITLES2 = [
+  [0, "Poured", "01 / 12 · Hot Cast Iron", "Lentil batter meets a", "hot tawa.", "#f2e4d3", 1, "sizzle", ["ஊற்றுதல்", "01 / 12 · சூடான இரும்புக் கல்", "பருப்பு மாவு சூடான கல்லில்", "விழுகிறது."]],
+  [0.05, "Spread", "02 / 12 · Even Swirl", "Round and round, thin and", "crisp.", "#f0e2b8", 1, "sizzle", ["பரப்புதல்", "02 / 12 · சீரான சுற்று", "வட்டம் வட்டமாக மெல்லிதாகப்", "பரவுகிறது."]],
+  [0.10, "Ghee", "03 / 12 · Golden Drizzle", "Warm melted ghee meets crisp", "edges.", "#f3dec0", 1, "sizzle", ["நெய்", "03 / 12 · பொன்னிற நெய்", "சூடான நெய் மொறுமொறு", "தோசையில்."]],
+  [0.165, "Golden", "04 / 12 · Rice-Free Dosa", "Crisp golden edges, then the", "fold.", "#f0d9c6", 1, "fold", ["பொன்னிறம்", "04 / 12 · அரிசி இல்லா தோசை", "மொறுமொறுப்பான ஓரங்கள், பிறகு", "மடிப்பு."]],
+  [0.27, "Filled", "05 / 12 · Steamer Moulds", "Fresh batter scooped into", "the idlis.", "#eee3cd", 1, "lidClink", ["நிரப்புதல்", "05 / 12 · இட்லி தட்டுகள்", "இட்லி குழிகளில் புதிய", "மாவு."]],
+  [0.37, "Steamed", "06 / 12 · Warm Steam", "Lid on, rising soft and", "fluffy.", "#e8eddc", 1, "steamer", ["ஆவி", "06 / 12 · சூடான நீராவி", "மூடி மூடி, மென்மையாக", "வேகிறது."]],
+  [0.50, "Served", "07 / 12 · Banana Leaf", "Dosa & idli together on", "the leaf.", "#e2ead2", 1, "leafServe", ["பரிமாறல்", "07 / 12 · வாழை இலை", "தோசையும் இட்லியும் ஒரே", "இலையில்."]],
+  [0.62, "Gathered", "08 / 12 · Whole Pantry", "Dates, almonds and curry", "leaves.", "#e8eddc", 2, "ladduDrop", ["சேகரிப்பு", "08 / 12 · இயற்கை பொருட்கள்", "பேரீச்சம்பழம், பாதாம் மற்றும்", "கறிவேப்பிலை."]],
+  [0.71, "Mashed", "09 / 12 · Naturally Sweet", "Sweetened gently by whole", "dates.", "#eee3cd", 2, "ladduRoll", ["பிசைதல்", "09 / 12 · இயற்கை இனிப்பு", "முழு பேரீச்சம்பழத்தின்", "இனிப்பு."]],
+  [0.765, "Rolled", "10 / 12 · Handcrafted", "Shaped softly one by", "one.", "#f0d9c6", 2, "ladduRoll", ["உருட்டுதல்", "10 / 12 · கைவண்ணம்", "ஒவ்வொன்றாக அழகாக", "உருட்டப்படுகிறது."]],
+  [0.84, "Laddus", "11 / 12 · Tea-Time Trio", "Stacked golden and", "ready.", "#f0e2b8", 2, "leafServe", ["லட்டு", "11 / 12 · மாலை சிற்றுண்டி", "பொன்னிறமாக அடுக்கப்பட்டுத்", "தயார்."]],
+  [0.92, "Feast", "12 / 12 · AHARVANA Table", "Wholesome food. Rooted in", "tradition.", "#e8eddc", 1, "feast", ["விருந்து", "12 / 12 · ஆஹர்வன விருந்து", "ஆரோக்கிய உணவு.", "பாரம்பரிய வேர்."]]
+];
+
+if (!window.THREE) {
+  ["bowl-film", "kitchen-film"].forEach(id => { const el = document.getElementById(id); if (el) el.hidden = true; });
+  const fs = document.getElementById("flavour-stage"); if (fs) fs.hidden = false;
+}
+
+const T = window.THREE, V2 = (x, y) => new T.Vector2(x, y);
+const col = c => new T.Color(c).convertSRGBToLinear();
+const clamp = v => Math.max(0, Math.min(1, v)), span = (p, a, b) => clamp((p - a) / (b - a));
+const ease = t => t * t * t * (t * (t * 6 - 15) + 10); // silky smootherstep
+const E = (p, a, b) => ease(span(p, a, b)), mix = (a, b, t) => a + (b - a) * t;
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const any = a => a[(rnd() * a.length) | 0];
+
+function paint(base, tones, n, size, extra, w = 512) {
+  const c = document.createElement("canvas"); c.width = c.height = w;
+  const g = c.getContext("2d"); g.fillStyle = base; g.fillRect(0, 0, w, w);
+  for (let i = 0; i < n; i++) {
+    g.fillStyle = any(tones); g.globalAlpha = 0.15 + rnd() * 0.55; g.beginPath();
+    g.ellipse(rnd() * w, rnd() * w, 0.5 + rnd() ** 3 * size, 0.5 + rnd() ** 3 * size * 0.7, rnd() * 3, 0, 7); g.fill();
+  }
+  g.globalAlpha = 1; extra?.(g, w);
+  const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 8; return t;
+}
+const M = (c, rough, o = {}) => new T.MeshPhysicalMaterial({ color: col(c), roughness: rough, side: 2, ...o });
+const TM = (map, rough, bump = 0.02, o = {}) => M(0xffffff, rough, { map, bumpMap: map, bumpScale: bump, ...o });
+function add(g, m, p, x = 0, y = 0, z = 0) { const o = new T.Mesh(g, m); o.castShadow = o.receiveShadow = true; o.position.set(x, y, z); p.add(o); return o; }
+const lathe = (pts, m, p) => add(new T.LatheGeometry(pts.map(v => V2(...v)), 96), m, p);
+const group = p => { const g = new T.Group(); p.add(g); return g; };
+
+// Irregular, organic food surfaces
+function lumpy(g, a, f = 9) {
+  const P = g.attributes.position, v = new T.Vector3();
+  for (let i = 0; i < P.count; i++) {
+    v.fromBufferAttribute(P, i);
+    const n = Math.sin(v.x * f) * Math.sin(v.y * f * 1.3 + 1) * Math.sin(v.z * f * 0.9 + 2) + 0.5 * Math.sin((v.x + v.y * 2 + v.z) * f * 2.3);
+    v.multiplyScalar(1 + n * a); P.setXYZ(i, v.x, v.y, v.z);
+  }
+  g.computeVertexNormals(); return g;
+}
+const ellip = (r, x, y, z, a = 0.08) => lumpy(new T.SphereGeometry(r, 24, 16), a, 2.5 / r).scale(x, y, z);
+let softTex;
+const soft = () => softTex || (softTex = paint("#000", ["#000"], 0, 1, (g, w) => {
+  g.clearRect(0, 0, w, w);
+  const q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, "rgba(255,255,255,1)"); q.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = q; g.fillRect(0, 0, w, w);
+}, 128));
+function contact(p, r, y = 0.012) {
+  const o = new T.Mesh(new T.PlaneGeometry(r * 2, r * 2), new T.MeshBasicMaterial({ map: soft(), color: 0x000000, transparent: true, opacity: 0.52, depthWrite: false }));
+  o.rotation.x = -Math.PI / 2; o.position.y = y; p.add(o); return o;
+}
+function steam(p, n, rad) {
+  const list = Array.from({ length: n }, () => { const o = new T.Sprite(new T.SpriteMaterial({ map: soft(), transparent: true, depthWrite: false })); p.add(o); return { o, a: rnd() * 6.28, r: Math.sqrt(rnd()) * rad, t: rnd() }; });
+  return (time, base, k) => list.forEach(q => {
+    const u = (time * 0.22 + q.t) % 1, sw = Math.sin(time * 1.4 + q.a + u * 6) * 0.35 * u;
+    q.o.position.set(Math.cos(q.a) * q.r + sw, base + u * 2.6, Math.sin(q.a) * q.r);
+    q.o.scale.set(0.2 + u * 0.7, 0.45 + u * 1.3, 1);
+    q.o.material.opacity = Math.sin(u * 3.14) * 0.22 * k;
+  });
+}
+function leafPlate(p, len, wid) {
+  const tex = paint("#3f7a27", ["#2c611d", "#5d9a32", "#76ac3c"], 2500, 9, (g, w) => {
+    for (let x = -60; x < w; x += 6) for (const d of [-1, 1]) {
+      g.strokeStyle = rnd() < 0.5 ? "rgba(180,215,110,.3)" : "rgba(20,60,10,.3)"; g.lineWidth = 1 + rnd();
+      g.beginPath(); g.moveTo(x, w / 2); g.quadraticCurveTo(x + 25, w / 2 + d * 130, x + 60, w / 2 + d * 260); g.stroke();
+    }
+    g.fillStyle = "#a9c464"; g.fillRect(0, w / 2 - 5, w, 10);
+  });
+  const g = new T.PlaneGeometry(1, 1, 120, 32), P = g.attributes.position;
+  for (let i = 0; i < P.count; i++) {
+    const u = P.getX(i) + 0.5, v = P.getY(i) * 2, w = wid * Math.pow(Math.sin(Math.PI * (0.03 + u * 0.93)), 0.45);
+    P.setXYZ(i, (u - 0.5) * len, 0.02 + v ** 6 * 0.14 + Math.sin(u * 40) * v * v * 0.025, -v * w);
+  }
+  g.computeVertexNormals(); add(g, TM(tex, 0.40, 0.022, { clearcoat: 0.38, clearcoatRoughness: 0.28 }), p);
+}
+
+function studio(id, fallbackStage = false) {
+  const sec = document.getElementById(id);
+  if (!sec || !window.THREE) return null;
   const stage = sec.firstElementChild;
-  const T = THREE;
   let R;
   try {
     R = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
   } catch {
     sec.hidden = true;
-    const fs = document.getElementById("flavour-stage");
-    if (fs) fs.hidden = false;
-    return;
+    if (fallbackStage) { const fs = document.getElementById("flavour-stage"); if (fs) fs.hidden = false; }
+    return null;
   }
   R.setPixelRatio(Math.min(devicePixelRatio || 1, innerWidth < 820 ? 1.5 : 2));
-  R.shadowMap.enabled = true;
-  R.shadowMap.type = T.PCFSoftShadowMap;
-  R.outputEncoding = T.sRGBEncoding;
-  R.toneMapping = T.ACESFilmicToneMapping;
+  R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.06;
+  R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
   R.domElement.addEventListener("webglcontextlost", e => e.preventDefault(), false);
   stage.prepend(R.domElement);
 
-  const S = new T.Scene(), cam = new T.PerspectiveCamera(34, 1, 0.1, 100);
-  const col = c => new T.Color(c).convertSRGBToLinear();
-  const env = new T.Scene(); env.background = col(0x4a4038);
-  [[-8, 6, 4, 0xffffff], [8, 4, -3, 0xffc98a], [0, 10, 0, 0xfff4e0]].forEach(([x, y, z, c]) => {
-    const m = new T.Mesh(new T.PlaneGeometry(6, 6), new T.MeshBasicMaterial({ color: c, side: 2 }));
-    m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m);
+  const S = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, 0.1, 100), env = new T.Scene();
+  env.background = col(0x6b5a4a);
+  [[-7, 6, 3, 3, 9, 0xffffff], [8, 3, -2, 2, 7, 0xffc890], [0, 9, 1, 9, 5, 0xfff3e2], [2, 2, 9, 7, 2, 0x99887a]].forEach(([x, y, z, w, h, c]) => {
+    const m = add(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: c, side: 2 }), env, x, y, z); m.lookAt(0, 0, 0);
   });
-  S.environment = new T.PMREMGenerator(R).fromScene(env, 0.04).texture;
-  S.add(new T.HemisphereLight(0xfff0dc, 0xcdbb96, 0.4));
-  const rimA = new T.SpotLight(col(0xffc98a), 1.2, 40, 0.6, 0.8); rimA.position.set(6, 4, -7); S.add(rimA);
-  const rimB = new T.SpotLight(col(0xdfeeff), 0.6, 40, 0.6, 0.8); rimB.position.set(-7, 3, -5); S.add(rimB);
-  const key = new T.SpotLight(col(0xfff0d8), 1.4, 40, 0.42, 1); key.position.set(1, 11, 4); S.add(key);
-  const sun = new T.DirectionalLight(col(0xffe9c8), 1.2); sun.position.set(-5, 8, 3); sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = 0.02;
-  Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8 });
-  S.add(sun);
+  S.environment = new T.PMREMGenerator(R).fromScene(env, 0.03).texture;
+  S.add(new T.HemisphereLight(0xfff1e0, 0x6a4a30, 0.28));
+  const sun = new T.DirectionalLight(col(0xffdfb8), 2.05); sun.position.set(-6, 8, 3); sun.castShadow = true;
+  const sm = innerWidth < 820 ? 1024 : 2048;
+  sun.shadow.mapSize.set(sm, sm); sun.shadow.bias = -0.0002; sun.shadow.normalBias = 0.025;
+  Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7 }); S.add(sun);
+  const rim = new T.DirectionalLight(col(0xffb870), 0.85); rim.position.set(5, 3, -6); S.add(rim);
 
-  const tex = (w, h, draw) => {
-    const c = document.createElement("canvas"); c.width = w; c.height = h;
-    draw(c.getContext("2d"), w, h);
-    const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 8; return t;
+  const wood = paint("#6e4224", ["#3d200e", "#8a5a33"], 1500, 4, (g, w) => {
+    for (let y = 0; y < w; y += 4) { g.strokeStyle = `rgba(35,15,3,${rnd() * 0.45})`; g.lineWidth = 0.5 + rnd() * 2.5; g.beginPath(); for (let x = 0; x <= w; x += 16) g.lineTo(x, y + Math.sin(x / 80 + y / 50) * 7); g.stroke(); }
+  });
+  const orbit = (az, el, d, ly) => {
+    const t = calm ? 0 : performance.now() * 0.0005; d *= Math.max(1, 0.95 / cam.aspect);
+    cam.position.set(Math.sin(az) * Math.cos(el) * d + Math.sin(t) * 0.04, ly + Math.sin(el) * d + Math.sin(t * 1.4) * 0.03, Math.cos(az) * Math.cos(el) * d);
+    cam.lookAt(0, ly, 0);
   };
-  const speck = (base, n) => tex(512, 512, (g, w, h) => {
-    g.fillStyle = base; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < n; i++) {
-      g.fillStyle = Math.random() < 0.5 ? "rgba(0,0,0,.14)" : "rgba(255,235,200,.12)";
-      g.fillRect(Math.random() * w, Math.random() * h, 2 + Math.random() * 3, 2);
-    }
-  });
-  const mat = (c, r = 0.6, o = {}) => new T.MeshStandardMaterial({ color: col(c), roughness: r, side: 2, ...o });
-  const mesh = (g, m, p = S) => { const o = new T.Mesh(g, m); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
-  const lathe = (a, m, p) => mesh(new T.LatheGeometry(a.map(v => new T.Vector2(...v)), 72), m, p);
+  const keys = (K, p) => { let i = 0; while (i < K.length - 2 && p > K[i + 1][0]) i++; const t = E(p, K[i][0], K[i + 1][0]); orbit(...[1, 2, 3, 4].map(j => mix(K[i][j], K[i + 1][j], t))); };
+  return { sec, stage, R, S, cam, wood, keys };
+}
 
-  // Round wood table & banana leaf
-  const wd = tex(512, 512, (g, w, h) => {
-    g.fillStyle = "#6b3f22"; g.fillRect(0, 0, w, h);
-    for (let y = 0; y < h; y += 5) {
-      g.strokeStyle = `rgba(30,12,0,${Math.random() * 0.5})`;
-      g.lineWidth = 1 + Math.random() * 3;
-      g.beginPath();
-      for (let x = 0; x <= w; x += 16) g.lineTo(x, y + Math.sin(x / 70 + y / 40) * 6);
-      g.stroke();
-    }
-  });
-  mesh(new T.CylinderGeometry(5, 5, 0.35, 96), mat(0xd8c2a8, 0.34, { map: wd, envMapIntensity: 0.7 })).position.y = -0.2;
+const nutMat = () => TM(paint("#c48148", ["#7a4520", "#e3b074"], 900, 5), 0.44, 0.012);
+const hash = (x, y, z) => { const v = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return v - Math.floor(v); };
+function noise(x, y, z) {
+  const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z), u = ease(x - X), v = ease(y - Y), w = ease(z - Z);
+  const row = (j, k) => mix(hash(X, Y + j, Z + k), hash(X + 1, Y + j, Z + k), u);
+  return mix(mix(row(0, 0), row(1, 0), v), mix(row(0, 1), row(1, 1), v), w);
+}
 
-  const leaf = tex(1024, 512, (g, w, h) => {
-    const q = g.createLinearGradient(0, 0, 0, h);
-    q.addColorStop(0, "#2f6a24"); q.addColorStop(0.5, "#5c9c33"); q.addColorStop(1, "#2a5f20");
-    g.fillStyle = q; g.fillRect(0, 0, w, h);
-    for (let x = -200; x < w; x += 7) {
-      const a = Math.random();
-      g.strokeStyle = a < 0.5 ? `rgba(190,225,110,${0.08 + a * 0.5})` : "rgba(15,55,10,.22)";
-      g.lineWidth = a < 0.08 ? 3 : 1.2;
-      for (const d of [-1, 1]) {
-        g.beginPath(); g.moveTo(x, h / 2);
-        g.quadraticCurveTo(x + 55, h / 2 + d * h * 0.22, x + 125, h / 2 + d * h * 0.52);
-        g.stroke();
-      }
-    }
-  });
-  const lg = new T.PlaneGeometry(1, 1, 160, 30), lp = lg.attributes.position;
-  for (let i = 0; i < lp.count; i++) {
-    const u = lp.getX(i) + 0.5, v = lp.getY(i) * 2;
-    let w = 2.2 * Math.pow(Math.sin(Math.PI * Math.min(0.985, u * 0.93 + 0.04)), 0.55) * (1 + 0.025 * Math.sin(u * 47));
-    for (const [c, side, dp] of [[0.22, 1, 0.45], [0.63, -1, 0.55], [0.78, 1, 0.3]]) {
-      if (v * side > 0) w *= 1 - dp * Math.max(0, 1 - Math.abs(u - c) / 0.014) * Math.abs(v);
-    }
-    lp.setXYZ(i, (u - 0.5) * 8.8, 0.015 + Math.pow(Math.abs(v), 3) * (0.22 + 0.09 * Math.sin(u * 31 + v * 2)), -v * w);
+// Crumbly date-almond-curry dough: noisy core covered in thousands of real 3D instanced crumbs
+function crumbly(p, rad, amp, count, size) {
+  const g = new T.SphereGeometry(rad, 64, 48), P = g.attributes.position, v = new T.Vector3(), cols = [], c = new T.Color();
+  const lump = d => 1 + (noise(d.x * 3.5 + 9, d.y * 3.5, d.z * 3.5) - 0.5) * amp + (noise(d.x * 9, d.y * 9, d.z * 9) - 0.5) * amp * 0.4;
+  for (let i = 0; i < P.count; i++) {
+    v.fromBufferAttribute(P, i).normalize(); c.copy(col(0x411d08)).lerp(col(0x7c461f), noise(v.x * 14, v.y * 14, v.z * 14)); cols.push(c.r, c.g, c.b);
+    v.multiplyScalar(rad * lump(v)); P.setXYZ(i, v.x, v.y, v.z);
   }
-  lg.computeVertexNormals();
-  const lfg = new T.Group(); lfg.rotation.y = 0.3; lfg.position.y = -0.02; S.add(lfg);
-  mesh(lg, mat(0xffffff, 0.36, { map: leaf, bumpMap: leaf, bumpScale: 0.025 }), lfg);
-  mesh(new T.TubeGeometry(new T.LineCurve3(new T.Vector3(-4.85, 0.02, 0), new T.Vector3(4.2, 0.012, 0)), 40, 0.045, 10), mat(0x9dbb52, 0.4), lfg);
-
-  // Terracotta bowl
-  const clay = speck("#a8502c", 5000), bowl = new T.Group(); S.add(bowl);
-  lathe([[0, 0], [0.65, 0], [0.66, 0.1], [1.1, 0.34], [1.36, 0.72], [1.44, 0.98], [1.36, 1.02], [1.28, 0.94], [1.2, 0.72], [0.98, 0.42], [0.6, 0.2], [0, 0.17]], mat(0xffffff, 0.34, { map: clay, bumpMap: clay, bumpScale: 0.014 }), bowl);
-  const band = mat(0xf0e2c4, 0.6);
-  for (let i = 0; i < 28; i++) {
-    const a = (i / 28) * 6.283, d = mesh(new T.SphereGeometry(i ? 0.055 : 0.11, 10, 8), band, bowl);
-    d.position.set(Math.cos(a) * 1.32, 0.72, Math.sin(a) * 1.32);
+  g.setAttribute("color", new T.Float32BufferAttribute(cols, 3)); g.computeVertexNormals();
+  const core = add(g, M(0xffffff, 0.56, { vertexColors: true }), p);
+  const crumbs = new T.InstancedMesh(new T.DodecahedronGeometry(1, 0), M(0xffffff, 0.46, { flatShading: true, clearcoat: 0.24 }), count), o = new T.Object3D();
+  const tones = [0x3b1a06, 0x4e260c, 0x623414, 0x744019, 0x4e260c, 0x623414, 0x945a28, 0xd4a264, 0x325e1e];
+  for (let i = 0; i < count; i++) {
+    const y = 1 - (i + 0.5) * 2 / count, q = Math.sqrt(1 - y * y), a = i * 2.39996;
+    o.position.set(Math.cos(a) * q, y, Math.sin(a) * q); o.position.multiplyScalar(rad * lump(o.position));
+    o.rotation.set(rnd() * 6, rnd() * 6, rnd() * 6);
+    const k = size * (0.45 + rnd() ** 2 * 1.1); o.scale.set(k, k * 0.7, k * 0.85); o.updateMatrix();
+    crumbs.setMatrixAt(i, o.matrix); crumbs.setColorAt(i, col(any(tones)));
   }
+  crumbs.castShadow = crumbs.receiveShadow = true; crumbs.frustumCulled = false; core.add(crumbs);
+  return core;
+}
 
-  const white = mat(0xf4ecd8, 0.18);
-  const milk = mesh(new T.RingGeometry(0.001, 1, 72, 28), white);
-  milk.rotation.x = -Math.PI / 2; milk.castShadow = false;
-  milk.material = white.clone(); milk.material.transparent = true; milk.material.opacity = 0.86;
-  const brass = mat(0xc99b45, 0.25, { metalness: 1 }), jug = new T.Group(); S.add(jug);
-  lathe([[0, -0.8], [0.45, -0.8], [0.68, -0.35], [0.45, 0.3], [0.42, 0.55], [0.62, 0.8]], brass, jug);
-  const hd = mesh(new T.TorusGeometry(0.38, 0.07, 10, 32, Math.PI), brass, jug);
-  hd.position.x = 0.5; hd.rotation.z = -Math.PI / 2;
-  const stream = mesh(new T.BufferGeometry(), white);
-  let lastStreamP = -1;
+/* ==========================================================
+   FILM 1: #bowl-film (Terracotta bowl, milk pour, millet)
+   ========================================================== */
+(function () {
+  const ctx = studio("bowl-film", true);
+  if (!ctx) return;
+  const { sec, stage, R, S, cam, wood, keys } = ctx;
+  const mobile = innerWidth < 820;
 
-  // Cereal flakes, oats, millet puffs, dates, almonds, pumpkin seeds
-  let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  const rough = (g, a, bend = 0) => {
-    const P = g.attributes.position;
-    for (let i = 0; i < P.count; i++) {
-      const x = P.getX(i), y = P.getY(i), z = P.getZ(i);
-      const n = s => Math.sin(x * 41 + s) * Math.sin(y * 53 + s * 2) + Math.sin(z * 47 + s * 3);
-      P.setXYZ(i, x + n(1) * a, y + n(4) * a + bend * x * x, z + n(7) * a);
-    }
-    g.computeVertexNormals(); return g;
-  };
-  const grain = speck("#eeeeee", 9000), bits = [];
-  [
-    [rough(new T.SphereGeometry(0.15, 16, 10).scale(1, 0.14, 0.8), 0.012, 2.4), 0xd59a3c, 170],
-    [rough(new T.CylinderGeometry(0.11, 0.1, 0.028, 14, 2), 0.011), 0xe2c48a, 110],
-    [new T.SphereGeometry(0.035, 8, 6), 0xe8c65a, 150],
-    [rough(new T.IcosahedronGeometry(0.1, 3).scale(1.7, 0.8, 0.9), 0.012), 0x4a200f, 22],
-    [rough(new T.SphereGeometry(0.11, 14, 10).scale(1.5, 0.4, 0.8), 0.004), 0xa96b3b, 30],
-    [new T.SphereGeometry(0.09, 14, 8).scale(1.3, 0.3, 0.65), 0x647a34, 30]
-  ].forEach(([g, c, n], k) => {
-    const ms = [1, 0.8, 0.65].map(s => {
-      const m = mat(c, k === 3 ? 0.3 : 0.7, { map: grain, bumpMap: grain, bumpScale: 0.008 });
-      m.color.multiplyScalar(s); return m;
-    });
-    for (let i = 0; i < n; i++) {
-      const o = mesh(g, ms[i % 3]), a = rnd() * 6.283, r = Math.sqrt(rnd());
-      o.scale.setScalar(0.8 + rnd() * 0.4);
-      bits.push({ o, heavy: k > 1 && k < 5, x: Math.cos(a) * r * 1.08, z: Math.sin(a) * r * 1.08, y: 0.72 + (1 - r * r) * 0.36 * rnd() + (k > 2 ? 0.08 : 0), t: rnd(), rx: rnd() * 6, ry: rnd() * 6 });
-    }
-  });
+  add(new T.CylinderGeometry(5, 5, 0.3, 96), TM(wood, 0.4, 0.01), S, 0, -0.17);
+  leafPlate(S, 8.4, 2.2);
+  const bowl = group(S), shade = contact(S, 1.9, 0.05);
+  lathe([[0, 0.02], [0.7, 0.02], [0.72, 0.12], [1.15, 0.36], [1.4, 0.75], [1.47, 1], [1.42, 1.06], [1.35, 1], [1.24, 0.72], [1, 0.42], [0.6, 0.23], [0, 0.19]],
+    TM(paint("#a4502d", ["#6f2d16", "#c8754a", "#4a1d0c"], 7000, 4), 0.52, 0.016, { clearcoat: 0.28, clearcoatRoughness: 0.38 }), bowl);
+  const milkMat = M(0xf4ecda, 0.18, { clearcoat: 1, clearcoatRoughness: 0.05, emissive: col(0x2e281c) });
+  const milk = add(new T.RingGeometry(0.001, 1, 96, 40), milkMat, S); milk.rotation.x = -Math.PI / 2; milk.castShadow = false;
+  const jug = group(S), brass = M(0xd2a452, 0.22, { metalness: 1 });
+  lathe([[0, -0.8], [0.5, -0.8], [0.68, -0.4], [0.45, 0.3], [0.44, 0.55], [0.62, 0.8]], brass, jug);
+  add(new T.TorusGeometry(0.4, 0.06, 12, 32, Math.PI), brass, jug, 0.52).rotation.z = -1.571;
+  const stream = add(new T.BufferGeometry(), milkMat, S);
+  const kinds = [
+    [ellip(0.15, 1.1, 0.16, 0.8, 0.22), M(0xd39a45, 0.65), mobile ? 96 : 128],
+    [ellip(0.1, 1.2, 0.2, 1, 0.1), M(0xe5cb95, 0.7), mobile ? 64 : 88],
+    [ellip(0.11, 1.6, 0.45, 0.8, 0.03), nutMat(), 20],
+    [ellip(0.1, 1.5, 0.8, 0.9, 0.2), M(0x4a1c0c, 0.28, { clearcoat: 0.65 }), 18],
+    [ellip(0.09, 1.3, 0.3, 0.65, 0.02), M(0x6b8038, 0.48), 24]
+  ];
+  const bits = [];
+  kinds.forEach(([g, m, n]) => { for (let i = 0; i < n; i++) { const a = rnd() * 6.28, r = Math.sqrt(rnd()) * 1.02; bits.push({ o: add(g, m, S), x: Math.cos(a) * r, z: Math.sin(a) * r, h: (1 - r * r / 1.1) * rnd() * 0.3, t: rnd(), a: rnd() * 6 }); } });
+  const spoon = group(S), sw = TM(wood, 0.45);
+  add(ellip(0.28, 1.35, 0.35, 1, 0), sw, spoon, 0.6, 0.95);
+  add(new T.CylinderGeometry(0.06, 0.075, 2, 16), sw, spoon, 1.65, 1.35).rotation.z = -1.17;
 
-  const dot = tex(64, 64, g => {
-    const q = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    q.addColorStop(0, "rgba(255,230,180,1)"); q.addColorStop(1, "rgba(255,230,180,0)");
-    g.fillStyle = q; g.fillRect(0, 0, 64, 64);
-  });
-  const dust = [];
-  for (let i = 0; i < 70; i++) {
-    const o = new T.Sprite(new T.SpriteMaterial({ map: dot, transparent: true, color: 0xa67936, opacity: 0.08 + rnd() * 0.2, depthWrite: false }));
-    o.scale.setScalar(0.03 + rnd() * rnd() * 0.35);
-    o.position.set(rnd() * 16 - 8, rnd() * 6, rnd() * 10 - 7);
-    o.userData.y = o.position.y; S.add(o); dust.push(o);
-  }
-  const drops = [];
-  for (let i = 0; i < 60; i++) {
-    const o = mesh(new T.SphereGeometry(0.02 + rnd() * 0.035, 8, 6), white);
-    drops.push({ o, a: rnd() * 6.283, v: 0.3 + rnd() * 1.1, h: 0.4 + rnd() * 1.1, t: rnd() });
-  }
-  const spoon = new T.Group(); spoon.rotation.y = -0.6; S.add(spoon); const sw = mat(0xb47a43, 0.4);
-  const head = mesh(new T.SphereGeometry(0.26, 24, 16), sw, spoon);
-  head.scale.set(1.35, 0.35, 1); head.position.set(0.5, 0.8, 0); head.rotation.z = 0.4;
-  mesh(new T.TubeGeometry(new T.LineCurve3(new T.Vector3(0.72, 0.86, 0), new T.Vector3(2.5, 1.7, 0)), 20, 0.065, 12), sw, spoon);
-
-  const clamp = v => Math.max(0, Math.min(1, v));
-  const span = (p, a, b) => clamp((p - a) / (b - a));
-  const ease = t => t * t * (3 - 2 * t);
-  const mix = (a, b, t) => a + (b - a) * t;
-  const K = [[0, -1.1, 0.08, 12, 1.4], [0.1, -0.8, 0.1, 8, 1.6], [0.17, -0.3, 0.12, 6.5, 0.6], [0.28, 0.7, 0.2, 5.2, 0.6], [0.38, 1.3, 0.55, 7, 0.5], [0.45, 0.1, 0.22, 9, 1.4], [0.54, -0.25, 0.2, 5, 0.9], [0.62, 0.3, 0.5, 6.5, 0.8], [0.72, 0.9, 0.55, 7, 1], [0.82, 0.2, 0.62, 4.3, 0.8], [0.89, 0.1, 1.1, 5.6, 0.7], [1, -0.3, 0.72, 6, 0.75]];
-
+  let lastStream = 0, lastNorm = 0;
   function frame(p) {
-    const fly = span(p, 0.02, 0.16), spin = span(p, 0.02, 0.38), left = 1 - spin, b = span(p, 0.16, 0.25);
-    const tilt = 0.45 * Math.pow(1 - span(p, 0.04, 0.38), 1.6), ph = left * left * 38;
-    bowl.position.set(mix(-8, 0, 1 - (1 - fly) ** 2), (fly < 1 ? 4 * (1 - fly * fly) + Math.sin(fly * Math.PI) : 0) + Math.abs(Math.sin(b * Math.PI * 2)) * (1 - b) * 0.8 + Math.sin(tilt) * 0.85, mix(1, 0, fly));
-    bowl.rotation.set(tilt * Math.cos(ph), -(left ** 3) * 30, tilt * Math.sin(ph));
-
-    const inn = ease(span(p, 0.39, 0.46)), out = ease(span(p, 0.61, 0.67));
-    const tip = ease(span(p, 0.44, 0.49)) * (1 - ease(span(p, 0.58, 0.62)));
-    jug.position.set(mix(7, 1.5, inn) + out * 6, 2.7 + out * 2, 0);
-    jug.rotation.z = tip * 1.1; jug.visible = inn > 0 && out < 1;
-
-    const lv = mix(0.2, 0.72, span(p, 0.49, 0.61)) + 0.06 * span(p, 0.7, 0.95);
-    milk.visible = p > 0.49;
-    if (milk.visible) {
-      milk.position.y = lv;
-      const rad = lv < 0.42 ? mix(0.62, 0.97, (lv - 0.2) / 0.22) : mix(0.97, 1.2, (lv - 0.42) / 0.3);
-      milk.scale.set(rad, rad, 1);
-      const amp = 0.045 * tip + 0.018 * span(p, 0.68, 0.76) + 0.012 * span(p, 0.76, 0.8) * (1 - span(p, 0.95, 1));
-      const P = milk.geometry.attributes.position, now = performance.now() * 0.012;
-      for (let i = 0; i < P.count; i++) {
-        const d = Math.hypot(P.getX(i), P.getY(i));
-        P.setZ(i, Math.sin(d * 26 - now) * amp * (1 - d));
-      }
+    const nowMs = performance.now(), now = nowMs * 0.001, land = E(p, 0.04, 0.3);
+    bowl.position.set(mix(-7, 0, land), Math.sin(land * Math.PI) * 1.4, 0); bowl.rotation.y = (1 - land) ** 2 * -9;
+    shade.position.x = bowl.position.x;
+    const inn = E(p, 0.38, 0.45), out = E(p, 0.6, 0.67), tip = E(p, 0.43, 0.49) * (1 - E(p, 0.57, 0.61));
+    jug.visible = inn > 0 && out < 1; jug.position.set(mix(7, 1.45, inn) + out * 6, 2.6 + out * 2, 0); jug.rotation.z = tip * 1.1;
+    const lv = mix(0.3, 0.76, E(p, 0.48, 0.6)); milk.visible = p > 0.48; milk.position.y = lv;
+    const rad = lv < 0.5 ? mix(0.8, 1.08, (lv - 0.3) / 0.2) : mix(1.08, 1.25, (lv - 0.5) / 0.26); milk.scale.set(rad, rad, 1);
+    const head = span(p, 0.47, 0.5), tail = span(p, 0.58, 0.61), pour = head > 0 && tail < 1;
+    if (milk.visible && nowMs - lastNorm > 32) {
+      lastNorm = nowMs;
+      const P = milk.geometry.attributes.position;
+      for (let i = 0; i < P.count; i++) { const d = Math.hypot(P.getX(i), P.getY(i)); P.setZ(i, Math.sin(d * 24 - now * 11) * (1 - d) * (pour ? 0.045 : 0.006)); }
       P.needsUpdate = true; milk.geometry.computeVertexNormals();
     }
-
-    const headP = span(p, 0.48, 0.51), tailP = span(p, 0.59, 0.62);
-    stream.visible = headP > 0 && tailP < 1;
-    if (stream.visible && Math.abs(p - lastStreamP) > 0.002) {
-      lastStreamP = p;
+    stream.visible = pour;
+    if (pour && nowMs - lastStream > 34) {
+      lastStream = nowMs;
       jug.updateMatrixWorld();
-      const a = jug.localToWorld(new T.Vector3(-0.62, 0.8, 0));
-      const c = new T.QuadraticBezierCurve3(a, new T.Vector3(0.05, a.y, 0), new T.Vector3(0, lv, 0)), pts = [];
-      for (let i = 0; i <= 20; i++) pts.push(c.getPoint(mix(tailP, headP, i / 20)));
-      stream.geometry.dispose();
-      stream.geometry = new T.TubeGeometry(new T.CatmullRomCurve3(pts), 28, 0.085 * Math.max(0.35, tip), 10);
+      const a = jug.localToWorld(new T.Vector3(-0.62, 0.8, 0)), c = new T.QuadraticBezierCurve3(a, new T.Vector3(0.1, a.y, 0), new T.Vector3(0, lv, 0));
+      const pts = Array.from({ length: 16 }, (_, i) => c.getPoint(mix(tail, head, i / 15)).add(new T.Vector3(Math.sin(i - now * 18) * 0.008, 0, 0)));
+      stream.geometry.dispose(); stream.geometry = new T.TubeGeometry(new T.CatmullRomCurve3(pts), 28, 0.065, 10);
     }
-
-    spoon.visible = p > 0.92;
-    spoon.position.y = mix(3, 0, ease(span(p, 0.92, 0.97)));
-    const now2 = performance.now() * 0.002;
     bits.forEach(q => {
-      const land = 0.71 + q.t * 0.2, t = span(p, land - 0.06, land), k = ease(span(p, land, land + 0.08));
-      q.o.visible = t > 0;
+      const at = 0.66 + q.t * 0.16, f = span(p, at - 0.06, at), sink = E(p, at, at + 0.1);
+      q.o.visible = f > 0;
       if (!q.o.visible) return;
-      const top = lv + 0.14 + (q.y - 0.72), deep = lv - 0.055 + (q.y - 0.72) * (q.heavy ? 0.7 : 0.9);
-      const bob = t >= 1 ? Math.sin(now2 * 2 + q.ry * 3) * 0.014 * (1 - k * 0.7) : 0;
-      const y = mix(6, mix(top, deep, k), t * t) + bob;
-      const wall = y < 0.42 ? 0.55 + Math.max(0, y - 0.2) * 1.8 : 0.95 + Math.min(0.3, y - 0.42) * 0.85;
-      const f = Math.min(1 - 0.1 * t, wall / (Math.hypot(q.x, q.z) + 0.001));
-      q.o.position.set(q.x * f, y, q.z * f);
-      q.o.rotation.set((1 - t) * q.rx * 2 + q.rx * 0.08 + k * Math.sin(q.ry) * 0.5, q.ry + k * 0.4, (1 - t) * q.ry + k * Math.cos(q.rx) * 0.4);
+      q.o.position.set(q.x, mix(5, lv + 0.05 + q.h - sink * 0.06, f * f) + Math.sin(now * 2 + q.a) * 0.008 * f, q.z);
+      q.o.rotation.set((1 - f) * 4 + Math.sin(q.a) * 0.35, q.a, (1 - f) * 3 + Math.cos(q.a * 2) * 0.35);
     });
-
-    let i = 0; while (i < K.length - 2 && p > K[i + 1][0]) i++;
-    const t = ease(span(p, K[i][0], K[i + 1][0]));
-    const [az, el, dist, ly] = [1, 2, 3, 4].map(j => mix(K[i][j], K[i + 1][j], t));
-    const d = dist * Math.max(1, (dist < 6 ? 0.85 : 1.05) / cam.aspect);
-    const s = performance.now() * 0.001;
-    dust.forEach((o, j) => (o.position.y = o.userData.y + Math.sin(s * 0.4 + j) * 0.25));
-    drops.forEach(q => {
-      const u = (s * 1.6 + q.t) % 1, on = (p > 0.505 && p < 0.605) || (p > 0.69 && p < 0.9 && q.t < 0.4);
-      q.o.visible = on;
-      if (on) q.o.position.set(Math.cos(q.a) * q.v * u, lv + 4 * q.h * u * (1 - u) * 0.6, Math.sin(q.a) * q.v * u);
-    });
-    cam.position.set(Math.sin(az) * Math.cos(el) * d, ly + Math.sin(el) * d, Math.cos(az) * Math.cos(el) * d);
-    cam.lookAt(0, ly, 0);
+    spoon.visible = p > 0.88; spoon.position.y = mix(3, 0, E(p, 0.88, 0.96));
+    keys([[0, -0.8, 0.25, 11, 1.2], [0.22, 0.4, 0.3, 7, 0.7], [0.45, 0.1, 0.35, 9, 1.4], [0.6, -0.2, 0.6, 6.5, 0.8], [0.8, 0.3, 0.85, 5.6, 0.7], [1, -0.3, 0.7, 6.4, 0.7]], p);
   }
-
-  film(sec, stage, R, S, cam, frame, [
-    [0, "Pure", "01 / 06 · Morning Ritual", "Scroll slowly to begin the", "craft.", "#f9e3d6", 0, "", ["தூய்மை", "01 / 06 · காலை சடங்கு", "மெதுவாக கீழே சுழன்று", "தொடங்குங்கள்."]],
-    [0.08, "Thrown", "02 / 06 · Clay & Wheel", "Every morning starts", "somewhere.", "#f9e3d6", 0, "wheel", ["மண்பாண்டம்", "02 / 06 · களிமண் & சக்கரம்", "ஒவ்வொரு காலையும் அழகாகத்", "தொடங்குகிறது."]],
-    [0.22, "Rooted", "03 / 06 · Terracotta Bowl", "Spinning down to warm", "stillness.", "#f7ddcd", 0, "wheel", ["வேரூன்றியது", "03 / 06 · சுடுமண் கிண்ணம்", "சுழற்சி அமைதியில் வந்து", "நிற்கிறது."]],
-    [0.42, "Poured", "04 / 06 · Fresh Milk", "A silky splash into the", "bowl.", "#fae9dc", 0, "milkPour", ["ஊற்றுதல்", "04 / 06 · சுத்தமான பால்", "கிண்ணத்தில் மிதமாக விழும்", "பால்."]],
-    [0.65, "Millet", "05 / 06 · Whole Grains", "Flakes, nuts, seeds and", "dates.", "#f9e3d6", 0, "cerealDrop", ["சிறுதானியம்", "05 / 06 · முழு தானியங்கள்", "பாதாம், விதைகள் மற்றும்", "பேரீச்சம்பழம்."]],
-    [0.8, "Soaked", "06 / 06 · Ready to Enjoy", "Every bite settles into the", "milk.", "#f7ddcd", 0, "leafServe", ["ஊறியது", "06 / 06 · சுவைக்கத் தயார்", "ஒவ்வொரு கடியும் பாலோடு", "கலக்கிறது."]]
-  ], [[1, 0.3, 0]], 1, "100% இயற்கையானது · சர்க்கரை இல்லை");
+  film(sec, stage, R, S, cam, frame, TITLES1, [[1, 0.3, 0]], 1, "100% இயற்கையானது · சர்க்கரை இல்லை");
 })();
 
-// ==========================================================
-// FILM 2: #kitchen-film (Dosa, Idli, Laddu & Full Feast)
-// ==========================================================
+/* ==========================================================
+   FILM 2: #kitchen-film (Shared beveled stove, dosa, idli, 3D-instanced laddus & feast)
+   ========================================================== */
 (function () {
-  const sec = document.getElementById("kitchen-film");
-  if (!sec || !window.THREE) return;
-  const stage = sec.firstElementChild;
-  const T = THREE;
-  let R;
-  try {
-    R = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
-  } catch {
-    sec.hidden = true;
-    return;
-  }
-  R.setPixelRatio(Math.min(devicePixelRatio || 1, innerWidth < 820 ? 1.5 : 2));
-  R.shadowMap.enabled = true;
-  R.shadowMap.type = T.PCFSoftShadowMap;
-  R.outputEncoding = T.sRGBEncoding;
-  R.toneMapping = T.ACESFilmicToneMapping;
-  R.domElement.addEventListener("webglcontextlost", e => e.preventDefault(), false);
-  stage.prepend(R.domElement);
+  const ctx = studio("kitchen-film", false);
+  if (!ctx) return;
+  const { sec, stage, R, S, cam, wood, keys } = ctx;
+  const mobile = innerWidth < 820;
 
-  const S = new T.Scene(), cam = new T.PerspectiveCamera(34, 1, 0.1, 100);
-  const col = c => new T.Color(c).convertSRGBToLinear();
-  const env = new T.Scene(); env.background = col(0x4a4038);
-  [[-8, 6, 4, 0xffffff], [8, 4, -3, 0xffc98a], [0, 10, 0, 0xfff4e0]].forEach(([x, y, z, c]) => {
-    const m = new T.Mesh(new T.PlaneGeometry(6, 6), new T.MeshBasicMaterial({ color: c, side: 2 }));
-    m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m);
-  });
-  S.environment = new T.PMREMGenerator(R).fromScene(env, 0.04).texture;
-  S.add(new T.HemisphereLight(0xfff0dc, 0xcdbb96, 0.4));
-  const rimA = new T.SpotLight(col(0xffc98a), 1.2, 40, 0.6, 0.8); rimA.position.set(6, 4, -7); S.add(rimA);
-  const rimB = new T.SpotLight(col(0xdfeeff), 0.6, 40, 0.6, 0.8); rimB.position.set(-7, 3, -5); S.add(rimB);
-  const key = new T.SpotLight(col(0xfff0d8), 1.4, 40, 0.42, 1); key.position.set(1, 11, 4); S.add(key);
-  const sun = new T.DirectionalLight(col(0xffe9c8), 1.2); sun.position.set(-5, 8, 3); sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = 0.02;
-  Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8 });
-  S.add(sun);
+  const steel = M(0xd5d5d8, 0.24, { metalness: 1 }), iron = TM(paint("#242120", ["#0e0d0c", "#4a4440"], 5000, 3), 0.42, 0.01, { metalness: 0.6 });
+  const granite = paint("#2e2b29", ["#0d0c0b", "#756b62", "#a89c8e"], 9000, 4);
+  const counter = group(S), table = group(S);
+  add(new T.BoxGeometry(18, 0.4, 10), TM(granite, 0.18, 0.003), counter, 0, -0.22);
 
-  const tex = (w, h, draw) => {
-    const c = document.createElement("canvas"); c.width = w; c.height = h;
-    draw(c.getContext("2d"), w, h);
-    const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 8; return t;
-  };
-  const mat = (c, r = 0.6, o = {}) => new T.MeshStandardMaterial({ color: col(c), roughness: r, side: 2, ...o });
-  const mesh = (g, m, p = S) => { const o = new T.Mesh(g, m); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
-  const lathe = (a, m, p) => mesh(new T.LatheGeometry(a.map(v => new T.Vector2(...v)), 72), m, p);
-
-  const wd = tex(512, 512, (g, w, h) => {
-    g.fillStyle = "#6b3f22"; g.fillRect(0, 0, w, h);
-    for (let y = 0; y < h; y += 5) {
-      g.strokeStyle = `rgba(30,12,0,${Math.random() * 0.5})`;
-      g.lineWidth = 1 + Math.random() * 3;
-      g.beginPath();
-      for (let x = 0; x <= w; x += 16) g.lineTo(x, y + Math.sin(x / 70 + y / 40) * 6);
-      g.stroke();
-    }
-  });
-  const TB = new T.Group(); S.add(TB);
-  mesh(new T.CylinderGeometry(5.2, 5.2, 0.35, 96), mat(0xd8c2a8, 0.42, { map: wd, envMapIntensity: 0.6 }), TB).position.y = -0.2;
-  const leaf = tex(1024, 512, (g, w, h) => {
-    const q = g.createLinearGradient(0, 0, 0, h);
-    q.addColorStop(0, "#2f6a24"); q.addColorStop(0.5, "#5c9c33"); q.addColorStop(1, "#2a5f20");
-    g.fillStyle = q; g.fillRect(0, 0, w, h);
-    for (let x = -200; x < w; x += 7) {
-      const a = Math.random();
-      g.strokeStyle = a < 0.5 ? `rgba(190,225,110,${0.08 + a * 0.5})` : "rgba(15,55,10,.22)";
-      g.lineWidth = a < 0.08 ? 3 : 1.2;
-      for (const d of [-1, 1]) {
-        g.beginPath(); g.moveTo(x, h / 2);
-        g.quadraticCurveTo(x + 55, h / 2 + d * h * 0.22, x + 125, h / 2 + d * h * 0.52);
-        g.stroke();
-      }
-    }
-  });
-  const lg = new T.PlaneGeometry(1, 1, 160, 30), lp = lg.attributes.position;
-  for (let i = 0; i < lp.count; i++) {
-    const u = lp.getX(i) + 0.5, v = lp.getY(i) * 2;
-    let w = 2.75 * Math.pow(Math.sin(Math.PI * Math.min(0.985, u * 0.93 + 0.04)), 0.55) * (1 + 0.025 * Math.sin(u * 47));
-    for (const [c, side, dp] of [[0.22, 1, 0.45], [0.63, -1, 0.55], [0.78, 1, 0.3]]) {
-      if (v * side > 0) w *= 1 - dp * Math.max(0, 1 - Math.abs(u - c) / 0.014) * Math.abs(v);
-    }
-    lp.setXYZ(i, (u - 0.5) * 8.8, 0.015 + Math.pow(Math.abs(v), 7) * (0.14 + 0.05 * Math.sin(u * 31 + v * 2)), -v * w);
-  }
-  lg.computeVertexNormals();
-  const lfg = new T.Group(); lfg.position.y = -0.005; TB.add(lfg);
-  mesh(lg, mat(0xffffff, 0.36, { map: leaf, bumpMap: leaf, bumpScale: 0.025 }), lfg);
-  mesh(new T.TubeGeometry(new T.LineCurve3(new T.Vector3(-4.85, 0.02, 0), new T.Vector3(4.2, 0.012, 0)), 40, 0.045, 10), mat(0x9dbb52, 0.4), lfg);
-
-  let seed = 5; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  const clamp = v => Math.max(0, Math.min(1, v)), span = (p, a, b) => clamp((p - a) / (b - a)), ease = t => t * t * t * (t * (t * 6 - 15) + 10), mix = (a, b, t) => a + (b - a) * t;
-  const rough = (g, a) => {
-    const P = g.attributes.position;
-    for (let i = 0; i < P.count; i++) {
-      const x = P.getX(i), y = P.getY(i), z = P.getZ(i);
-      const n = s => Math.sin(x * 23 + s) * Math.sin(y * 31 + s * 2) + Math.sin(z * 27 + s * 3);
-      P.setXYZ(i, x + n(1) * a, y + n(4) * a, z + n(7) * a);
-    }
-    g.computeVertexNormals(); return g;
-  };
-  const grain = tex(256, 256, (g, w, h) => {
-    g.fillStyle = "#ddd"; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 5000; i++) { g.fillStyle = Math.random() < 0.5 ? "#999" : "#fff"; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
-  });
-  const group = () => { const g = new T.Group(); S.add(g); return g; };
-
-  // Granite counter (K2) holds ONE shared gas stove for BOTH dosa & idli cooking
-  const K2 = group();
-  const iron = mat(0x1c1a19, 0.38, { metalness: 0.7, bumpMap: grain, bumpScale: 0.008 });
-  const flames = [], glass = mat(0x141414, 0.08, { metalness: 0.4 }), chrome = mat(0xbfbfbf, 0.22, { metalness: 1 });
-  const sharedStove = new T.Group(); K2.add(sharedStove);
-  function stove(g) {
-    mesh(new T.BoxGeometry(6.4, 0.14, 5.8), chrome, g).position.y = 0.03;
-    mesh(new T.BoxGeometry(6.1, 0.08, 5.5), glass, g).position.y = 0.12;
-    for (const x of [-2.5, 2.5]) { const k = mesh(new T.CylinderGeometry(0.22, 0.25, 0.22, 24), chrome, g); k.position.set(x, 0.25, 2.4); }
-    mesh(new T.CylinderGeometry(1, 1.1, 0.18, 40), iron, g).position.y = 0.22;
-    for (let i = 0; i < 4; i++) { const a = i * 1.571 + 0.785, b = mesh(new T.BoxGeometry(1.9, 0.12, 0.16), iron, g); b.position.set(Math.cos(a) * 1.9, 0.3, Math.sin(a) * 1.9); b.rotation.y = -a; }
-    for (let i = 0; i < 30; i++) {
-      const a = (i / 30) * 6.283, f = mesh(new T.ConeGeometry(0.1, 0.45, 8), new T.MeshBasicMaterial({ color: i % 3 ? 0x2f7dff : 0x8fd0ff, transparent: true, opacity: 0.9 }), g);
-      f.position.set(Math.cos(a) * 2.52, 0.38, Math.sin(a) * 2.52); f.castShadow = false; flames.push(f);
-    }
-  }
-  stove(sharedStove);
-
-  // Cast-iron tawa & dosa (swaps onto the shared stove first)
-  const D = group(), DS = new T.Group(); D.add(DS);
-  mesh(new T.CylinderGeometry(2.45, 2.3, 0.16, 72), iron, DS).position.y = 0.45;
-  mesh(new T.BoxGeometry(1.8, 0.12, 0.3), iron, DS).position.set(3.2, 0.45, 0);
-
-  const dg = new T.RingGeometry(0.001, 1, 90, 40); dg.rotateX(-Math.PI / 2);
-  const DP = dg.attributes.position, base = Float32Array.from(DP.array);
-  const blot = (g, x, y, r, c) => {
-    const q = g.createRadialGradient(x, y, 0, x, y, r);
-    q.addColorStop(0, `rgba(${c})`); q.addColorStop(1, `rgba(${c.replace(/[^,]+$/, "0")})`);
-    g.fillStyle = q; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
-  };
-  const pores = (g, n, c, max) => {
-    g.fillStyle = c;
-    for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * 252; g.beginPath(); g.arc(256 + Math.cos(a) * r, 256 + Math.sin(a) * r, 0.6 + Math.random() ** 3 * max, 0, 7); g.fill(); }
-  };
-  const crust = tex(512, 512, (g, w) => {
-    const q = g.createRadialGradient(256, 256, 0, 256, 256, 256);
-    q.addColorStop(0, "#b8661c"); q.addColorStop(0.55, "#cf8526"); q.addColorStop(0.86, "#e0a447"); q.addColorStop(1, "#efd29a");
-    g.fillStyle = q; g.fillRect(0, 0, w, w);
-    for (let i = 0; i < 90; i++) { const a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * 210; blot(g, 256 + Math.cos(a) * r, 256 + Math.sin(a) * r, 12 + Math.random() * 34, Math.random() < 0.65 ? "120,52,8,.5" : "244,190,90,.55"); }
-    g.strokeStyle = "rgba(255,214,130,.28)"; g.lineWidth = 5; g.beginPath();
-    for (let a = 0; a < 60; a += 0.1) { const r = a * 4 + Math.sin(a * 7) * 2; g.lineTo(256 + Math.cos(a) * r, 256 + Math.sin(a) * r); }
-    g.stroke();
-    pores(g, 2200, "rgba(92,36,4,.55)", 3.4); pores(g, 900, "rgba(255,232,170,.6)", 2.4);
-  });
-  const batter = tex(512, 512, (g, w) => { g.fillStyle = "#f1e5c4"; g.fillRect(0, 0, w, w); pores(g, 1400, "rgba(176,146,92,.45)", 5); pores(g, 500, "rgba(255,252,235,.9)", 3); });
-  const raw = mesh(dg, mat(0xffffff, 0.3, { map: batter, bumpMap: batter, bumpScale: 0.03 }), D);
-  const skin = mesh(dg, mat(0xffffff, 0.34, { map: crust, bumpMap: crust, bumpScale: 0.045, transparent: true, polygonOffset: true, polygonOffsetFactor: -2 }), D);
-  raw.position.y = skin.position.y = 0.545; raw.frustumCulled = skin.frustumCulled = false;
-
-  const steel = mat(0xd8d8d8, 0.2, { metalness: 1 }), ladle = group();
-  mesh(new T.SphereGeometry(0.4, 32, 16, 0, 6.283, 1.57, 1.57), steel, ladle);
-  mesh(new T.TubeGeometry(new T.LineCurve3(new T.Vector3(0.38, 0, 0), new T.Vector3(2, 1.2, 0)), 12, 0.06, 10), steel, ladle);
-  const stream = mesh(new T.CylinderGeometry(0.09, 0.11, 1, 16), mat(0xeadfba, 0.3), ladle); stream.position.x = -0.3;
-  const soft = tex(64, 64, g => { const q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, "rgba(255,255,255,1)"); q.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = q; g.fillRect(0, 0, 64, 64); });
-  const steam = []; for (let i = 0; i < 30; i++) { const o = new T.Sprite(new T.SpriteMaterial({ map: soft, transparent: true, depthWrite: false })); D.add(o); steam.push({ o, a: rnd() * 6.283, r: Math.sqrt(rnd()) * 1.7, t: rnd() }); }
-
-  // Laddus — rimmed hammered brass uruli, glossy date-almond-curry dough & embedded 3D nuts/leaves
-  const L = group(), bits = [], leafGeo = new T.SphereGeometry(0.22, 14, 8).scale(1.45, 0.08, 0.62);
-  const brassMat = mat(0xd4a44a, 0.22, { metalness: 0.96, envMapIntensity: 1.15 });
-  const brassPlate = lathe([
-    [0, 0], [1.85, 0], [2.18, 0.10], [2.36, 0.28], [2.40, 0.34],
-    [2.30, 0.36], [2.10, 0.20], [1.82, 0.14], [0, 0.14]
-  ], brassMat, L);
-  brassPlate.position.y = 0.02;
-  const dateGeo = rough(new T.SphereGeometry(0.2, 20, 14).scale(1.65, 0.85, 0.92), 0.016);
-  const almondGeo = rough(new T.SphereGeometry(0.14, 16, 12).scale(1.65, 0.52, 0.9), 0.005);
-  const flaxGeo = new T.SphereGeometry(0.065, 10, 8).scale(1.7, 0.45, 0.8);
-  [[dateGeo, 0x52210e, 34, 0.26], [almondGeo, 0xc98a4a, 34, 0.42], [leafGeo, 0x2e6b21, 30, 0.34], [flaxGeo, 0xb88644, 28, 0.38]].forEach(([g, c, n, ro]) => {
-    const m = mat(c, ro, { bumpMap: grain, bumpScale: 0.012 });
-    for (let i = 0; i < n; i++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * 1.48; bits.push({ o: mesh(g, m, L), x: Math.cos(a) * r, z: Math.sin(a) * r, y: 0.30 + (1.5 - r) * 0.42 * rnd(), t: rnd(), a: rnd() * 6 }); }
-  });
-  const flecks = tex(512, 512, (g, w) => {
-    g.fillStyle = "#6c3a19"; g.fillRect(0, 0, w, w);
-    for (let i = 0; i < 6500; i++) {
-      const v = Math.random();
-      g.fillStyle = v < 0.34 ? "#47220d" : v < 0.62 ? "#844b22" : v < 0.77 ? "#2f641f" : v < 0.85 ? "#43842d" : v < 0.94 ? "#c99552" : "#edd19e";
-      g.beginPath(); g.ellipse(Math.random() * w, Math.random() * w, 2.5 + Math.random() * 5, 1.8 + Math.random() * 3.5, Math.random() * 3, 0, 7); g.fill();
-    }
-  });
-  const dough = mat(0xffffff, 0.28, { map: flecks, bumpMap: flecks, bumpScale: 0.058, envMapIntensity: 0.75 });
-  const mash = mesh(rough(new T.SphereGeometry(1.42, 64, 32, 0, 6.283, 0, 1.57), 0.045), dough, L); mash.position.y = 0.2;
-  const ball = rough(new T.SphereGeometry(0.52, 64, 48), 0.018);
-  const nut = rough(new T.SphereGeometry(0.15, 18, 12).scale(1.42, 0.42, 0.78), 0.004);
-  const chip = rough(new T.SphereGeometry(0.085, 10, 8).scale(1.45, 0.45, 0.75), 0.003);
-  const curryBit = new T.SphereGeometry(0.12, 10, 6).scale(1.5, 0.14, 0.65);
-  const nm = mat(0xe6be82, 0.36, { map: grain, bumpMap: grain, bumpScale: 0.01 });
-  const cm = mat(0x2f6d21, 0.32, { bumpMap: grain, bumpScale: 0.008 });
-  // Tighter, jewel-like traditional laddu pyramid
-  const balls = [[0, 1.48], [-0.94, 0.56], [0, 0.56], [0.94, 0.56], [-0.47, -0.26], [0.47, -0.26], [0, -1.08]].map(([x, z], i) => {
-    const o = mesh(ball, dough, L);
-    const n = mesh(nut, nm, o); n.position.y = 0.51; n.rotation.y = i * 1.3;
-    // Studded roasted almond slivers & emerald curry-leaf flecks hugging each laddu surface
-    [[0.40, 0.24, 0.20, 0.5], [-0.36, 0.28, -0.22, -0.6], [0.16, 0.34, -0.34, 1.1], [-0.18, 0.32, 0.36, -0.8]].forEach(([sx, sy, sz, ry], k) => {
-      const m = mesh(k % 2 ? curryBit : chip, k % 2 ? cm : nm, o);
-      m.position.set(sx, sy, sz);
-      m.lookAt(sx * 2, sy * 2, sz * 2);
-      m.rotation.z += ry + i * 0.4;
+  // Sleek beveled glass-top gas stove — permanently anchored on counter for BOTH dosa & idli
+  const slab = (w, h, d, m, x, y, z) => {
+    const c = 0.25, sh = new T.Shape(); sh.moveTo(-w / 2 + c, -d / 2);
+    [[w / 2, -d / 2, w / 2, -d / 2 + c], [w / 2, d / 2, w / 2 - c, d / 2], [-w / 2, d / 2, -w / 2, d / 2 - c], [-w / 2, -d / 2, -w / 2 + c, -d / 2]].forEach(([cx, cy, ex, ey], i) => {
+      sh.lineTo(i === 0 ? w / 2 - c : i === 1 ? w / 2 : -w / 2 + (i === 2 ? c : 0), i === 0 ? -d / 2 : i === 1 ? d / 2 - c : i === 2 ? d / 2 : -d / 2 + c); sh.quadraticCurveTo(cx, cy, ex, ey);
     });
-    return { o, x, z, n };
+    return add(new T.ExtrudeGeometry(sh, { depth: h, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 3 }).rotateX(-1.571), m, counter, x, y, z);
+  };
+  slab(6.2, 0.12, 5.8, steel, 0, -0.02, 0.1);
+  slab(5.9, 0.02, 5.5, M(0x0c0c0e, 0.05, { clearcoat: 1 }), 0, 0.14, 0.1);
+  lathe([[0, 0.17], [1.15, 0.17], [1.1, 0.24], [0.75, 0.27], [0, 0.27]], steel, counter);
+  add(new T.CylinderGeometry(0.62, 0.68, 0.08, 48), iron, counter, 0, 0.29);
+  for (let i = 0; i < 6; i++) {
+    const a = i / 6 * 6.283, arm = group(counter); arm.rotation.y = -a;
+    add(new T.BoxGeometry(1.3, 0.07, 0.11), iron, arm, 2.15, 0.34);
+    add(new T.BoxGeometry(0.1, 0.18, 0.11), iron, arm, 2.76, 0.25);
+  }
+  for (const x of [-2.35, 2.35]) {
+    add(new T.CylinderGeometry(0.24, 0.28, 0.2, 40), steel, counter, x, 0.27, 2.45);
+    add(new T.BoxGeometry(0.08, 0.05, 0.4), iron, counter, x, 0.39, 2.45);
+  }
+  const flames = Array.from({ length: 36 }, (_, i) => {
+    const a = i / 36 * 6.283;
+    return add(ellip(0.07, 0.8, 2.6, 0.8, 0), new T.MeshBasicMaterial({ color: i % 4 ? 0x2a6cff : 0x8cc8ff, transparent: true, opacity: 0.65, blending: T.AdditiveBlending, depthWrite: false }), counter, Math.cos(a) * 1.12, 0.25, Math.sin(a) * 1.12);
   });
+
+  // Wooden serving table + curved glossy banana leaf
+  add(new T.CylinderGeometry(5.2, 5.2, 0.3, 96), TM(wood, 0.4, 0.01), table, 0, -0.17);
+  leafPlate(table, 8.8, 2.7);
+
+  // Cast-iron tawa & golden folded lentil dosa
+  const tawa = group(S); add(new T.CylinderGeometry(2.4, 2.3, 0.14, 80), iron, tawa, 0, 0.38); add(new T.BoxGeometry(1.8, 0.1, 0.3), iron, tawa, 3.1, 0.38);
+  const dosa = group(S), dg = new T.RingGeometry(0.001, 1, 96, 40).rotateX(-1.571), DP = dg.attributes.position, base = Float32Array.from(DP.array);
+  const batter = TM(paint("#efe2c0", ["#bfa878", "#fffaea"], 2500, 7), 0.3, 0.03);
+  const crust = TM(paint("#c97f26", ["#7d3a08", "#e8ac4c", "#a85a12"], 1200, 26, (g) => {
+    const q = g.createRadialGradient(256, 256, 170, 256, 256, 256); q.addColorStop(0, "rgba(240,215,160,0)"); q.addColorStop(1, "rgba(240,215,160,.9)"); g.fillStyle = q; g.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 3500; i++) { g.fillStyle = rnd() < 0.6 ? "rgba(90,35,3,.5)" : "rgba(255,228,160,.6)"; g.beginPath(); g.arc(rnd() * 512, rnd() * 512, 0.5 + rnd() ** 3 * 3.5, 0, 7); g.fill(); }
+  }), 0.28, 0.052, { clearcoat: 0.52, clearcoatRoughness: 0.24, transparent: true, polygonOffset: true, polygonOffsetFactor: -2 });
+  const raw = add(dg, batter, dosa), skin = add(dg, crust, dosa); raw.frustumCulled = skin.frustumCulled = false;
+
+  // Golden melted ghee spoon, shimmering stream & glossy clearcoat sheen puddle over the dosa
+  const gheeMat = M(0xf0b22c, 0.08, { clearcoat: 1, clearcoatRoughness: 0.04, transparent: true, opacity: 0.88, emissive: col(0x3a2000) });
+  const gheeSheen = add(new T.RingGeometry(0.001, 1.85, 64, 16).rotateX(-1.571), M(0xf4be3c, 0.04, { clearcoat: 1, clearcoatRoughness: 0.02, transparent: true, opacity: 0, polygonOffset: true, polygonOffsetFactor: -4 }), dosa, 0, 0.022, 0);
+  gheeSheen.castShadow = false;
+  const gheeSpoon = group(S), gBrass = M(0xd8a84e, 0.2, { metalness: 1 });
+  add(new T.SphereGeometry(0.28, 24, 14, 0, 6.283, 1.57, 1.57), gBrass, gheeSpoon);
+  add(new T.CylinderGeometry(0.045, 0.045, 1.55, 12).rotateZ(1.38), gBrass, gheeSpoon, 0.92, 0.14, 0);
+  add(new T.CircleGeometry(0.25, 24).rotateX(-1.571), gheeMat, gheeSpoon, 0, -0.04, 0);
+  const gheeStream = add(new T.CylinderGeometry(0.032, 0.048, 1.25, 14), gheeMat, gheeSpoon, -0.22, -0.68, 0);
+  const gheeDrops = Array.from({ length: 10 }, (_, i) => ({
+    o: add(ellip(0.085, 1.2, 0.35, 1.1, 0.04), gheeMat, dosa),
+    a: (i / 10) * 6.283, r: 0.32 + (i % 3) * 0.42
+  }));
+
+  // Idli steamer tray, 4 fluffy idlis & domed steel lid
+  const idli = group(S), crumb = TM(paint("#f7f3e6", ["#cfc3a2", "#fffdf4"], 3500, 5), 0.85, 0.035);
+  add(new T.CylinderGeometry(2.1, 2, 0.16, 72), steel, idli, 0, 0.4);
+  const cakes = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([x, z]) => add(lumpy(new T.SphereGeometry(0.72, 64, 40), 0.008, 7), crumb, idli, x * 0.85, 0.6, z * 0.85));
+  const lid = add(new T.SphereGeometry(2.15, 64, 24, 0, 6.283, 0, 1.571), steel, idli); lid.scale.y = 0.6;
+  const puff = steam(S, 40, 1.6);
+
+  // Sambar & 2 chutneys — curved gracefully along right side of banana leaf
+  const cups = group(S);
+  [["#b4560f", ["#7c2a08", "#e09a2c"]], ["#eeeacb", ["#c4cf96", "#ffffff"]], ["#a92a14", ["#701405", "#e0622a"]]].forEach(([c, t], i) => {
+    const g = group(cups); g.position.set([2.68, 3.10, 2.58][i], 0.04, [-1.18, 0.12, 1.32][i]);
+    lathe([[0, 0], [0.42, 0], [0.58, 0.12], [0.66, 0.46], [0.61, 0.47], [0.52, 0.14], [0, 0.1]], steel, g); contact(g, 0.9, 0.005);
+    add(new T.CircleGeometry(0.58, 48), TM(paint(c, t, 1400, 14), 0.18, 0.03, { clearcoat: 0.72 }), g, 0, 0.36).rotation.x = -1.571;
+    add(ellip(0.11, 1.6, 0.12, 0.7), M(0x29541a, 0.35), g, 0.1, 0.39, -0.05);
+  });
+
+  // Artisanal Curry-Leaf & Almond Laddus — warm golden brass uruli + 3D-instanced crumbly dough + studded nuts & leaves
+  const sweet = group(S), brassPlate = group(sweet);
+  const goldBrass = M(0xd4a44a, 0.22, { metalness: 0.96, envMapIntensity: 1.15 });
+  lathe([[0, 0], [1.9, 0], [2.26, 0.16], [2.38, 0.32], [2.26, 0.34], [2.05, 0.20], [1.85, 0.13], [0, 0.12]], goldBrass, brassPlate);
+  contact(brassPlate, 2.8, 0.004);
+
+  const leafMat = M(0x2b621c, 0.34, { clearcoat: 0.32 });
+  const kinds = [
+    [ellip(0.2, 1.6, 0.8, 0.9, 0.14), M(0x4d1d0a, 0.28, { clearcoat: 0.62 })],
+    [ellip(0.14, 1.6, 0.5, 0.9, 0.03), nutMat()],
+    [ellip(0.2, 1.5, 0.08, 0.65, 0.05), leafMat]
+  ];
+  const bits = Array.from({ length: 96 }, (_, i) => { const a = rnd() * 6.28, r = Math.sqrt(rnd()) * 1.5; return { o: add(...kinds[i % 3], sweet), x: Math.cos(a) * r, z: Math.sin(a) * r, y: 0.24 + (1.5 - r) * 0.4 * rnd(), t: rnd(), a: rnd() * 6 }; });
+  const mash = crumbly(sweet, 1.3, 0.24, mobile ? 1400 : 2400, 0.06); mash.position.y = 0.18;
+
+  const balls = [[-0.55, -0.45], [0.55, -0.45], [0, 0.5], [0, -0.14], [-1.25, 0.45], [1.25, 0.45], [0, -1.3]].map(([x, z], i) => ({
+    o: crumbly(sweet, 0.5, 0.08, mobile ? 460 : 760, 0.035),
+    x, z, y: i === 3 ? 1.42 : 0.62
+  }));
+
+  const studs = [
+    [ellip(0.085, 1.5, 0.75, 0.35), nutMat(), 3],
+    [ellip(0.036, 1.7, 1, 0.45), M(0xa9742f, 0.25, { clearcoat: 0.8 }), 2],
+    [ellip(0.07, 1.4, 0.85, 0.16, 0.18), leafMat, 1]
+  ];
+  balls.forEach(b => {
+    for (let k = 0; k < 21; k++) {
+      const y = 1 - (k + 0.5) / 10.5, rr = Math.sqrt(1 - y * y), a = k * 2.4 + rnd() * 0.8;
+      const [g, m] = studs[k % 7 === 0 ? 2 : k % 3 === 0 ? 0 : 1];
+      const piece = add(g, m, b.o, Math.cos(a) * rr * 0.515, y * 0.515, Math.sin(a) * rr * 0.515);
+      piece.lookAt(piece.position.x * 2, piece.position.y * 2, piece.position.z * 2);
+      piece.rotateZ(rnd() * 6.28); piece.scale.setScalar(0.7 + rnd() * 0.5);
+    }
+  });
+
   // Fresh glossy curry-leaf sprig tucked beside the laddu stack
-  const sprig = new T.Group(); L.add(sprig);
+  const sprig = group(sweet), sprigGeo = ellip(0.22, 1.45, 0.08, 0.62, 0.06);
   for (let i = 0; i < 5; i++) {
-    const lf = mesh(leafGeo, cm, sprig);
-    lf.scale.setScalar(1.35 - i * 0.08);
-    lf.position.set(1.38 + (i % 2 ? 0.24 : -0.18), 0.20 + i * 0.015, 0.55 - i * 0.28);
+    const lf = add(sprigGeo, leafMat, sprig, 1.38 + (i % 2 ? 0.22 : -0.16), 0.18 + i * 0.015, 0.45 - i * 0.26);
+    lf.scale.setScalar(1.32 - i * 0.08);
     lf.rotation.set(-0.08, (i % 2 ? -0.55 : 0.6) + i * 0.08, i % 2 ? 0.14 : -0.14);
   }
-  const LS = new T.Group(); L.add(LS); LS.add(brassPlate);
 
-  // Sambar & chutneys
-  const C = group(), cups = [["#a94a0c", ["#c96a14", "#8f2a0c", "#d98a22"]], ["#f3f0dc", ["#dfe4c0", "#ffffff", "#cfd8a8"]], ["#b92f17", ["#d9521f", "#8f1f0e", "#e8702c"]]].map(([baseC, tones], i) => {
-    const g = new T.Group(); C.add(g);
-    lathe([[0, 0], [0.42, 0], [0.57, 0.1], [0.65, 0.43], [0.67, 0.47], [0.61, 0.47], [0.54, 0.2], [0, 0.12]], steel, g);
-    const t = tex(256, 256, (c, w) => { c.fillStyle = baseC; c.fillRect(0, 0, w, w); for (let n = 0; n < 500; n++) { c.globalAlpha = 0.5; c.fillStyle = tones[n % 3]; c.beginPath(); c.arc(Math.random() * w, Math.random() * w, 1 + Math.random() * 6, 0, 7); c.fill(); } });
-    const f = mesh(new T.CircleGeometry(0.59, 48), mat(0xffffff, 0.22, { map: t, bumpMap: t, bumpScale: 0.025 }), g); f.rotation.x = -1.571; f.position.y = 0.38;
-    const bit = (geo, c, x, z, ry = 0) => { const m = mesh(geo, mat(c, 0.4), g); m.position.set(x, 0.39, z); m.rotation.y = ry; return m; };
-    for (let n = 0; n < 16; n++) { const an = n * 2.4, r = 0.1 + (n % 5) * 0.07; bit(new T.SphereGeometry(0.018, 8, 6), 0x241206, Math.cos(an) * r, Math.sin(an) * r); }
-    for (const [x, z, ry] of [[0.1, -0.12, 0.4], [-0.18, 0.14, 2]]) bit(new T.SphereGeometry(0.1, 12, 8).scale(1.5, 0.12, 0.6), 0x2c5c1c, x, z, ry).position.y = 0.41;
-    if (!i) {
-      for (const [x, z, ry] of [[-0.22, -0.18, 0.7], [0.2, 0.2, -0.5]]) bit(new T.CylinderGeometry(0.06, 0.06, 0.32, 10).rotateZ(1.571), 0x5d7a2a, x, z, ry);
-      for (const [x, z] of [[0.28, -0.12], [-0.08, 0.28], [-0.28, 0.06]]) bit(new T.SphereGeometry(0.09, 12, 10).scale(1, 0.55, 1), 0xd9906a, x, z);
-    }
-    return g;
-  });
+  function frame(p) {
+    sec.classList.toggle("final", p > 0.91);
+    const now = performance.now() * 0.001, F = E(p, 0.9, 0.95);
+    const serve = E(p, 0.5, 0.565), leave = E(p, 0.605, 0.635);
+    const served = p >= 0.5 && p < 0.635, feast = F > 0;
+    counter.visible = !feast && serve < 1; counter.position.x = -serve * 16;
+    table.visible = feast || serve > 0; table.position.x = feast ? 0 : (1 - serve) * 16;
 
-  // Idli steamer tray, moulds & lid (swaps onto the EXACT SAME shared stove)
-  const I = group(), IS = new T.Group(); I.add(IS);
-  const white = mat(0xf6f1e2, 0.55, { bumpMap: grain, bumpScale: 0.025 });
-  mesh(new T.CylinderGeometry(2.3, 2.1, 0.4, 64), steel, IS).position.y = 0.54;
-  const idlis = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([x, z]) => {
-    const cup = mesh(new T.TorusGeometry(0.72, 0.07, 12, 48), steel, IS); cup.rotation.x = 1.571; cup.position.set(x * 0.9, 0.74, z * 0.9);
-    return { o: mesh(rough(new T.SphereGeometry(0.68, 48, 32), 0.008), white, I), x, z };
-  });
-  const lid = new T.Group(); IS.add(lid);
-  mesh(new T.SphereGeometry(2.35, 48, 20, 0, 6.283, 0, 1.571), steel, lid).scale.y = 0.6;
-  mesh(new T.SphereGeometry(0.22, 20, 12), iron, lid).position.y = 1.5;
-  const scoop = new T.Group(); IS.add(scoop);
-  mesh(new T.SphereGeometry(0.35, 24, 12, 0, 6.283, 1.57, 1.57), steel, scoop);
-  mesh(new T.CylinderGeometry(0.08, 0.09, 1, 12), white, scoop).position.set(0, -0.55, 0);
-  const puffs = steam.map(q => { const o = new T.Sprite(q.o.material.clone()); I.add(o); return { o, a: q.a, r: q.r, t: q.t }; });
-
-  // Granite counter slab & sage tile backsplash (added to K2 alongside sharedStove)
-  const granite = tex(512, 512, (g, w) => {
-    g.fillStyle = "#35312e"; g.fillRect(0, 0, w, w);
-    for (let i = 0; i < 9000; i++) { g.fillStyle = ["#14110f", "#6a625a", "#9c9084", "#4a2f25"][i % 4]; g.fillRect(Math.random() * w, Math.random() * w, 1 + Math.random() * 3, 1 + Math.random() * 3); }
-  });
-  granite.wrapS = granite.wrapT = T.RepeatWrapping; granite.repeat.set(3, 2);
-  mesh(new T.BoxGeometry(18, 0.5, 10), mat(0xffffff, 0.16, { map: granite, envMapIntensity: 0.8 }), K2).position.set(0, -0.29, 0);
-  const tiles = tex(1024, 256, (g, w, h) => {
-    g.fillStyle = "#d8d0c0"; g.fillRect(0, 0, w, h);
-    for (let y = 0; y < h; y += 64) for (let x = -64; x < w; x += 128) {
-      const o = (y / 64) % 2 ? 64 : 0;
-      g.fillStyle = ["#2f6b5b", "#357563", "#2a6253"][(Math.abs(x + y) / 64) % 3 | 0];
-      g.fillRect(x + o + 3, y + 3, 122, 58);
-      g.fillStyle = "rgba(255,255,255,.14)"; g.fillRect(x + o + 8, y + 8, 112, 8);
-    }
-  });
-  mesh(new T.BoxGeometry(18, 4.2, 0.3), mat(0xffffff, 0.22, { map: tiles }), K2).position.set(0, 2.05, -5.1);
-  const pot = (x, z, r, h, c, metal) => {
-    const m = mat(c, 0.28, { metalness: metal });
-    lathe([[0, 0], [r * 0.8, 0], [r, h * 0.2], [r, h * 0.8], [r * 0.8, h], [r * 0.86, h + 0.06], [0, h + 0.06]], m, K2).position.set(x, -0.04, z);
-  };
-  pot(-5, -3.4, 0.8, 1.3, 0xd8d8d8, 1); pot(-3.4, -4, 0.45, 1.1, 0xc99b45, 1);
-  pot(4.2, -3.8, 0.55, 1.5, 0x8a4a26, 0); pot(5.5, -3.3, 0.5, 1, 0xc99b45, 1);
-  const spatula = new T.Group(); D.add(spatula);
-  mesh(new T.BoxGeometry(0.9, 0.04, 0.8), steel, spatula).position.x = 0.1;
-  mesh(new T.CylinderGeometry(0.07, 0.07, 1.6, 12).rotateZ(1.571), mat(0x5a3418, 0.5), spatula).position.x = 1.3;
-
-  const K = [
-    [0, -0.6, 0.6, 11, 0.8],
-    [0.08, -0.3, 0.8, 9.5, 0.6],
-    [0.17, 0.3, 1.15, 9.5, 0.5],
-    [0.25, 0.5, 0.6, 9, 0.7],
-    [0.31, -0.35, 0.78, 10.6, 0.65],
-    [0.38, -0.1, 0.68, 11.2, 1.15],
-    [0.46, 0.28, 0.58, 10.8, 1.2],
-    [0.52, 0.05, 0.72, 10.6, 0.45],
-    [0.59, -0.08, 0.76, 11.0, 0.2],
-    [0.64, -0.45, 0.88, 9.2, 0.45],
-    [0.72, -0.35, 0.82, 8.6, 0.5],
-    [0.78, 0.4, 0.62, 7.2, 0.55],
-    [0.83, 0.9, 0.65, 7.5, 0.5],
-    [0.89, 0.3, 0.6, 6.5, 0.5],
-    [1, 0.04, 0.94, 10.2, 0.16]
-  ];
-  const CH = [
-    [0, "Poured", "01 / 11 · Hot Cast Iron", "Lentil batter meets a", "hot tawa.", "#f2e4d3", 1, "sizzle", ["ஊற்றுதல்", "01 / 11 · சூடான இரும்புக் கல்", "பருப்பு மாவு சூடான கல்லில்", "விழுகிறது."]],
-    [0.07, "Spread", "02 / 11 · Even Swirl", "Round and round, thin and", "crisp.", "#f0e2b8", 1, "sizzle", ["பரப்புதல்", "02 / 11 · சீரான சுற்று", "வட்டம் வட்டமாக மெல்லிதாகப்", "பரவுகிறது."]],
-    [0.14, "Golden", "03 / 11 · Rice-Free Dosa", "Crisp golden edges, then the", "fold.", "#f0d9c6", 1, "fold", ["பொன்னிறம்", "03 / 11 · அரிசி இல்லா தோசை", "மொறுமொறுப்பான ஓரங்கள், பிறகு", "மடிப்பு."]],
-    [0.27, "Filled", "04 / 11 · Steamer Moulds", "Fresh batter scooped into", "the idlis.", "#eee3cd", 1, "lidClink", ["நிரப்புதல்", "04 / 11 · இட்லி தட்டுகள்", "இட்லி குழிகளில் புதிய", "மாவு."]],
-    [0.38, "Steamed", "05 / 11 · Warm Steam", "Lid on, rising soft and", "fluffy.", "#e8eddc", 1, "steamer", ["ஆவி", "05 / 11 · சூடான நீராவி", "மூடி மூடி, மென்மையாக", "வேகிறது."]],
-    [0.52, "Served", "06 / 11 · Banana Leaf", "Dosa & idli together on", "the leaf.", "#e2ead2", 1, "leafServe", ["பரிமாறல்", "06 / 11 · வாழை இலை", "தோசையும் இட்லியும் ஒரே", "இலையில்."]],
-    [0.63, "Gathered", "07 / 11 · Whole Pantry", "Dates, almonds and curry", "leaves.", "#e8eddc", 2, "ladduDrop", ["சேகரிப்பு", "07 / 11 · இயற்கை பொருட்கள்", "பேரீச்சம்பழம், பாதாம் மற்றும்", "கறிவேப்பிலை."]],
-    [0.72, "Mashed", "08 / 11 · Naturally Sweet", "Sweetened gently by whole", "dates.", "#eee3cd", 2, "ladduRoll", ["பிசைதல்", "08 / 11 · இயற்கை இனிப்பு", "முழு பேரீச்சம்பழத்தின்", "இனிப்பு."]],
-    [0.77, "Rolled", "09 / 11 · Handcrafted", "Shaped softly one by", "one.", "#f0d9c6", 2, "ladduRoll", ["உருட்டுதல்", "09 / 11 · கைவண்ணம்", "ஒவ்வொன்றாக அழகாக", "உருட்டப்படுகிறது."]],
-    [0.86, "Laddus", "10 / 11 · Tea-Time Trio", "Stacked golden and", "ready.", "#f0e2b8", 2, "leafServe", ["லட்டு", "10 / 11 · மாலை சிற்றுண்டி", "பொன்னிறமாக அடுக்கப்பட்டுத்", "தயார்."]],
-    [0.93, "Feast", "11 / 11 · AHARVANA Table", "Wholesome food. Rooted in", "tradition.", "#e8eddc", 1, "feast", ["விருந்து", "11 / 11 · ஆஹர்வன விருந்து", "ஆரோக்கிய உணவு.", "பாரம்பரிய வேர்."]]
-  ];
-
-  function frame(all) {
-    sec.classList.toggle("final", all > 0.92);
-    const t = performance.now() * 0.001, E = (a, b) => ease(span(all, a, b));
-    const parkD = E(0.255, 0.31), inI = E(0.275, 0.335), serve = E(0.52, 0.585), leafOut = E(0.602, 0.645), sL = E(0.83, 0.88), F = E(0.9, 0.95);
-    const hop = v => Math.sin(v * Math.PI) * 1.35, arc = Math.sin(F * Math.PI) * 1.8;
-    // Keep granite counter & ONE shared stove anchored for BOTH dosa & idli cooking; swap only the cookware on top
-    const tbVis = all < 0.60 ? serve : 1;
-    const ck = 1 - tbVis;
-    TB.position.z = ck * 15; TB.visible = tbVis > 0.001;
-    K2.position.z = -tbVis * 15; K2.visible = ck > 0.001;
-    // Simmer flames softly during the cookware swap, taper off smoothly when serving
-    const swapDip = Math.sin(span(all, 0.255, 0.335) * Math.PI);
-    const flameLevel = (1 - 0.38 * swapDip) * (1 - serve);
+    // Simmer shared stove flames softly during cookware swap (0.25–0.32), taper off when serving
+    const swapDip = Math.sin(span(p, 0.25, 0.32) * Math.PI);
+    const flameLevel = (1 - 0.36 * swapDip) * (1 - serve);
     flames.forEach((f, i) => {
       f.visible = flameLevel > 0.02;
-      f.scale.y = (0.72 + Math.sin(t * 14 + i * 2) * 0.24) * flameLevel;
-      f.material.opacity = 0.9 * flameLevel;
+      f.scale.y = (0.75 + Math.sin(now * 17 + i * 2) * 0.15 + Math.sin(now * 31 + i * 5) * 0.1) * flameLevel;
+      f.material.opacity = 0.65 * flameLevel;
     });
 
-    // Dosa tawa (lifts gently left off the shared stove when folded; hops onto leaf WITH the idlis)
-    const p = Math.min(all * 1.85, 0.47), pour = span(p, 0.03, 0.1), spread = ease(span(p, 0.11, 0.23));
-    const cook = span(p, 0.23, 0.37), fold = ease(span(p, 0.39, 0.46)) * 3.08, rad = mix(mix(0, 0.55, pour), 2.1, spread);
-    const onLeafD = all >= 0.52 && all < 0.645;
-    D.visible = all < 0.31 || onLeafD || F > 0;
-    if (D.visible) {
-      if (F > 0) {
-        D.position.set(mix(-12, -1.05, F), arc * 0.65, 0.06 * F);
-        D.scale.setScalar(mix(0.92, 0.78, F));
-        D.rotation.y = 0.08 * F;
-      } else if (onLeafD) {
-        D.position.set(mix(-10, -1.05, serve) - leafOut * 12, hop(serve) * (1 - leafOut), 0.08);
-        D.scale.setScalar(mix(1, 0.80, serve));
-        D.rotation.y = 0;
-      } else {
-        D.position.set(-parkD * 10.5, Math.sin(parkD * Math.PI) * 0.65, 0);
-        D.scale.setScalar(1);
-        D.rotation.y = 0;
-      }
-      DS.visible = all < 0.31;
-      DS.position.z = 0;
-      const flatOnLeaf = onLeafD || F > 0 ? 1 : 0;
+    // Dosa tawa lifts smoothly left off the shared stove
+    const gone = E(p, 0.25, 0.29);
+    tawa.visible = p < 0.29;
+    tawa.position.set(-gone * 10, Math.sin(gone * Math.PI) * 0.5, 0);
+    const pour = span(p, 0.01, 0.05), spread = E(p, 0.05, 0.12), cook = E(p, 0.1, 0.17), fold = E(p, 0.18, 0.24) * 3.05, rad = mix(0.6 * pour, 2.1, spread);
+    dosa.visible = p < 0.29 || served || feast;
+    if (dosa.visible) {
       for (let i = 0; i < DP.count; i++) {
-        const x0 = base[i * 3], z0 = base[i * 3 + 2], w = rad * (1 + 0.018 * Math.sin(Math.atan2(z0, x0) * 9));
-        const x = x0 * w, z = z0 * w, a = x > 0 ? fold * Math.min(1, x / 0.45) : 0;
-        DP.setXYZ(i, x * Math.cos(a), (x > 0 ? x * Math.sin(a) : 0) + (x > 0 ? (0.07 * a) / 3.14 : 0) + (1 - spread) * 0.12 * (1 - x0 * x0 - z0 * z0) + Math.max(0, x0 * x0 + z0 * z0 - 0.85) * 0.25 * cook * (1 - flatOnLeaf), z);
+        const x0 = base[i * 3], z0 = base[i * 3 + 2], w = rad * (1 + 0.02 * Math.sin(Math.atan2(z0, x0) * 9));
+        const x = x0 * w, a = x > 0 ? fold * Math.min(1, x / 0.5) : 0;
+        DP.setXYZ(i, x * Math.cos(a), Math.max(0, x) * Math.sin(a) + a * 0.03 + Math.sin(x0 * 9) * Math.sin(z0 * 8) * 0.012 * cook, z0 * w);
       }
       DP.needsUpdate = true; dg.computeVertexNormals();
       raw.visible = pour > 0; skin.visible = cook > 0; skin.material.opacity = cook;
-      raw.position.set(0, flatOnLeaf ? 0.16 : 0.545, 0);
-      skin.position.copy(raw.position);
-      spatula.visible = !flatOnLeaf && fold > 0.05 && fold < 3;
-      spatula.position.set(Math.cos(fold) * rad * 0.85, raw.position.y + Math.sin(fold) * rad * 0.85 - 0.05, 0);
-      spatula.rotation.z = fold < 1.57 ? fold * 0.6 : (3.14 - fold) * 0.6;
-      const sp = span(p, 0.11, 0.23), ang = sp * 25, sr = sp * 1.7, leave = ease(span(p, 0.23, 0.28));
-      ladle.visible = p < 0.28;
-      ladle.position.set(Math.cos(ang) * sr + 0.3 * (1 - spread) + leave * 6, mix(1.9, 0.85, ease(span(p, 0.1, 0.12))) + leave * 3, Math.sin(ang) * sr);
-      ladle.rotation.z = pour > 0 && pour < 1 ? 0.5 : 0;
-      stream.visible = pour > 0 && pour < 1; stream.scale.y = 1.2; stream.position.y = -0.7;
-      steam.forEach(q => {
-        const v = (t * 0.3 + q.t) % 1;
-        q.o.position.set(Math.cos(q.a) * q.r, 0.7 + v * 2.2, Math.sin(q.a) * q.r);
-        q.o.scale.setScalar(0.3 + v);
-        q.o.material.opacity = Math.sin(v * 3.14) * 0.3 * clamp(rad - 0.3) * (1 - 0.7 * flatOnLeaf);
-      });
-    } else {
-      ladle.visible = false;
-    }
-
-    // Idli steamer (lowers gently onto the EXACT SAME shared stove, then hops onto the SAME banana leaf with the dosa)
-    I.visible = (all > 0.27 && all < 0.645) || F > 0;
-    if (I.visible) {
-      if (F > 0) {
-        I.position.set(mix(12, 0.38, F), 0.04 * F + arc * 0.6, 0.52 * F);
-        I.scale.setScalar(mix(0.84, 0.68, F));
-      } else {
-        I.position.set((1 - inI) * 10.5 - leafOut * 12, Math.sin(inI * Math.PI) * 0.55 * (1 - serve) + 0.05 * serve, 0);
-        I.scale.setScalar(mix(1, 0.80, serve));
+      // Glistening golden ghee drizzle right as the dosa turns crisp (0.09 -> 0.18), then melts into the folded golden crust
+      const gheeOn = span(p, 0.095, 0.165), gheeOut = E(p, 0.165, 0.19);
+      const gheePour = gheeOn > 0 && gheeOut < 1 && !served && !feast;
+      gheeSpoon.visible = gheePour;
+      gheeStream.visible = gheePour && gheeOn > 0.08 && gheeOn < 0.92;
+      if (gheePour) {
+        const ang = gheeOn * 14, rr = 0.25 + gheeOn * 1.15;
+        const gIn = E(p, 0.095, 0.115), gLift = gheeOut * 2.5;
+        gheeSpoon.position.set(tawa.position.x + Math.cos(ang) * rr + (1 - gIn) * 4 + gheeOut * 5, 1.85 - gIn * 0.15 + gLift, Math.sin(ang) * rr);
+        gheeSpoon.rotation.z = 0.42 * gIn * (1 - gheeOut);
       }
-      IS.visible = serve < 1 && F === 0;
-      IS.position.z = -serve * 15;
-      const u = span(all, 0.30, 0.52), fill = span(u, 0.02, 0.3), shut = ease(span(u, 0.32, 0.42)) * (1 - ease(span(u, 0.66, 0.76)));
-      const cur = idlis[Math.min(3, Math.floor(fill * 4))];
-      scoop.visible = fill > 0 && fill < 1; scoop.position.set(cur.x * 0.9, 1.9, cur.z * 0.9);
-      idlis.forEach((q, i) => {
-        const f = clamp(fill * 4 - i), rise = ease(span(u, 0.45, 0.65)), lift = ease(span(u, 0.78 + i * 0.03, 0.92 + i * 0.02));
-        q.o.visible = f > 0; q.o.scale.set(f, (0.18 + rise * 0.34) * f, f);
-        q.o.position.set(
-          F > 0 ? q.x * 0.78 : mix(q.x * 0.9, 1.0 + q.x * 0.78, serve),
-          mix(0.75 + lift * (0.5 + i * 0.05), 0.354, F > 0 ? 1 : serve) + hop(serve) * (F > 0 ? 0 : 1 - leafOut),
-          F > 0 ? q.z * 0.78 : mix(q.z * 0.9, -0.04 + q.z * 0.78, serve)
+      gheeSheen.visible = gheeOn > 0 && fold < 2.2;
+      gheeSheen.scale.setScalar(0.2 + gheeOn * 0.85);
+      gheeSheen.material.opacity = gheeOn * 0.26 * (1 - span(fold, 1.1, 2.2));
+      gheeDrops.forEach((gd, i) => {
+        const dIn = span(gheeOn, i * 0.08, i * 0.08 + 0.18);
+        gd.o.visible = dIn > 0 && fold < 1.8;
+        gd.o.position.set(Math.cos(gd.a) * gd.r, 0.025, Math.sin(gd.a) * gd.r);
+        gd.o.scale.set(dIn * 1.1, 0.35 + dIn * 0.25, dIn * 1.1);
+      });
+      if (served || feast) {
+        // Classic coordinated hop onto the left side of the banana leaf (matches our earlier serve!)
+        dosa.position.set(
+          feast ? mix(-10.5, -1.12, F) : mix(-9.5, -1.12, serve) - leave * 14,
+          feast ? 0.085 + Math.sin(F * Math.PI) * 1.1 : 0.085 + Math.sin(serve * Math.PI) * 1.3 * (1 - leave),
+          0.05 * F
         );
-      });
-      lid.visible = u > 0.3 && u < 0.77; lid.position.y = mix(5, 0.78, shut);
-      puffs.forEach(q => {
-        const v = (t * 0.35 + q.t) % 1;
-        q.o.position.set(Math.cos(q.a) * q.r * 1.2, 1 + v * 2.6, Math.sin(q.a) * q.r * 1.2);
-        q.o.scale.setScalar(0.4 + v);
-        q.o.material.opacity = Math.sin(v * 3.14) * 0.4 * span(u, 0.42, 0.5) * (1 - span(u, 0.9, 1));
-      });
+        dosa.scale.setScalar(feast ? mix(0.86, 0.78, F) : mix(1, 0.84, serve));
+        dosa.rotation.y = feast ? 0.08 * F : 0;
+      } else {
+        dosa.position.set(tawa.position.x, 0.46 + tawa.position.y, 0);
+        dosa.scale.setScalar(1);
+        dosa.rotation.y = 0;
+      }
+    } else {
+      gheeSpoon.visible = false;
     }
 
-    // Laddus
-    const lIn = E(0.605, 0.655), drop = span(all, 0.63, 0.71), grind = E(0.71, 0.76), roll = span(all, 0.76, 0.83), used = E(0.76, 0.82);
-    L.visible = lIn > 0;
-    if (L.visible) {
-      L.position.set(mix((1 - lIn) * 12, 0.52, F), mix(0.075 * sL, 0.04, F) + arc * 0.45, -1.32 * F);
-      // Realistic sweet-corner scale relative to banana leaf (0.40 ≈ 45% of idli diameter)
-      L.scale.setScalar(mix(1, 0.40, F)); LS.visible = sL < 1; LS.position.z = -sL * 14;
-      sprig.visible = all > 0.83;
-      bits.forEach(q => {
-        const f = span(drop, q.t * 0.6, q.t * 0.6 + 0.4), an = grind * 7, k = 1 - grind * 0.65;
-        q.o.visible = f > 0 && grind < 1;
-        if (!q.o.visible) return;
-        q.o.position.set((q.x * Math.cos(an) - q.z * Math.sin(an)) * k, mix(5, q.y, f * f), (q.x * Math.sin(an) + q.z * Math.cos(an)) * k);
-        q.o.rotation.set((1 - f) * 4, q.a + an, (1 - f) * 3);
-        q.o.scale.setScalar(1 - grind * 0.8);
-      });
-      mash.visible = grind > 0 && used < 1;
-      mash.scale.set(grind * (1 - used), grind * 0.75 * (1 - used), grind * (1 - used));
-      balls.forEach((b, i) => {
-        const e = ease(clamp(roll * 1.9 - (i || 7) * 0.12)), w = (1 - e) * e * 4, sq = 1 - 0.35 * (1 - e);
-        b.o.visible = e > 0;
-        if (!b.o.visible) return;
-        const bz = i ? b.z : mix(b.z, 0, sL);
-        b.o.position.set(b.x * e + Math.cos(e * 12 + i) * w * 0.2, mix(0.74, 0.5 + (i ? 0 : 0.849), sL) + hop(sL) * (i ? 0.5 : 1), bz * e + Math.sin(e * 12 + i) * w * 0.2);
-        b.o.scale.set((0.4 + 0.6 * e) / Math.sqrt(sq), (0.4 + 0.6 * e) * sq, (0.4 + 0.6 * e) / Math.sqrt(sq));
-        b.o.rotation.set((1 - e) * 14, (1 - e) * 9, 0);
-        b.n.visible = all > 0.83;
-      });
+    // Idli steamer lowers onto the EXACT SAME shared stove; bottoms sit cleanly ON the banana leaf (zero sinking!)
+    const come = E(p, 0.27, 0.32), rise = E(p, 0.39, 0.48), shut = E(p, 0.37, 0.41) * (1 - E(p, 0.46, 0.5));
+    idli.visible = (p > 0.27 && p < 0.635) || feast;
+    const plate = idli.children[0]; plate.visible = !feast && serve < 1;
+    plate.position.x = served ? -serve * 16 : 0;
+    if (feast) {
+      const iSc = mix(0.76, 0.62, F);
+      idli.position.set(mix(10.5, 0.55, F), -0.24 * iSc + 0.04 + Math.sin(F * Math.PI) * 1.1, 0.42);
+      idli.scale.setScalar(iSc);
+    } else if (served) {
+      const iSc = mix(1, 0.72, serve);
+      idli.position.set(0.62 * serve - leave * 14, -0.24 * iSc * serve + Math.sin(serve * Math.PI) * 1.15 * (1 - leave) + 0.03 * serve, 0);
+      idli.scale.setScalar(iSc);
+    } else {
+      idli.position.set((1 - come) * 10, Math.sin(come * Math.PI) * 0.48, 0);
+      idli.scale.setScalar(1);
     }
-
-    // Sambar & chutneys — appear only once BOTH dosa & idli are served together on the banana leaf (and on the final feast)
-    cups.forEach((c, i) => {
-      const from = [[2.88, -1.05], [3.18, 0.15], [2.82, 1.32]][i], to = [[2.58, -0.95], [2.98, 0.18], [2.52, 1.25]][i], z = [0.80, 0.72, 0.72][i];
-      c.visible = (serve > 0 && all < 0.645) || F > 0;
-      c.position.set(
-        F > 0 ? mix(from[0], to[0], F) : from[0] - leafOut * 12,
-        0.04,
-        F > 0 ? mix(from[1], to[1], F) : from[1] + ck * 15
-      );
-      c.scale.setScalar((F > 0 ? F : serve * (1 - leafOut)) * mix(0.86, z, F));
+    cakes.forEach((c, i) => {
+      const f = p >= 0.5 || feast ? 1 : span(p, 0.32 + i * 0.012, 0.335 + i * 0.012);
+      c.visible = f > 0;
+      c.scale.set(f, mix(0.18 + rise * 0.32, 0.5, feast ? 1 : serve), f);
     });
+    lid.visible = shut > 0; lid.position.y = mix(6, 0.5, shut);
+    puff(now, 0.6, p < 0.24 ? cook * 0.9 : p > 0.39 && p < 0.52 ? 1 : 0);
 
-    let i = 0; while (i < K.length - 2 && all > K[i + 1][0]) i++;
-    const k = E(K[i][0], K[i + 1][0]);
-    const [az, el, dist, ly] = [1, 2, 3, 4].map(j => mix(K[i][j], K[i + 1][j], k));
-    const d = dist * Math.max(1, 0.95 / cam.aspect);
-    cam.position.set(Math.sin(az) * Math.cos(el) * d, ly + Math.sin(el) * d, Math.cos(az) * Math.cos(el) * d);
-    cam.lookAt(0.28 * F, ly + 0.22 * F, -0.06 * F);
+    // Sambar & chutneys — dainty proportional scale at feast
+    cups.visible = served || feast;
+    cups.scale.setScalar(feast ? mix(0.95, 0.88, F) * F : 1);
+    cups.position.x = feast ? 0 : (1 - serve) * 16 - leave * 14;
+
+    // Laddus — rimmed golden brass plate hides cleanly at feast so laddus rest directly on the banana leaf with ZERO cup overlap
+    sweet.visible = p >= 0.61;
+    brassPlate.visible = !feast;
+    sweet.position.set(mix(0, 0.62, F), mix(0.06, -0.018, F), mix(0, -1.28, F));
+    sweet.scale.setScalar(mix(1, 0.42, F));
+    const grind = E(p, 0.71, 0.755), used = E(p, 0.77, 0.83);
+    bits.forEach(q => {
+      const f = span(p, 0.62 + q.t * 0.05, 0.65 + q.t * 0.05), k = 1 - grind * 0.6, a = grind * 6;
+      q.o.visible = f > 0 && grind < 1;
+      if (!q.o.visible) return;
+      q.o.position.set((q.x * Math.cos(a) - q.z * Math.sin(a)) * k, mix(5, q.y, f * f), (q.x * Math.sin(a) + q.z * Math.cos(a)) * k);
+      q.o.rotation.set((1 - f) * 4, q.a + a, (1 - f) * 3); q.o.scale.setScalar(1 - grind * 0.7);
+    });
+    const m = grind * (1 - used); mash.visible = m > 0.01; mash.scale.set(m, m * 0.6, m);
+    balls.forEach((b, i) => {
+      const e = E(p, 0.765 + i * 0.011, 0.795 + i * 0.011), up = i === 3 ? E(p, 0.84, 0.88) : 1;
+      b.o.visible = e > 0 && up > 0;
+      if (!b.o.visible) return;
+      b.o.scale.setScalar(e);
+      b.o.position.set(b.x * e, b.y + (1 - up) * 2, b.z * e); b.o.rotation.y = i * 1.7 + (1 - e) * 4;
+    });
+    sprig.visible = p > 0.82;
+
+    keys([
+      [0, -0.3, 0.75, 9.5, 0.5],
+      [0.17, 0.25, 0.95, 9.5, 0.4],
+      [0.3, -0.3, 0.7, 10, 0.8],
+      [0.45, 0.2, 0.55, 10, 1.2],
+      [0.56, 0, 0.8, 10.6, 0.18],
+      [0.65, -0.4, 0.8, 8.5, 0.4],
+      [0.82, 0.4, 0.6, 7, 0.5],
+      [0.89, 0.2, 0.55, 6.5, 0.6],
+      [0.95, 0.04, 0.94, 10.4, 0.12],
+      [1, 0.02, 0.92, 10.2, 0.12]
+    ], p);
   }
-
-  film(sec, stage, R, S, cam, frame, CH, [[0.598, 0.15, 1], [0.89, 0.15, 2]], 1, "விழுப்புரம் சமையலறை · சிறு தொகுப்பு");
+  film(sec, stage, R, S, cam, frame, TITLES2, [[0.598, 0.15, 1], [0.89, 0.15, 2]], 1, "விழுப்புரம் சமையலறை · சிறு தொகுப்பு");
 })();
