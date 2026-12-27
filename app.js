@@ -1406,12 +1406,14 @@ function initMotion() {
     window.addEventListener("pointermove", e => {
       tx = e.clientX; ty = e.clientY;
       dot.style.left = tx + "px"; dot.style.top = ty + "px";
-      dot.style.opacity = "1"; fol.style.opacity = "1";
       const tgt = e.target.closest("[data-cursor], a, button, select, input, textarea");
       const kind = tgt?.dataset?.cursor || (tgt ? "action" : "");
       fol.dataset.kind = kind;
       lbl.textContent = kind === "photo" ? "VIEW" : "";
-      document.body.classList.toggle("cursor-hide-dot", kind === "photo");
+      const isPhoto = kind === "photo";
+      dot.style.opacity = isPhoto ? "0" : "1";
+      fol.style.opacity = "1";
+      document.body.classList.toggle("cursor-hide-dot", isPhoto);
     }, { passive: true });
     window.addEventListener("pointerdown", () => fol.classList.add("pressed"), { passive: true });
     window.addEventListener("pointerup", () => fol.classList.remove("pressed"), { passive: true });

@@ -96,7 +96,7 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
     width: 68px; height: 68px; border-color: transparent; background: var(--primary);
   }
   .cursor-follower[data-kind="photo"] .cursor-label { opacity: 1; }
-  body.cursor-hide-dot .cursor-dot { opacity: 0; }
+  body.cursor-hide-dot .cursor-dot { opacity: 0 !important; transform: translate(-50%, -50%) scale(0); }
 }
 
 /* Typography helpers */
