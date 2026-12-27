@@ -7,6 +7,10 @@ Fullscreen map demo: https://ryan-khan.github.io/aharvana-website/map-demo.html
 
 ---
 
+## [v1.17.2] — 2026-12-27
+### Mobile-Only Add-to-Home-Screen Popup (`iOS` & `Android` Only)
+- **Hidden on PC / Mac Desktops (`extras.js`):** Guarded `setupInstallPrompt()` with `if (!isIOS && !isAndroid) return;` so `#installPopup` only opens on **iOS** and **Android** devices while keeping `sw.js` registered silently for optional desktop PWA installs.
+
 ## [v1.17.1] — 2026-12-27
 ### Fixed Phone & Desktop Map Skipping India Straight to Tamil Nadu
 - **Eliminated `+5,214 px` Scroll-Height Drift (`styles.css`, `extras.js`, `app.js`):** Removed `content-visibility: auto` (which caused placeholder `620px` heights above `#origins` to expand by `+5,214 px` on phones and `+316 px` on desktop during scroll, pushing stale `mapTop` past 100% straight onto Tamil Nadu).

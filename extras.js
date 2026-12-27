@@ -979,6 +979,9 @@
 
     const ua = navigator.userAgent || "";
     const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const isAndroid = /Android/i.test(ua);
+    // Only show Add-to-Home-Screen popup on iOS and Android — never on PC/Mac desktops!
+    if (!isIOS && !isAndroid) return;
     const initialTab = isIOS ? "ios" : "android";
     let deferredPrompt = null;
 
