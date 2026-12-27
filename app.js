@@ -1183,19 +1183,21 @@ function initMotion() {
       const stageScrollBar = $("#stageScrollBar");
       const isStickyStage = window.innerWidth > 960 && sr.height > window.innerHeight * 1.15;
       if (isStickyStage) {
+        stageSection.classList.add("scroll-active");
         const navOffset = 72;
         const travel = Math.max(1, sr.height - (window.innerHeight - navOffset));
         const rawP = (navOffset - sr.top) / travel;
         const p = Math.min(1, Math.max(0, rawP));
         stageP += (p - stageP) * 0.075;
         if (stageScrollBar) stageScrollBar.style.transform = `scaleX(${Math.max(0.06, stageP).toFixed(4)})`;
-        const inRunway = rawP >= -0.05 && rawP <= 1.05;
+        // Keep currentSlide strictly locked to scroll position:
+        // above stage -> 01 Millet, inside -> 01 -> 02 -> 03, below -> 03 Dates Laddu
+        const targetIdx = Math.min(FLAVOUR_SLIDES.length - 1, Math.floor(p * FLAVOUR_SLIDES.length));
+        if (targetIdx !== currentSlide) {
+          setSlide(targetIdx, targetIdx > currentSlide ? 1 : -1);
+        }
+        const inRunway = rawP >= -0.25 && rawP <= 1.25;
         if (inRunway) {
-          stageSection.classList.add("scroll-active");
-          const targetIdx = Math.min(FLAVOUR_SLIDES.length - 1, Math.floor(p * FLAVOUR_SLIDES.length));
-          if (targetIdx !== currentSlide && rawP >= 0 && rawP <= 1) {
-            setSlide(targetIdx, targetIdx > currentSlide ? 1 : -1);
-          }
           const shiftX = (0.5 - stageP) * 210;
           if (stageGhost) stageGhost.style.transform = `translate3d(calc(-50% + ${shiftX.toFixed(1)}px), -50%, 0)`;
           if (stagePhoto) {
@@ -1205,8 +1207,6 @@ function initMotion() {
             const sc = 0.95 + wave * 0.065;
             stagePhoto.style.transform = `translate3d(${((0.5 - localPhase) * 18).toFixed(1)}px, ${((0.5 - stageP) * 22).toFixed(1)}px, 0) rotate(${rotZ.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
           }
-        } else {
-          stageSection.classList.remove("scroll-active");
         }
       } else if (sr.top < window.innerHeight + 140 && sr.bottom > -140) {
         const p = (window.innerHeight - sr.top) / (window.innerHeight + sr.height);
@@ -1370,32 +1370,34 @@ document.addEventListener("DOMContentLoaded", () => {
   $$(".cat-tile").forEach(t => t.addEventListener("click", () => setFilter(t.dataset.catTile)));
   $("#sortSelect").addEventListener("change", e => { activeSort = e.target.value; renderProducts(); });
 
-  // Flavour Stage (sticky scroll-driven + thumb pills + prev/next arrows + auto-advance outside scroll runway + keyboard!)
+  // Flavour Stage (sticky scroll-driven on desktop; auto-advance only on mobile / non-sticky layouts!)
   const stageEl = $("#flavour-stage");
+  const isMobileAutoStage = () => window.innerWidth <= 960 || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let stagePaused = false;
   let stageTimer = setInterval(() => {
-    if (!stagePaused && !stageEl?.classList.contains("scroll-active") && !document.hidden) {
+    if (!stagePaused && isMobileAutoStage() && !document.hidden) {
       setSlide(currentSlide + 1, 1);
     }
   }, 9000);
   const restartStageTimer = () => {
     clearInterval(stageTimer);
     stageTimer = setInterval(() => {
-      if (!stagePaused && !stageEl?.classList.contains("scroll-active") && !document.hidden) {
+      if (!stagePaused && isMobileAutoStage() && !document.hidden) {
         setSlide(currentSlide + 1, 1);
       }
     }, 9000);
   };
   const goToStageSlide = idx => {
     const target = (idx + FLAVOUR_SLIDES.length) % FLAVOUR_SLIDES.length;
-    const dir = target > currentSlide ? 1 : target < currentSlide ? -1 : 1;
-    setSlide(target, dir);
-    if (window.innerWidth > 960 && stageEl && stageEl.classList.contains("scroll-active")) {
+    if (!isMobileAutoStage() && stageEl) {
       const navOffset = 72;
       const top = stageEl.offsetTop - navOffset;
       const travel = Math.max(1, stageEl.offsetHeight - (window.innerHeight - navOffset));
       const frac = (target + 0.5) / FLAVOUR_SLIDES.length;
       window.scrollTo({ top: top + frac * travel, behavior: "smooth" });
+    } else {
+      const dir = target > currentSlide ? 1 : target < currentSlide ? -1 : 1;
+      setSlide(target, dir);
     }
     restartStageTimer();
   };

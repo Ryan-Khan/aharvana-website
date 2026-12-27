@@ -83,8 +83,8 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
   }
   .cursor-follower.pressed { width: 30px; height: 30px; background: color-mix(in srgb, var(--primary) 18%, transparent); }
   .cursor-follower .cursor-label {
-    font-size: 9px; font-weight: 800; letter-spacing: 1.4px; padding-left: 1.4px;
-    line-height: 1; text-align: center; color: #fff; opacity: 0;
+    font-family: var(--display); font-size: 10px; font-weight: 800; letter-spacing: 0.1em; padding-left: 0.1em;
+    line-height: 1; text-align: center; color: #fff; opacity: 0; white-space: nowrap;
     transition: opacity 0.16s ease;
   }
   .cursor-follower[data-kind="action"] {
