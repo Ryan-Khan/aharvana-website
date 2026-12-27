@@ -2226,28 +2226,34 @@ html.lang-switching #bagFabText {
   .footer-grid { grid-template-columns: 1fr; }
   .section-note { text-align: left; }
   .hero-stamp { width: 84px; height: 84px; right: 4px; top: -10px; }
-  .poster-top-meta { flex-direction: column; gap: 4px; text-align: center; padding: 0 12px; position: relative; z-index: 4; }
+  .poster-top-meta { flex-direction: row; justify-content: space-between; gap: 12px; text-align: center; padding: 0 24px; position: relative; z-index: 4; }
   .poster-edge-left .food-tag, .poster-edge-right .food-tag, .poster-edge-left .poster-callout, .poster-edge-right .poster-callout { display: none; }
-  .poster-edge-left { display: block; width: clamp(64px, 19vw, 96px); left: -8px; top: 38%; opacity: 0.94; z-index: 2; }
-  .poster-edge-right { display: block; width: clamp(68px, 20vw, 104px); right: -8px; top: 38%; opacity: 0.94; z-index: 2; }
+  .poster-edge-left { display: block; width: clamp(148px, 21vw, 196px); left: -10px; top: 32%; opacity: 0.98; z-index: 2; }
+  .poster-edge-right { display: block; width: clamp(156px, 22vw, 206px); right: -10px; top: 31%; opacity: 0.98; z-index: 2; }
+  .hero-stamp.poster-stamp { width: 64px; height: 64px; left: -14px; bottom: -8px; top: auto; right: auto; }
+  .hero-stamp.poster-stamp .stamp-core { font-size: 13px; }
   .poster-wordmark {
     position: relative; top: auto; left: auto; transform: none;
     display: flex; justify-content: center; align-items: baseline;
-    text-align: center; width: 100%; margin: 10px 0 -18px;
-    font-size: clamp(3.9rem, 23vw, 7.2rem); line-height: 0.92; z-index: 1;
+    text-align: center; width: 100%; margin: 12px 0 -46px;
+    font-size: clamp(6.4rem, 19.5vw, 10.6rem); line-height: 0.88; z-index: 1;
   }
   .poster-centerpiece {
     position: relative; bottom: auto; left: auto; transform: none;
-    width: min(296px, 74vw); margin: 0 auto; z-index: 3;
+    width: min(392px, 54vw); margin: 0 auto; z-index: 3;
   }
   .poster-centerpiece .food-tag { display: none; }
   .poster-centerpiece img { width: 100%; height: auto; margin: 0 auto; }
-  .poster-bottom { position: relative; z-index: 4; grid-template-columns: 1fr; text-align: center; gap: 10px; margin-top: 8px; }
-  .poster-br { text-align: center; }
-  .poster-callout { justify-content: center; }
+  .poster-bottom {
+    position: relative; z-index: 4;
+    grid-template-columns: 1fr auto 1fr; align-items: end;
+    text-align: left; gap: 16px; margin-top: 10px; padding: 0 24px;
+  }
+  .poster-br { text-align: right; }
+  .poster-callout { justify-content: flex-end; }
   .poster-hero {
-    min-height: calc(100svh - 92px); min-height: calc(100dvh - 92px);
-    padding: 16px 0 22px; justify-content: space-evenly; gap: 4px;
+    min-height: calc(100svh - 102px); min-height: calc(100dvh - 102px);
+    padding: 18px 0 26px; justify-content: space-between; gap: 0;
   }
   .promo-stamp { position: static; display: inline-block; margin-bottom: 14px; }
   .container { width: calc(100% - 28px); }
@@ -2286,11 +2292,17 @@ html.lang-switching #bagFabText {
   .drawer { width: 100vw; padding-bottom: env(safe-area-inset-bottom); }
   .site-loader { height: 100dvh; padding: 20px env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
   body { padding-bottom: calc(52px + env(safe-area-inset-bottom)); }
-  .poster-edge-left { top: 39%; width: 66px; left: -10px; }
-  .poster-edge-right { top: 39%; width: 70px; right: -10px; }
-  .poster-centerpiece { width: min(260px, 72vw); bottom: auto; }
-  .poster-wordmark { font-size: clamp(3.4rem, 22vw, 5.4rem); top: auto; margin: 8px 0 -14px; }
-  .hero-stamp { width: 58px; height: 58px; right: -4px; top: -18px; }
+  .poster-top-meta { flex-direction: column; gap: 4px; text-align: center; padding: 0 12px; }
+  .poster-edge-left { top: 37%; width: 78px; left: -12px; }
+  .poster-edge-right { top: 36%; width: 84px; right: -12px; }
+  .hero-stamp.poster-stamp { width: 46px; height: 46px; left: -8px; bottom: -10px; top: auto; right: auto; }
+  .hero-stamp.poster-stamp .stamp-core { font-size: 10px; }
+  .poster-centerpiece { width: min(268px, 72vw); bottom: auto; }
+  .poster-wordmark { font-size: clamp(3.6rem, 22vw, 5.8rem); top: auto; margin: 10px 0 -16px; }
+  .poster-bottom { grid-template-columns: 1fr; text-align: center; gap: 10px; margin-top: 6px; padding: 0 14px; }
+  .poster-br { text-align: center; }
+  .poster-callout { justify-content: center; }
+  .poster-hero { justify-content: space-evenly; padding: 14px 0 20px; }
 }
 @media (max-width: 480px) {
   .product-grid { grid-template-columns: 1fr; }
@@ -2307,7 +2319,8 @@ html.lang-switching #bagFabText {
   .icon-btn, .mobile-menu-btn { width: 31px; height: 31px; }
   .poster-wordmark { font-size: 3.0rem; margin: 4px 0 -10px; }
   .poster-centerpiece { width: min(172px, 56vw); }
-  .poster-edge-left, .poster-edge-right { width: 52px; top: 36%; }
+  .poster-edge-left, .poster-edge-right { width: 56px; top: 36%; }
+  .hero-stamp.poster-stamp { width: 38px; height: 38px; left: -6px; bottom: -8px; }
   .poster-hero { padding: 10px 0 12px; }
   .poster-bl h1, .poster-bl h2 { font-size: 1.35rem; }
 }
