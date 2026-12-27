@@ -37,37 +37,37 @@
 
   const ORIGINS = [
     {
-      id: "hq", x: 390.2, y: 185.5, label: "Villupuram", badge: "HQ & Kitchen", isHq: true, align: "start",
+      id: "hq", x: 250.64, y: 442.35, label: "Villupuram HQ", badge: "HQ & Kitchen", isHq: true, align: "start",
       title: "Villupuram, Tamil Nadu",
       desc: "Home of AHARVANA — No. 33, Pillaiyar Koil Street, Thirunandhipuram (605651). Small-batch whole foods, FSSAI Lic. No. 22425374000354.",
       meta: "All 7 staples • Personal WhatsApp dispatch"
     },
     {
-      id: "semman", x: 331.1, y: 273.3, label: "Semman Dal", badge: "Traditional Craft", align: "end",
+      id: "semman", x: 238.66, y: 460.16, label: "Semman Dal", badge: "Traditional Craft", align: "end",
       title: "Red Soil (Semman) Processing",
       desc: "Natural sprouting combined with Tamil Nadu's traditional red-soil Semman method preserves texture and heritage with no additives.",
       meta: "Featured in: Red Soil Sprouted Toor Dal"
     },
     {
-      id: "millets", x: 289.3, y: 206.6, label: "Millet Belt", badge: "Whole Grains", align: "end",
+      id: "millets", x: 230.18, y: 446.63, label: "Millet Belt", badge: "Whole Grains", align: "end",
       title: "Hardy South Indian Millets",
       desc: "Traditional millet flakes paired with roasted nuts, seeds, and dried fruits — hearty everyday energy with no added sugar.",
       meta: "Featured in: Multi-Millet Cereal"
     },
     {
-      id: "curry", x: 287.3, y: 339.1, label: "Curry Leaf", badge: "Botanicals", align: "end",
+      id: "curry", x: 229.78, y: 473.51, label: "Curry Leaf", badge: "Botanicals", align: "end",
       title: "Curry Leaves & Dates",
       desc: "Aromatic green curry leaves roasted and blended with almonds, flax seeds, and naturally sweet dates — zero refined sugar.",
       meta: "Featured in: Curry Leaves & Almonds Laddu"
     },
     {
-      id: "moringa", x: 416.5, y: 275.1, label: "Sea Salt", badge: "Coastal & Herbal", align: "start",
+      id: "moringa", x: 255.98, y: 460.52, label: "Sea Salt", badge: "Coastal & Herbal", align: "start",
       title: "Moringa, Kuppaimeni & Sea Salt",
       desc: "Coarse coastal sea salt infused with traditional moringa (murungai) and kuppaimeni extracts for everyday culinary seasoning.",
       meta: "Featured in: Moringa & Kuppaimeni Infused Sea Salt"
     },
     {
-      id: "nuts", x: 358.8, y: 163.6, label: "Groundnuts", badge: "Protein & Crunch", align: "end",
+      id: "nuts", x: 244.28, y: 437.92, label: "Groundnuts", badge: "Protein & Crunch", align: "end",
       title: "Groundnuts & Sesame Seeds",
       desc: "Roasted groundnuts for instant just-add-water chutney and toasted black/white sesame seeds blended into classic almond laddus.",
       meta: "Featured in: Chutney Premix & Sesame Laddu"
@@ -336,9 +336,9 @@
     if (routesG) {
       routesG.innerHTML = "";
       ORIGINS.filter(o => !o.isHq).forEach((o, idx) => {
-        const mx = (o.x + hq.x) / 2 + (idx % 2 === 0 ? -24 : 26);
-        const my = (o.y + hq.y) / 2 - 28;
-        const dPath = `M${o.x} ${o.y} Q${mx} ${my} ${hq.x} ${hq.y}`;
+        const mx = (o.x + hq.x) / 2 + (idx % 2 === 0 ? -4.5 : 5);
+        const my = (o.y + hq.y) / 2 - 4.5;
+        const dPath = `M${o.x} ${o.y} Q${mx.toFixed(2)} ${my.toFixed(2)} ${hq.x} ${hq.y}`;
         const p = document.createElementNS(NS, "path");
         p.setAttribute("class", "tn-route active");
         p.dataset.oid = o.id;
@@ -347,10 +347,10 @@
 
         const bead = document.createElementNS(NS, "circle");
         bead.setAttribute("class", "tn-bead active");
-        bead.setAttribute("r", "3.2");
+        bead.setAttribute("r", "0.75");
         bead.dataset.oid = o.id;
         const anim = document.createElementNS(NS, "animateMotion");
-        anim.setAttribute("dur", `${(3.4 + idx * 0.45).toFixed(2)}s`);
+        anim.setAttribute("dur", `${(3.2 + idx * 0.4).toFixed(2)}s`);
         anim.setAttribute("repeatCount", "indefinite");
         anim.setAttribute("path", dPath);
         bead.appendChild(anim);
@@ -366,11 +366,10 @@
       g.setAttribute("tabindex", "0");
       g.setAttribute("role", "button");
       g.setAttribute("aria-label", o.title);
-      const isRight = (o.align || (o.x > 220 ? "start" : "end")) === "start";
+      const isRight = o.align === "start";
       g.innerHTML = `
-        <circle class="pin-pulse" cx="${o.x}" cy="${o.y}" r="${o.isHq ? 15 : 10}"/>
-        <circle class="pin-dot" cx="${o.x}" cy="${o.y}" r="${o.isHq ? 7.5 : 5.5}"/>
-        <text class="pin-label" x="${o.x + (isRight ? 12 : -12)}" y="${o.y + 4}" text-anchor="${isRight ? "start" : "end"}">${o.label}</text>
+        <circle class="pin-dot" cx="${o.x}" cy="${o.y}" r="${o.isHq ? 1.85 : 1.35}"/>
+        <text class="pin-label" x="${o.x + (isRight ? 2.6 : -2.6)}" y="${o.y + 0.9}" text-anchor="${isRight ? "start" : "end"}" font-size="2.9" stroke-width="1.15">${o.label}</text>
       `;
       g.addEventListener("click", () => selectOrigin(o.id));
       g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectOrigin(o.id); } });
@@ -380,74 +379,148 @@
     pillsEl.innerHTML = ORIGINS.map(o => `<button type="button" data-oid="${o.id}" class="${o.isHq ? "active" : ""}">${o.label}</button>`).join("");
     pillsEl.querySelectorAll("button").forEach(b => b.addEventListener("click", () => selectOrigin(b.dataset.oid)));
 
-    // Scroll-driven camera zoom: full India (0,0,600,540) -> exact Tamil Nadu (171.51,404.74,121.68,109.51)
+    // 3-Act Cinematic Scroll Zoom:
+    //   0.00 -> 0.28 : Right-side framed India card smoothly EXPANDS to fill 100vw x 100vh!
+    //   0.28 -> 0.82 : Fullscreen India exponentially ZOOMS into standalone Tamil Nadu (34 states dissolve!)
+    //   0.82 -> 1.00 : Landed on Tamil Nadu -> 6 GPS pins, radar, routes & floating detail card appear!
     const section = document.getElementById("origins");
+    const portal = document.getElementById("atlasPortal");
+    const portalFrame = document.getElementById("atlasPortalFrame");
+    const introFloat = document.getElementById("originsIntroFloat");
+    const dockFloat = document.getElementById("originsDockFloat");
+    const hudBar = document.getElementById("atlasHudBar");
     const svg = document.getElementById("indiaAtlasSvg");
     const otherStates = document.getElementById("otherStatesGroup");
     const tnHalo = document.getElementById("tnSpotlightHalo");
     const graticule = document.getElementById("indiaGraticule");
     const labels = document.getElementById("indiaLabels");
     const districts = document.getElementById("tnDistricts");
-    const overlay = document.getElementById("tnZoomOverlay");
+    const liveLayer = document.getElementById("tnLiveLayer");
     const zoomBar = document.getElementById("atlasZoomBar");
     const tagText = document.getElementById("mapTagText");
+    const altText = document.getElementById("mapAltText");
     const coords = document.getElementById("mapCoords");
     const stagePills = [...document.querySelectorAll(".os-pill")];
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    const TN_CX = 232.35, TN_CY = 459.5, TN_W = 62.4, TN_H = 84.91;
+    let vbCard = [0, 0, 600, 540];
+    let vbFull = [0, 0, 600, 540];
+    let vbTN = [171, 405, 122, 110];
+
+    const computeBoxes = () => {
+      const ar = window.innerWidth / Math.max(1, window.innerHeight);
+      // Fullscreen India box filling 100vw x 100vh comfortably
+      const fh = 552, fw = Math.max(610, fh * ar);
+      vbFull = [300 - fw / 2, 270 - fh / 2, fw, fh];
+      // Card-phase box: shifts India RIGHT so it sits dead-center inside inset(12% 5% 11% 45%)!
+      const ch = 760, cw = ch * ar;
+      const shiftRight = cw * 0.20;
+      vbCard = [300 - shiftRight - cw / 2, 272 - ch / 2, cw, ch];
+      // Zoomed Tamil Nadu box: tall centered silhouette with room for bottom-left detail card
+      const eh = TN_H * 1.38, ew = Math.max(eh * ar, TN_W * 1.95);
+      const finalEh = ew / ar;
+      const shiftLeft = window.innerWidth > 960 ? -5 : 0;
+      vbTN = [TN_CX + shiftLeft - ew / 2, TN_CY - finalEh / 2, ew, finalEh];
+    };
+    computeBoxes();
+    window.addEventListener("resize", () => { computeBoxes(); applyZoom(smoothZ); });
+
     const easeIO = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
     let smoothZ = 0;
 
-    const applyZoom = z => {
-      const e = easeIO(Math.min(1, Math.max(0, z)));
-      // Interpolate SVG viewBox from full India (600x540) -> centered Tamil Nadu (same 600:540 aspect!)
-      const x = 0 + (171.51 - 0) * e;
-      const y = 0 + (404.74 - 0) * e;
-      const w = 600 + (121.68 - 600) * e;
-      const h = 540 + (109.51 - 540) * e;
-      svg?.setAttribute("viewBox", `${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}`);
+    const lerpBox = (a, b, t, expo = false) => {
+      const cax = a[0] + a[2] / 2, cay = a[1] + a[3] / 2;
+      const cbx = b[0] + b[2] / 2, cby = b[1] + b[3] / 2;
+      const cx = cax + (cbx - cax) * t;
+      const cy = cay + (cby - cay) * t;
+      const w = expo ? a[2] * Math.pow(b[2] / a[2], Math.pow(t, 1.08)) : a[2] + (b[2] - a[2]) * t;
+      const h = expo ? a[3] * Math.pow(b[3] / a[3], Math.pow(t, 1.08)) : a[3] + (b[3] - a[3]) * t;
+      return [cx - w / 2, cy - h / 2, w, h];
+    };
 
-      const indiaOp = Math.max(0, 1 - e * 3.1);
-      // Gracefully dissolve all other 34 states & UTs into the sea mist as we zoom into Tamil Nadu!
-      const restOp = Math.max(0, 1 - Math.max(0, (e - 0.24) / 0.58));
-      const haloOp = Math.min(1, Math.max(0, (e - 0.45) / 0.42));
-      const gratOp = 0.085 - 0.04 * e;
-      const distOp = Math.min(0.72, Math.max(0, (e - 0.42) / 0.42) * 0.72);
-      // Only reveal pins, radar & supply routes once the zoom has landed on Tamil Nadu!
-      const tnOp = Math.min(1, Math.max(0, (e - 0.88) / 0.11));
+    const applyZoom = p => {
+      const tExpand = easeIO(clamp(p / 0.28));
+      const tDive = easeIO(clamp((p - 0.28) / 0.54));
+
+      // 1) Expand the map portal from right-side rounded card -> full 100vw x 100vh!
+      const top = 12 * (1 - tExpand);
+      const right = 5 * (1 - tExpand);
+      const bottom = 11 * (1 - tExpand);
+      const left = 45 * (1 - tExpand);
+      const rad = 28 * (1 - tExpand);
+      const clipStr = `inset(${top.toFixed(2)}% ${right.toFixed(2)}% ${bottom.toFixed(2)}% ${left.toFixed(2)}% round ${rad.toFixed(1)}px)`;
+      if (portal) portal.style.clipPath = clipStr;
+      if (portalFrame) {
+        portalFrame.style.clipPath = clipStr;
+        portalFrame.style.opacity = Math.max(0, 1 - tExpand * 1.4).toFixed(3);
+      }
+      if (introFloat) {
+        const io = Math.max(0, 1 - tExpand * 1.55);
+        introFloat.style.opacity = io.toFixed(3);
+        introFloat.style.transform = `translate(${(-42 * tExpand).toFixed(1)}px, -48%)`;
+        introFloat.style.pointerEvents = io > 0.2 ? "auto" : "none";
+      }
+      if (hudBar) hudBar.classList.toggle("visible", p > 0.16);
+
+      // 2) Smooth camera: framed India -> fullscreen India -> exponential dive to Tamil Nadu!
+      const vb = p <= 0.28 ? lerpBox(vbCard, vbFull, tExpand, false) : lerpBox(vbFull, vbTN, tDive, true);
+      svg?.setAttribute("viewBox", `${vb[0].toFixed(2)} ${vb[1].toFixed(2)} ${vb[2].toFixed(2)} ${vb[3].toFixed(2)}`);
+
+      // 3) Layered dissolves: India labels fade -> other 34 states dissolve -> 37 TN districts emerge -> pins appear!
+      const indiaOp = Math.max(0, 1 - tDive * 3.4);
+      const restOp = Math.max(0, 1 - clamp((tDive - 0.14) / 0.54));
+      const haloOp = clamp((tDive - 0.34) / 0.44);
+      const gratOp = 0.085 - 0.04 * tDive;
+      const distOp = clamp((tDive - 0.36) / 0.42) * 0.76;
+      const liveOp = clamp((tDive - 0.87) / 0.12);
+
+      if (labels) labels.style.opacity = indiaOp.toFixed(3);
       if (otherStates) otherStates.style.opacity = restOp.toFixed(3);
       if (tnHalo) tnHalo.style.opacity = haloOp.toFixed(3);
       if (graticule) graticule.style.opacity = gratOp.toFixed(3);
-      if (labels) labels.style.opacity = indiaOp.toFixed(3);
       if (districts) districts.style.opacity = distOp.toFixed(3);
-      if (overlay) {
-        overlay.style.opacity = tnOp.toFixed(3);
-        overlay.classList.toggle("is-interactive", tnOp > 0.65);
+      if (liveLayer) {
+        liveLayer.style.opacity = liveOp.toFixed(3);
+        liveLayer.classList.toggle("is-interactive", liveOp > 0.65);
+        liveLayer.style.pointerEvents = liveOp > 0.65 ? "auto" : "none";
       }
-      if (zoomBar) zoomBar.style.transform = `scaleX(${Math.max(0.08, z).toFixed(4)})`;
+      if (dockFloat) dockFloat.classList.toggle("visible", liveOp > 0.65);
+
+      // 4) Telemetry HUD & stage pills
+      if (zoomBar) zoomBar.style.transform = `scaleX(${Math.max(0.06, p).toFixed(4)})`;
+      const altKm = Math.round(2400 * Math.pow(95 / 2400, tDive));
+      const lat = (20.59 + (11.94 - 20.59) * tDive).toFixed(2);
+      const lon = (78.96 + (79.49 - 78.96) * tDive).toFixed(2);
+      if (altText) altText.textContent = `ALT ${altKm.toLocaleString()} KM`;
+      if (coords) coords.textContent = `${lat}° N / ${lon}° E`;
       const isTa = window.AharvanaExtras?.getLang?.() === "ta";
       if (tagText) {
-        tagText.textContent = e > 0.82
+        tagText.textContent = tDive > 0.84
           ? (isTa ? "தமிழ்நாடு · கைவினை வரைபடம்" : "TAMIL NADU · CRAFT ATLAS")
           : (isTa ? "இந்தியா · பாரம்பரிய வரைபடம்" : "INDIA · HERITAGE ATLAS");
       }
-      if (coords) coords.textContent = e > 0.82 ? "11.94° N  /  79.49° E" : "20.59° N  /  78.96° E";
-      const stIdx = e < 0.22 ? 0 : e < 0.88 ? 1 : 2;
+      const stIdx = p < 0.16 ? 0 : p < 0.72 ? 1 : 2;
       stagePills.forEach((sp, i) => sp.classList.toggle("active", i === stIdx));
     };
 
     if (window.innerWidth <= 960 || reduced) {
-      applyZoom(1);
+      if (portal) portal.style.clipPath = "none";
+      svg?.setAttribute("viewBox", `${(TN_CX - 46).toFixed(2)} ${(TN_CY - 48).toFixed(2)} 92 96`);
+      if (otherStates) otherStates.style.opacity = "0";
+      if (labels) labels.style.opacity = "0";
+      if (districts) districts.style.opacity = "0.74";
+      if (tnHalo) tnHalo.style.opacity = "1";
+      if (liveLayer) { liveLayer.style.opacity = "1"; liveLayer.style.pointerEvents = "auto"; }
     } else if (section && svg) {
       applyZoom(0);
       const tickMap = () => {
         const sr = section.getBoundingClientRect();
-        const navOffset = 72;
-        const travel = Math.max(1, sr.height - (window.innerHeight - navOffset));
-        const raw = (navOffset - sr.top) / travel;
-        const target = Math.min(1, Math.max(0, raw / 0.72));
+        const travel = Math.max(1, sr.height - window.innerHeight);
+        const target = clamp(-sr.top / travel, 0, 1);
         smoothZ += (target - smoothZ) * 0.12;
-        if (Math.abs(target - smoothZ) < 0.0005) smoothZ = target;
+        if (Math.abs(target - smoothZ) < 0.0004) smoothZ = target;
         applyZoom(smoothZ);
         requestAnimationFrame(tickMap);
       };
