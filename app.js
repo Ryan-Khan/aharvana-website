@@ -301,6 +301,7 @@ function unlockBadge(id) {
   if (unlocked.includes(id)) return;
   unlocked.push(id);
   writeJSON("aharvana-badges-v1", unlocked);
+  window.AharvanaSounds?.play?.("badge");
   updateBadgeUI();
   const b = BADGES.find(x => x.id === id);
   if (b) {

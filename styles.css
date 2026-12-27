@@ -1386,6 +1386,11 @@ html.lang-ta .lang-toggle::before,
 }
 .lang-opt.active { color: #fffdf7; background: transparent !important; }
 
+/* Subtle Sound Toggle */
+.sound-toggle .snd-off { display: none; }
+.sound-toggle.is-muted .snd-on { display: none; }
+.sound-toggle.is-muted .snd-off { display: block; opacity: 0.6; }
+
 /* Smooth full-page crossfade & subtle lift during EN <-> Tamil swap */
 main, .topbar-inner, .nav-links, .footer, .brand-text, #bagBtn > span, .float-right .vana-fab > span, #bagFabText {
   transition: opacity 0.26s var(--ease-lux), transform 0.34s var(--ease-lux), filter 0.24s var(--ease-lux);
