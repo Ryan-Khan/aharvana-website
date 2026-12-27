@@ -1395,7 +1395,7 @@ html.is-loading, html.is-loading body { overflow: hidden !important; height: 100
   display: grid; place-items: center;
   background: #f9f5eb;
   overflow: hidden;
-  transition: transform 0.85s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.65s var(--ease-lux);
+  transition: transform 0.55s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.42s var(--ease-lux);
   will-change: transform, opacity;
 }
 .site-loader.is-done {
