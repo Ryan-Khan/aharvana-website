@@ -110,6 +110,123 @@
       tone(659.25, 0.14, { type: "triangle", vol: 0.045 });
       tone(783.99, 0.16, { type: "triangle", vol: 0.042, delay: 0.08 });
       tone(1046.5, 0.28, { type: "sine", vol: 0.048, delay: 0.16 });
+    },
+    /* Subtle organic cooking SFX for #bowl-film & #kitchen-film */
+    wheel() {
+      tone(118, 0.42, { type: "sine", vol: 0.022, endFreq: 162, attack: 0.06 });
+      noisePop(0.32, 420, 0.012, 0.02);
+    },
+    milkPour() {
+      const c = ensureCtx();
+      if (!c) return;
+      const now = c.currentTime;
+      const dur = 0.46;
+      const len = Math.max(1, Math.floor(c.sampleRate * dur));
+      const buf = c.createBuffer(1, len, c.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        const env = Math.sin((i / len) * Math.PI);
+        d[i] = (Math.random() * 2 - 1) * env * (0.65 + 0.35 * Math.sin(i / 480));
+      }
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      const bp = c.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.setValueAtTime(780, now);
+      bp.frequency.exponentialRampToValueAtTime(1480, now + dur);
+      bp.Q.setValueAtTime(1.8, now);
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.032, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      src.connect(bp); bp.connect(g); g.connect(c.destination);
+      src.start(now);
+      tone(520, 0.07, { type: "sine", vol: 0.018, endFreq: 760, delay: 0.16 });
+      tone(640, 0.06, { type: "sine", vol: 0.014, endFreq: 920, delay: 0.28 });
+    },
+    cerealDrop() {
+      for (let i = 0; i < 6; i++) {
+        noisePop(0.032, 2100 + i * 260, 0.015, i * 0.055);
+        tone(340 + (i % 3) * 95, 0.03, { type: "triangle", vol: 0.012, endFreq: 190, delay: i * 0.055 });
+      }
+    },
+    sizzle() {
+      const c = ensureCtx();
+      if (!c) return;
+      const now = c.currentTime;
+      const dur = 0.56;
+      const len = Math.max(1, Math.floor(c.sampleRate * dur));
+      const buf = c.createBuffer(1, len, c.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        const env = Math.min(1, i / (c.sampleRate * 0.04)) * Math.pow(1 - i / len, 1.35);
+        const crackle = Math.random() > 0.985 ? 1.8 : 0.72;
+        d[i] = (Math.random() * 2 - 1) * env * crackle;
+      }
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      const hp = c.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.setValueAtTime(3400, now);
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.028, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      src.connect(hp); hp.connect(g); g.connect(c.destination);
+      src.start(now);
+      noisePop(0.24, 1800, 0.012, 0.04);
+    },
+    fold() {
+      noisePop(0.11, 2600, 0.018);
+      noisePop(0.08, 3200, 0.014, 0.09);
+      tone(290, 0.09, { type: "triangle", vol: 0.016, endFreq: 210, delay: 0.06 });
+    },
+    lidClink() {
+      tone(1420, 0.22, { type: "sine", vol: 0.022, endFreq: 1380 });
+      tone(2190, 0.16, { type: "sine", vol: 0.014, delay: 0.01 });
+    },
+    steamer() {
+      const c = ensureCtx();
+      if (!c) return;
+      const now = c.currentTime;
+      const dur = 0.58;
+      const len = Math.max(1, Math.floor(c.sampleRate * dur));
+      const buf = c.createBuffer(1, len, c.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        d[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
+      }
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      const bp = c.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.setValueAtTime(1950, now);
+      bp.frequency.linearRampToValueAtTime(2650, now + dur);
+      bp.Q.setValueAtTime(0.9, now);
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.022, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      src.connect(bp); bp.connect(g); g.connect(c.destination);
+      src.start(now);
+    },
+    leafServe() {
+      noisePop(0.14, 1500, 0.016);
+      tone(440, 0.18, { type: "triangle", vol: 0.032, delay: 0.05 });
+      tone(659.25, 0.26, { type: "sine", vol: 0.03, delay: 0.11 });
+    },
+    ladduDrop() {
+      for (let i = 0; i < 4; i++) {
+        tone(220 + i * 38, 0.06, { type: "triangle", vol: 0.018, endFreq: 130, delay: i * 0.06 });
+        noisePop(0.04, 1100 + i * 220, 0.014, i * 0.06);
+      }
+    },
+    ladduRoll() {
+      tone(190, 0.09, { type: "sine", vol: 0.02, endFreq: 145 });
+      tone(215, 0.09, { type: "sine", vol: 0.018, endFreq: 155, delay: 0.12 });
+    },
+    feast() {
+      tone(523.25, 0.36, { type: "sine", vol: 0.032 });
+      tone(659.25, 0.4, { type: "sine", vol: 0.028, delay: 0.07 });
+      tone(783.99, 0.44, { type: "sine", vol: 0.026, delay: 0.14 });
+      tone(1046.5, 0.52, { type: "triangle", vol: 0.024, delay: 0.22 });
     }
   };
 
@@ -165,10 +282,10 @@
       if (!target || target.id === "soundToggle") return;
 
       if (target.id === "langToggle") return play("lang");
-      if (target.matches("[data-add], [data-vc-add], [data-add-bundle], [data-buy-bundle], #pmAddBtn, #stageAddBtn")) return play("add");
+      if (target.matches("[data-add], [data-vc-add], [data-add-bundle], [data-buy-bundle], #pmAddBtn, #stageAddBtn, .f-add")) return play("add");
       if (target.matches("[data-bag-inc], #pmPlus")) return play("step");
       if (target.matches("[data-bag-dec], #pmMinus, #clearBagBtn, #resetPassportBtn")) return play("remove");
-      if (target.matches("#bagBtn, #bagFab, #mobileBagBtn, #openBagFromMenu, #liveBagOpenBtn, #vanaBtn, #heroAskVana, #searchBtn, #passportBtn, [data-detail], [data-vc-detail], [data-open-product], #stageDetailBtn, #stagePhotoWrap")) return play("open");
+      if (target.matches("#bagBtn, #bagFab, #mobileBagBtn, #openBagFromMenu, #liveBagOpenBtn, #vanaBtn, #heroAskVana, #searchBtn, #passportBtn, [data-detail], [data-vc-detail], [data-open-product], #stageDetailBtn, #stagePhotoWrap, .f-view")) return play("open");
       if (target.matches("[data-close-modal], .modal-close")) return play("close");
       if (target.matches(".pill-btn, .cat-tile, .stage-thumb, #stagePrev, #stageNext, #arcPrev, #arcNext, .vana-tab, .origin-pills button, .tn-pin, .faq-q, .step-pill, .compass-opt")) return play("step");
       if (target.matches(".vana-chips button, .vana-followups button")) return play("send");

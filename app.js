@@ -944,6 +944,7 @@ function openOverlay(id) {
   if (lbl) lbl.textContent = "";
   $("#backdrop").hidden = false;
   $(id).hidden = false;
+  document.body.classList.toggle("vana-open", id === "#vanaDrawer");
   document.body.style.overflow = "hidden";
 }
 
@@ -952,6 +953,7 @@ function closeAllOverlays(restore = true) {
   $$(".modal, .drawer").forEach(el => { el.hidden = true; });
   $("#quickPopover").hidden = true;
   $("#quickFab").setAttribute("aria-expanded", "false");
+  document.body.classList.remove("vana-open");
   document.body.style.overflow = "";
   if (restore && lastFocus?.focus) lastFocus.focus();
 }

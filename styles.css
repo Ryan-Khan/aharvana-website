@@ -1439,7 +1439,11 @@ html.lang-ta body * {
 html.lang-ta h1, html.lang-ta h2, html.lang-ta h3, html.lang-ta h4,
 html.lang-ta strong,
 html.lang-ta .poster-wordmark,
-html.lang-ta .poster-wordmark span,
+html.lang-ta .poster-wordmark span {
+  font-family: "Noto Serif Tamil", "Anek Tamil", "Noto Sans Tamil", serif !important;
+  font-weight: 900 !important;
+  letter-spacing: 0 !important;
+}
 html.lang-ta .poster-tagline strong,
 html.lang-ta .poster-callout strong,
 html.lang-ta .stage-super-title,
@@ -1451,7 +1455,7 @@ html.lang-ta .stage-ghost,
 html.lang-ta .moments-bg-word,
 html.lang-ta .signoff-watermark,
 html.lang-ta .marquee-track {
-  font-family: "Anek Tamil", "Noto Sans Tamil", sans-serif !important;
+  font-family: "Noto Serif Tamil", "Anek Tamil", "Noto Sans Tamil", serif !important;
 }
 html.lang-ta .serif-accent,
 html.lang-ta .moments-accent,
@@ -2165,6 +2169,57 @@ html.lang-switching #bagFabText {
 }
 
 .vana-body { padding-bottom: 16px; gap: 12px; }
+/* Floating frosted-glass overlay for Ask Vana (never a solid wall) */
+body.vana-open .backdrop {
+  background: rgba(18, 28, 20, 0.14);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+#vanaDrawer {
+  top: 16px; right: 16px; bottom: 16px;
+  width: min(420px, calc(100vw - 32px));
+  border-radius: 28px;
+  border: 1px solid rgba(255, 253, 247, 0.72);
+  background: rgba(255, 253, 247, 0.72);
+  backdrop-filter: blur(22px) saturate(1.4);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  box-shadow: 0 28px 80px rgba(18, 28, 20, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  overflow: hidden;
+  animation: vana-overlay-in 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+#vanaDrawer .drawer-head {
+  border-bottom-color: rgba(23, 58, 39, 0.1);
+  background: rgba(255, 253, 247, 0.34);
+}
+#vanaDrawer .vana-picker {
+  background: rgba(250, 247, 239, 0.56);
+  border-color: rgba(23, 58, 39, 0.11);
+}
+#vanaDrawer .vana-chips button {
+  background: rgba(255, 253, 247, 0.76);
+}
+#vanaDrawer .vana-msg.bot {
+  background: rgba(232, 237, 220, 0.84);
+  backdrop-filter: blur(8px);
+}
+#vanaDrawer .vana-card {
+  background: rgba(255, 253, 247, 0.82);
+}
+@keyframes vana-overlay-in {
+  from { opacity: 0; transform: translate3d(20px, 12px, 0) scale(0.97); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@media (max-width: 720px) {
+  #vanaDrawer {
+    top: auto; left: 10px; right: 10px; bottom: max(12px, env(safe-area-inset-bottom));
+    width: auto; max-height: 76dvh; border-radius: 26px;
+    padding-bottom: 0;
+  }
+  @keyframes vana-overlay-in {
+    from { opacity: 0; transform: translate3d(0, 28px, 0) scale(0.97); }
+    to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
+}
 .vana-head-actions { display: flex; align-items: center; gap: 8px; }
 .vana-reset-btn { padding: 6px 11px; border-radius: 99px; font-size: 11px; font-weight: 700; border: 1px solid var(--line); background: var(--cream); color: var(--muted); transition: border-color 0.25s var(--ease-lux), color 0.25s var(--ease-lux), transform 0.25s var(--ease-spring); }
 .vana-reset-btn:hover { border-color: var(--primary); color: var(--brand-ink); }

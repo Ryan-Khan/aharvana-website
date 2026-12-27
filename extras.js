@@ -860,7 +860,7 @@
       tamilFontsLoaded = true;
       const link = document.createElement("link");
       link.rel = "stylesheet";
-      link.href = "https://fonts.googleapis.com/css2?family=Anek+Tamil:wght@500;700;800&family=Noto+Sans+Tamil:wght@400;600;700;800&family=Noto+Serif+Tamil:wght@600;700&display=swap";
+      link.href = "https://fonts.googleapis.com/css2?family=Anek+Tamil:wght@500;700;800&family=Noto+Sans+Tamil:wght@400;600;700;800&family=Noto+Serif+Tamil:wght@600;700;800;900&display=swap";
       document.head.appendChild(link);
     };
     const applyLang = lang => {
@@ -940,11 +940,13 @@
         bridge.syncSlideEn?.();
       }
       try { localStorage.setItem("aharvana-lang", lang); } catch {}
+      window.dispatchEvent(new CustomEvent("aharvana:lang", { detail: lang }));
       requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
     };
 
     window.AharvanaExtras.applySlideLang = idx => applySlideLang(idx, current);
     window.AharvanaExtras.getLang = () => current;
+    window.AharvanaExtras.TA_SLIDES = TA_SLIDES;
     try { current = localStorage.getItem("aharvana-lang") || "en"; } catch {}
     if (current === "ta") applyLang("ta");
     let switchTimer = null;

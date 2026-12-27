@@ -1,12 +1,12 @@
 /* ==========================================================
    AHARVANA — 3D Three.js Scroll Films (#bowl-film & #kitchen-film)
-   Signature Editorial Typography: Bricolage Grotesque + DM Sans + Fraunces Italic Accent
+   Signature Editorial Typography: Unified Fraunces (matches hero PURE.)
    ========================================================== */
 #bowl-film[hidden], #kitchen-film[hidden] { display: none !important; }
 #bowl-film, #kitchen-film {
   position: relative;
-  --f-display: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
-  --f-body: "DM Sans", system-ui, -apple-system, sans-serif;
+  --f-display: "Fraunces", Georgia, serif;
+  --f-body: "Fraunces", Georgia, serif;
   --f-serif: "Fraunces", Georgia, serif;
   --f-ink: #7f3319;
   --f-accent: #9b3e1d;
@@ -15,7 +15,7 @@
   background: #f9e3d6;
   color: var(--f-ink);
   font-family: var(--f-body);
-  transition: background-color 0.8s ease, color 0.55s ease;
+  transition: background-color 1s cubic-bezier(0.22, 1, 0.36, 1), color 0.7s ease;
 }
 #bowl-film { height: 1100vh; }
 #kitchen-film { height: 1500vh; background: #e8eddc; }
@@ -55,40 +55,48 @@
 }
 .f-meta-bar .f-step { white-space: nowrap; }
 
-/* Bold geometric display wordmark + accent dot (no fuzzy glow halo) */
+/* Bold editorial Fraunces wordmark + accent dot (exact match to hero PURE., zero halo) */
 .f-big {
   position: absolute; left: 0; right: 0; top: 14vh;
   text-align: center;
   font-family: var(--f-display);
-  font-weight: 800;
-  font-size: clamp(3.3rem, 13.5vw, 11.4rem);
-  line-height: 0.92;
-  letter-spacing: -0.048em;
+  font-weight: 900;
+  font-optical-sizing: auto;
+  font-variation-settings: "opsz" 144;
+  text-transform: uppercase;
+  font-size: clamp(3rem, 12.2vw, 10.6rem);
+  line-height: 0.88;
+  letter-spacing: -0.04em;
   color: var(--f-ink);
   pointer-events: none; user-select: none;
   text-shadow: none;
-  transition: opacity 0.2s linear;
+  transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1), transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), color 0.7s ease;
   will-change: transform, opacity;
 }
 .f-big i {
   font-style: normal;
   color: var(--f-dot);
+  font-size: 0.78em;
+  margin-left: 0.015em;
+  transition: color 0.7s ease;
 }
-.f-big.is-swap {
-  animation: f-big-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-@keyframes f-big-in {
-  from { opacity: 0.18; transform: translate3d(0, 14px, 0) scale(0.975); }
-  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+.f-big.is-fading {
+  opacity: 0 !important;
+  transform: translate3d(0, 10px, 0) scale(0.985);
 }
 
-/* Bottom editorial caption stack: eyebrow pill + DM Sans + italic Fraunces accent — NO background highlight */
+/* Bottom editorial caption stack: eyebrow + Fraunces + italic accent — NO background highlight */
 .f-cap-wrap {
   position: absolute; left: 5vw; right: 5vw; bottom: 9.2vh;
   display: flex; flex-direction: column; align-items: center; gap: 7px;
   text-align: center;
   pointer-events: none; z-index: 4;
-  transition: opacity 0.2s linear;
+  transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1), transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+.f-cap-wrap.is-fading {
+  opacity: 0 !important;
+  transform: translate3d(0, 7px, 0);
 }
 .f-eyebrow {
   display: inline-flex; align-items: center; gap: 7px;
@@ -112,6 +120,7 @@
   color: var(--f-ink);
   text-shadow: none;
   pointer-events: none;
+  transition: color 0.7s ease;
 }
 .f-cap em {
   font-family: var(--f-serif);
@@ -119,13 +128,7 @@
   font-weight: 600;
   letter-spacing: -0.015em;
   color: var(--f-accent);
-}
-.f-cap-wrap.is-swap {
-  animation: f-cap-in 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-@keyframes f-cap-in {
-  from { opacity: 0.15; transform: translate3d(0, 10px, 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
+  transition: color 0.7s ease;
 }
 
 /* Subtle bottom film progress rail with signature heritage gradient */
@@ -293,5 +296,58 @@
 }
 @media (prefers-reduced-motion: reduce) {
   #bowl-film, #kitchen-film { height: 420vh; }
-  .f-big.is-swap, .f-cap-wrap.is-swap { animation: none; }
+  .f-big, .f-cap-wrap { transition: none; }
+}
+
+/* Tamil editorial typography for #bowl-film & #kitchen-film (pairs Noto Serif Tamil with Fraunces) */
+html.lang-ta #bowl-film,
+html.lang-ta #kitchen-film {
+  --f-display: "Noto Serif Tamil", "Anek Tamil", "Noto Sans Tamil", serif;
+  --f-body: "Noto Sans Tamil", "Anek Tamil", system-ui, sans-serif;
+  --f-serif: "Noto Serif Tamil", "Anek Tamil", "Noto Sans Tamil", serif;
+}
+html.lang-ta #bowl-film .f-big,
+html.lang-ta #kitchen-film .f-big {
+  font-family: "Noto Serif Tamil", "Anek Tamil", "Noto Sans Tamil", serif !important;
+  font-weight: 800 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  line-height: 1.18 !important;
+  font-size: clamp(2.15rem, 7.6vw, 6.4rem) !important;
+  padding: 0 4vw;
+}
+html.lang-ta #kitchen-film.final .f-big {
+  font-size: clamp(1.7rem, 4.4vw, 3.6rem) !important;
+}
+html.lang-ta #bowl-film .f-meta-bar,
+html.lang-ta #kitchen-film .f-meta-bar,
+html.lang-ta #bowl-film .f-eyebrow,
+html.lang-ta #kitchen-film .f-eyebrow,
+html.lang-ta #bowl-film .f-card .f-kicker,
+html.lang-ta #kitchen-film .f-card .f-kicker,
+html.lang-ta #bowl-film .f-card .f-micro,
+html.lang-ta #kitchen-film .f-card .f-micro {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  line-height: 1.35 !important;
+}
+html.lang-ta #bowl-film .f-cap,
+html.lang-ta #kitchen-film .f-cap {
+  font-family: "Anek Tamil", "Noto Sans Tamil", sans-serif !important;
+  font-weight: 700 !important;
+  line-height: 1.38 !important;
+  font-size: clamp(1.02rem, 2.15vw, 1.5rem) !important;
+}
+html.lang-ta #bowl-film .f-cap em,
+html.lang-ta #kitchen-film .f-cap em {
+  font-family: "Noto Serif Tamil", "Anek Tamil", serif !important;
+  font-style: normal !important;
+  font-weight: 700 !important;
+}
+html.lang-ta #bowl-film .f-card h2,
+html.lang-ta #kitchen-film .f-card h2,
+html.lang-ta #bowl-film .f-card h3,
+html.lang-ta #kitchen-film .f-card h3 {
+  font-family: "Noto Serif Tamil", "Anek Tamil", serif !important;
+  line-height: 1.28 !important;
 }

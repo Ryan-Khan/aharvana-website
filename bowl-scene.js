@@ -3,9 +3,10 @@
    Film 1: #bowl-film (Terracotta bowl, milk pour, millet)
    Film 2: #kitchen-film (Dosa, Idli, Laddu & full feast)
    ========================================================== */
-function film(sec, stage, R, S, cam, frame, titles, holds, end) {
+function film(sec, stage, R, S, cam, frame, titles, holds, end, taMetaRight) {
   const q = c => stage.querySelector(c);
-  const big = q(".f-big"), capWrap = q(".f-cap-wrap"), eyebrow = q(".f-eyebrow-text"), cap = q(".f-cap"), stepEl = q(".f-step"), metaBar = q(".f-meta-bar"), card = q(".f-card");
+  const big = q(".f-big"), capWrap = q(".f-cap-wrap"), eyebrow = q(".f-eyebrow-text"), cap = q(".f-cap"), stepEl = q(".f-step"), metaBar = q(".f-meta-bar"), metaRight = metaBar?.querySelector("span:last-child"), card = q(".f-card");
+  const enMetaRight = metaRight?.textContent || "";
   let rail = q(".f-rail i");
   if (!rail) {
     const rw = document.createElement("div");
@@ -17,23 +18,49 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end) {
   }
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const total = end + holds.reduce((n, h) => n + h[1], 0);
-  let s = 0, a = 0, last, shown = -1, lastBar = -1;
+  let s = 0, a = 0, last, shown = -1, lastBar = -1, swapTimer = 0, lastSfxAt = 0, prevNow = performance.now();
+  const isTa = () => document.documentElement.classList.contains("lang-ta") || window.AharvanaExtras?.getLang?.() === "ta";
 
-  const paintTitle = (t, animate) => {
-    const [/* at */, word, kicker, lead, accent, bg, mood] = t;
-    big.innerHTML = `${word}<i>.</i>`;
-    if (eyebrow) eyebrow.textContent = kicker;
-    if (stepEl) stepEl.textContent = kicker;
-    cap.innerHTML = accent ? `${lead} <em>${accent}</em>` : lead;
+  const applyTitle = t => {
+    const [/* at */, word, kicker, lead, accent, bg, mood, /* sfx */, ta] = t;
+    const taOn = isTa() && Array.isArray(ta);
+    const wTxt = taOn ? ta[0] : word;
+    const kTxt = taOn ? ta[1] : kicker;
+    const lTxt = taOn ? ta[2] : lead;
+    const aTxt = taOn ? ta[3] : accent;
+    big.innerHTML = `${wTxt}<i>.</i>`;
+    if (eyebrow) eyebrow.textContent = kTxt;
+    if (stepEl) stepEl.textContent = kTxt;
+    if (metaRight && taMetaRight) metaRight.textContent = taOn ? taMetaRight : enMetaRight;
+    cap.innerHTML = aTxt ? `${lTxt} <em>${aTxt}</em>` : lTxt;
     sec.style.backgroundColor = bg;
     sec.dataset.mood = mood;
-    if (animate && !still) {
-      big.classList.remove("is-swap");
-      if (capWrap) capWrap.classList.remove("is-swap");
-      void big.offsetWidth;
-      big.classList.add("is-swap");
-      if (capWrap) capWrap.classList.add("is-swap");
+  };
+
+  const paintTitle = (t, animate, playSfx = false) => {
+    if (playSfx && t[7]) {
+      const now = performance.now();
+      if (now - lastSfxAt > 420) {
+        lastSfxAt = now;
+        window.AharvanaSounds?.play?.(t[7]);
+      }
     }
+    clearTimeout(swapTimer);
+    if (!animate || still) {
+      big.classList.remove("is-fading");
+      if (capWrap) capWrap.classList.remove("is-fading");
+      applyTitle(t);
+      return;
+    }
+    big.classList.add("is-fading");
+    if (capWrap) capWrap.classList.add("is-fading");
+    swapTimer = setTimeout(() => {
+      applyTitle(t);
+      requestAnimationFrame(() => {
+        big.classList.remove("is-fading");
+        if (capWrap) capWrap.classList.remove("is-fading");
+      });
+    }, 150);
   };
 
   const map = u => {
@@ -47,22 +74,38 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end) {
   };
 
   function fill(i) {
-    const d = (typeof FLAVOUR_SLIDES !== "undefined" && FLAVOUR_SLIDES[i]) || null;
-    if (!d) return;
+    const en = (typeof FLAVOUR_SLIDES !== "undefined" && FLAVOUR_SLIDES[i]) || null;
+    if (!en) return;
+    const taOn = isTa();
+    const ta = taOn && window.AharvanaExtras?.TA_SLIDES?.[i];
     card.dataset.mood = i;
-    card.innerHTML = `<p class="f-kicker"><i></i>Three moods &middot; One honest kitchen</p>
-      <h2>A little more tradition.<br />A lot more <em>you.</em></h2>
-      <div class="f-num-row"><span class="f-num">${d.num}</span><span class="f-micro">${d.micro}</span></div>
-      <h3>${d.title}</h3>
-      <p>${d.desc}</p>
-      <p class="f-meta"><span>${d.cat}</span>${d.highlight}</p>
+    const kicker = taOn ? "மூன்று சுவைகள் · ஒரு தூய சமையலறை" : "Three moods &middot; One honest kitchen";
+    const head = taOn ? "கொஞ்சம் பாரம்பரியம்.<br />நிறைய <em>ஆரோக்கியம்.</em>" : "A little more tradition.<br />A lot more <em>you.</em>";
+    const micro = ta ? ta.micro : en.micro;
+    const title = ta ? ta.title : en.title;
+    const desc = ta ? ta.desc : en.desc;
+    const cat = ta ? ta.cat : en.cat;
+    const hi = ta ? ta.hi : en.highlight;
+    const addLbl = taOn ? "பையில் சேர்க்க +" : "Add to enquiry bag +";
+    const viewLbl = taOn ? "விவரம் பார்க்க" : "View details";
+    card.innerHTML = `<p class="f-kicker"><i></i>${kicker}</p>
+      <h2>${head}</h2>
+      <div class="f-num-row"><span class="f-num">${en.num}</span><span class="f-micro">${micro}</span></div>
+      <h3>${title}</h3>
+      <p>${desc}</p>
+      <p class="f-meta"><span>${cat}</span>${hi}</p>
       <div class="f-actions">
-        <button type="button" class="f-add">Add to enquiry bag +</button>
-        <button type="button" class="f-view">View details</button>
+        <button type="button" class="f-add">${addLbl}</button>
+        <button type="button" class="f-view">${viewLbl}</button>
       </div>`;
-    card.querySelector(".f-add").onclick = () => window.addToBag?.(d.id, 1);
-    card.querySelector(".f-view").onclick = () => window.openProductModal?.(d.id);
+    card.querySelector(".f-add").onclick = () => window.addToBag?.(en.id, 1);
+    card.querySelector(".f-view").onclick = () => window.openProductModal?.(en.id);
   }
+
+  addEventListener("aharvana:lang", () => {
+    if (last) applyTitle(last);
+    if (shown >= 0) fill(shown);
+  });
 
   function size() {
     const w = Math.max(1, stage.clientWidth);
@@ -82,16 +125,21 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end) {
     paintTitle(last, false);
   }
 
-  (function loop() {
+  (function loop(now) {
     requestAnimationFrame(loop);
+    const dt = Math.min(0.05, Math.max(0.001, ((now || performance.now()) - prevNow) * 0.001));
+    prevNow = now || performance.now();
     const b = sec.getBoundingClientRect();
     if (b.bottom < 0 || b.top > innerHeight) return;
     const goal = Math.max(0, Math.min(1, -b.top / Math.max(1, b.height - stage.clientHeight)));
-    s = still ? goal : s + (goal - s) * 0.11;
-    if (Math.abs(goal - s) < 0.0004) s = goal;
+    const kS = still ? 1 : 1 - Math.exp(-dt * 6.5);
+    s += (goal - s) * kS;
+    if (Math.abs(goal - s) < 0.00025) s = goal;
     const [p, slide] = map(s);
     if (slide >= 0 && slide !== shown) { shown = slide; fill(slide); }
-    a += ((slide >= 0 ? 1 : 0) - a) * (still ? 1 : 0.09);
+    const kA = still ? 1 : 1 - Math.exp(-dt * 5.8);
+    a += ((slide >= 0 ? 1 : 0) - a) * kA;
+    if (Math.abs((slide >= 0 ? 1 : 0) - a) < 0.001) a = slide >= 0 ? 1 : 0;
     const w = stage.clientWidth, h = stage.clientHeight, wide = w > 820;
     cam.zoom = wide ? 0.88 - 0.22 * a : 1 - 0.15 * a;
     cam.setViewOffset(w, h, wide ? -w * 0.24 * a : 0, wide ? 0 : h * 0.22 * a, w, h);
@@ -111,7 +159,7 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end) {
     const t = titles.filter(v => p >= v[0]).pop();
     if (t && t !== last) {
       last = t;
-      paintTitle(last, true);
+      paintTitle(last, true, true);
     }
   })();
 }
@@ -365,13 +413,13 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end) {
   }
 
   film(sec, stage, R, S, cam, frame, [
-    [0, "Pure", "01 / 06 · Morning Ritual", "Scroll slowly to begin the", "craft.", "#f9e3d6", 0],
-    [0.08, "Thrown", "02 / 06 · Clay & Wheel", "Every morning starts", "somewhere.", "#f9e3d6", 0],
-    [0.22, "Rooted", "03 / 06 · Terracotta Bowl", "Spinning down to warm", "stillness.", "#f7ddcd", 0],
-    [0.42, "Poured", "04 / 06 · Fresh Milk", "A silky splash into the", "bowl.", "#fae9dc", 0],
-    [0.65, "Millet", "05 / 06 · Whole Grains", "Flakes, nuts, seeds and", "dates.", "#f9e3d6", 0],
-    [0.8, "Soaked", "06 / 06 · Ready to Enjoy", "Every bite settles into the", "milk.", "#f7ddcd", 0]
-  ], [[1, 0.3, 0]], 1);
+    [0, "Pure", "01 / 06 · Morning Ritual", "Scroll slowly to begin the", "craft.", "#f9e3d6", 0, "", ["தூய்மை", "01 / 06 · காலை சடங்கு", "மெதுவாக கீழே சுழன்று", "தொடங்குங்கள்."]],
+    [0.08, "Thrown", "02 / 06 · Clay & Wheel", "Every morning starts", "somewhere.", "#f9e3d6", 0, "wheel", ["மண்பாண்டம்", "02 / 06 · களிமண் & சக்கரம்", "ஒவ்வொரு காலையும் அழகாகத்", "தொடங்குகிறது."]],
+    [0.22, "Rooted", "03 / 06 · Terracotta Bowl", "Spinning down to warm", "stillness.", "#f7ddcd", 0, "wheel", ["வேரூன்றியது", "03 / 06 · சுடுமண் கிண்ணம்", "சுழற்சி அமைதியில் வந்து", "நிற்கிறது."]],
+    [0.42, "Poured", "04 / 06 · Fresh Milk", "A silky splash into the", "bowl.", "#fae9dc", 0, "milkPour", ["ஊற்றுதல்", "04 / 06 · சுத்தமான பால்", "கிண்ணத்தில் மிதமாக விழும்", "பால்."]],
+    [0.65, "Millet", "05 / 06 · Whole Grains", "Flakes, nuts, seeds and", "dates.", "#f9e3d6", 0, "cerealDrop", ["சிறுதானியம்", "05 / 06 · முழு தானியங்கள்", "பாதாம், விதைகள் மற்றும்", "பேரீச்சம்பழம்."]],
+    [0.8, "Soaked", "06 / 06 · Ready to Enjoy", "Every bite settles into the", "milk.", "#f7ddcd", 0, "leafServe", ["ஊறியது", "06 / 06 · சுவைக்கத் தயார்", "ஒவ்வொரு கடியும் பாலோடு", "கலக்கிறது."]]
+  ], [[1, 0.3, 0]], 1, "100% இயற்கையானது · சர்க்கரை இல்லை");
 })();
 
 // ==========================================================
@@ -465,7 +513,7 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end) {
   mesh(new T.TubeGeometry(new T.LineCurve3(new T.Vector3(-4.85, 0.02, 0), new T.Vector3(4.2, 0.012, 0)), 40, 0.045, 10), mat(0x9dbb52, 0.4), lfg);
 
   let seed = 5; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  const clamp = v => Math.max(0, Math.min(1, v)), span = (p, a, b) => clamp((p - a) / (b - a)), ease = t => t * t * (3 - 2 * t), mix = (a, b, t) => a + (b - a) * t;
+  const clamp = v => Math.max(0, Math.min(1, v)), span = (p, a, b) => clamp((p - a) / (b - a)), ease = t => t * t * t * (t * (t * 6 - 15) + 10), mix = (a, b, t) => a + (b - a) * t;
   const rough = (g, a) => {
     const P = g.attributes.position;
     for (let i = 0; i < P.count; i++) {
@@ -481,9 +529,11 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end) {
   });
   const group = () => { const g = new T.Group(); S.add(g); return g; };
 
-  // Stove, flames, tawa & dosa
-  const D = group(), iron = mat(0x1c1a19, 0.38, { metalness: 0.7, bumpMap: grain, bumpScale: 0.008 });
-  const flames = [], glass = mat(0x141414, 0.08, { metalness: 0.4 }), chrome = mat(0xbfbfbf, 0.22, { metalness: 1 }), DS = new T.Group(); D.add(DS);
+  // Granite counter (K2) holds ONE shared gas stove for BOTH dosa & idli cooking
+  const K2 = group();
+  const iron = mat(0x1c1a19, 0.38, { metalness: 0.7, bumpMap: grain, bumpScale: 0.008 });
+  const flames = [], glass = mat(0x141414, 0.08, { metalness: 0.4 }), chrome = mat(0xbfbfbf, 0.22, { metalness: 1 });
+  const sharedStove = new T.Group(); K2.add(sharedStove);
   function stove(g) {
     mesh(new T.BoxGeometry(6.4, 0.14, 5.8), chrome, g).position.y = 0.03;
     mesh(new T.BoxGeometry(6.1, 0.08, 5.5), glass, g).position.y = 0.12;
@@ -495,7 +545,10 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end) {
       f.position.set(Math.cos(a) * 2.52, 0.38, Math.sin(a) * 2.52); f.castShadow = false; flames.push(f);
     }
   }
-  stove(DS);
+  stove(sharedStove);
+
+  // Cast-iron tawa & dosa (swaps onto the shared stove first)
+  const D = group(), DS = new T.Group(); D.add(DS);
   mesh(new T.CylinderGeometry(2.45, 2.3, 0.16, 72), iron, DS).position.y = 0.45;
   mesh(new T.BoxGeometry(1.8, 0.12, 0.3), iron, DS).position.set(3.2, 0.45, 0);
 
@@ -532,28 +585,59 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end) {
   const soft = tex(64, 64, g => { const q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, "rgba(255,255,255,1)"); q.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = q; g.fillRect(0, 0, 64, 64); });
   const steam = []; for (let i = 0; i < 30; i++) { const o = new T.Sprite(new T.SpriteMaterial({ map: soft, transparent: true, depthWrite: false })); D.add(o); steam.push({ o, a: rnd() * 6.283, r: Math.sqrt(rnd()) * 1.7, t: rnd() }); }
 
-  // Laddus
-  const L = group(), bits = [], leafGeo = new T.SphereGeometry(0.22, 14, 8).scale(1.4, 0.1, 0.6);
-  mesh(new T.CylinderGeometry(2.2, 1.9, 0.2, 64), mat(0xc99b45, 0.25, { metalness: 1 }), L).position.y = 0.12;
-  [[rough(new T.SphereGeometry(0.2, 20, 14).scale(1.6, 0.85, 0.9), 0.018), 0x4a1e0e, 40, 0.3], [rough(new T.SphereGeometry(0.14, 16, 12).scale(1.6, 0.55, 0.9), 0.005), 0xa8642f, 36, 0.55], [leafGeo, 0x2f6420, 30, 0.4]].forEach(([g, c, n, ro]) => {
-    const m = mat(c, ro, { bumpMap: grain, bumpScale: 0.01 });
-    for (let i = 0; i < n; i++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * 1.5; bits.push({ o: mesh(g, m, L), x: Math.cos(a) * r, z: Math.sin(a) * r, y: 0.32 + (1.5 - r) * 0.4 * rnd(), t: rnd(), a: rnd() * 6 }); }
+  // Laddus — rimmed hammered brass uruli, glossy date-almond-curry dough & embedded 3D nuts/leaves
+  const L = group(), bits = [], leafGeo = new T.SphereGeometry(0.22, 14, 8).scale(1.45, 0.08, 0.62);
+  const brassMat = mat(0xd4a44a, 0.22, { metalness: 0.96, envMapIntensity: 1.15 });
+  const brassPlate = lathe([
+    [0, 0], [1.85, 0], [2.18, 0.10], [2.36, 0.28], [2.40, 0.34],
+    [2.30, 0.36], [2.10, 0.20], [1.82, 0.14], [0, 0.14]
+  ], brassMat, L);
+  brassPlate.position.y = 0.02;
+  const dateGeo = rough(new T.SphereGeometry(0.2, 20, 14).scale(1.65, 0.85, 0.92), 0.016);
+  const almondGeo = rough(new T.SphereGeometry(0.14, 16, 12).scale(1.65, 0.52, 0.9), 0.005);
+  const flaxGeo = new T.SphereGeometry(0.065, 10, 8).scale(1.7, 0.45, 0.8);
+  [[dateGeo, 0x52210e, 34, 0.26], [almondGeo, 0xc98a4a, 34, 0.42], [leafGeo, 0x2e6b21, 30, 0.34], [flaxGeo, 0xb88644, 28, 0.38]].forEach(([g, c, n, ro]) => {
+    const m = mat(c, ro, { bumpMap: grain, bumpScale: 0.012 });
+    for (let i = 0; i < n; i++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * 1.48; bits.push({ o: mesh(g, m, L), x: Math.cos(a) * r, z: Math.sin(a) * r, y: 0.30 + (1.5 - r) * 0.42 * rnd(), t: rnd(), a: rnd() * 6 }); }
   });
   const flecks = tex(512, 512, (g, w) => {
-    g.fillStyle = "#5a3214"; g.fillRect(0, 0, w, w);
-    for (let i = 0; i < 5200; i++) {
+    g.fillStyle = "#6c3a19"; g.fillRect(0, 0, w, w);
+    for (let i = 0; i < 6500; i++) {
       const v = Math.random();
-      g.fillStyle = v < 0.45 ? "#3d1f0a" : v < 0.78 ? "#74451d" : v < 0.9 ? "#35470f" : v < 0.97 ? "#a87838" : "#d9b278";
-      g.beginPath(); g.ellipse(Math.random() * w, Math.random() * w, 3 + Math.random() * 4, 2 + Math.random() * 3, Math.random() * 3, 0, 7); g.fill();
+      g.fillStyle = v < 0.34 ? "#47220d" : v < 0.62 ? "#844b22" : v < 0.77 ? "#2f641f" : v < 0.85 ? "#43842d" : v < 0.94 ? "#c99552" : "#edd19e";
+      g.beginPath(); g.ellipse(Math.random() * w, Math.random() * w, 2.5 + Math.random() * 5, 1.8 + Math.random() * 3.5, Math.random() * 3, 0, 7); g.fill();
     }
   });
-  const dough = mat(0xffffff, 0.38, { map: flecks, bumpMap: flecks, bumpScale: 0.035 });
-  const mash = mesh(rough(new T.SphereGeometry(1.4, 64, 32, 0, 6.283, 0, 1.57), 0.04), dough, L); mash.position.y = 0.22;
-  const ball = rough(new T.SphereGeometry(0.52, 64, 48), 0.007), nut = rough(new T.SphereGeometry(0.16, 20, 14).scale(1.35, 0.45, 0.8), 0.004), nm = mat(0xd2a066, 0.45, { map: grain });
-  const balls = [[0, 1.65], [-1.04, 0.6], [0, 0.6], [1.04, 0.6], [-0.52, -0.3], [0.52, -0.3], [0, -1.2]].map(([x, z], i) => {
-    const o = mesh(ball, dough, L), n = mesh(nut, nm, o); n.position.y = 0.52; n.rotation.y = i * 1.3; return { o, x, z, n };
+  const dough = mat(0xffffff, 0.28, { map: flecks, bumpMap: flecks, bumpScale: 0.058, envMapIntensity: 0.75 });
+  const mash = mesh(rough(new T.SphereGeometry(1.42, 64, 32, 0, 6.283, 0, 1.57), 0.045), dough, L); mash.position.y = 0.2;
+  const ball = rough(new T.SphereGeometry(0.52, 64, 48), 0.018);
+  const nut = rough(new T.SphereGeometry(0.15, 18, 12).scale(1.42, 0.42, 0.78), 0.004);
+  const chip = rough(new T.SphereGeometry(0.085, 10, 8).scale(1.45, 0.45, 0.75), 0.003);
+  const curryBit = new T.SphereGeometry(0.12, 10, 6).scale(1.5, 0.14, 0.65);
+  const nm = mat(0xe6be82, 0.36, { map: grain, bumpMap: grain, bumpScale: 0.01 });
+  const cm = mat(0x2f6d21, 0.32, { bumpMap: grain, bumpScale: 0.008 });
+  // Tighter, jewel-like traditional laddu pyramid
+  const balls = [[0, 1.48], [-0.94, 0.56], [0, 0.56], [0.94, 0.56], [-0.47, -0.26], [0.47, -0.26], [0, -1.08]].map(([x, z], i) => {
+    const o = mesh(ball, dough, L);
+    const n = mesh(nut, nm, o); n.position.y = 0.51; n.rotation.y = i * 1.3;
+    // Studded roasted almond slivers & emerald curry-leaf flecks hugging each laddu surface
+    [[0.40, 0.24, 0.20, 0.5], [-0.36, 0.28, -0.22, -0.6], [0.16, 0.34, -0.34, 1.1], [-0.18, 0.32, 0.36, -0.8]].forEach(([sx, sy, sz, ry], k) => {
+      const m = mesh(k % 2 ? curryBit : chip, k % 2 ? cm : nm, o);
+      m.position.set(sx, sy, sz);
+      m.lookAt(sx * 2, sy * 2, sz * 2);
+      m.rotation.z += ry + i * 0.4;
+    });
+    return { o, x, z, n };
   });
-  const LS = new T.Group(); L.add(LS); LS.add(L.children[0]);
+  // Fresh glossy curry-leaf sprig tucked beside the laddu stack
+  const sprig = new T.Group(); L.add(sprig);
+  for (let i = 0; i < 5; i++) {
+    const lf = mesh(leafGeo, cm, sprig);
+    lf.scale.setScalar(1.35 - i * 0.08);
+    lf.position.set(1.38 + (i % 2 ? 0.24 : -0.18), 0.20 + i * 0.015, 0.55 - i * 0.28);
+    lf.rotation.set(-0.08, (i % 2 ? -0.55 : 0.6) + i * 0.08, i % 2 ? 0.14 : -0.14);
+  }
+  const LS = new T.Group(); L.add(LS); LS.add(brassPlate);
 
   // Sambar & chutneys
   const C = group(), cups = [["#a94a0c", ["#c96a14", "#8f2a0c", "#d98a22"]], ["#f3f0dc", ["#dfe4c0", "#ffffff", "#cfd8a8"]], ["#b92f17", ["#d9521f", "#8f1f0e", "#e8702c"]]].map(([baseC, tones], i) => {
@@ -571,8 +655,8 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end) {
     return g;
   });
 
-  // Idlis & steamer
-  const I = group(), IS = new T.Group(); I.add(IS); stove(IS);
+  // Idli steamer tray, moulds & lid (swaps onto the EXACT SAME shared stove)
+  const I = group(), IS = new T.Group(); I.add(IS);
   const white = mat(0xf6f1e2, 0.55, { bumpMap: grain, bumpScale: 0.025 });
   mesh(new T.CylinderGeometry(2.3, 2.1, 0.4, 64), steel, IS).position.y = 0.54;
   const idlis = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([x, z]) => {
@@ -587,8 +671,8 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end) {
   mesh(new T.CylinderGeometry(0.08, 0.09, 1, 12), white, scoop).position.set(0, -0.55, 0);
   const puffs = steam.map(q => { const o = new T.Sprite(q.o.material.clone()); I.add(o); return { o, a: q.a, r: q.r, t: q.t }; });
 
-  // Granite counter & sage tile backsplash
-  const K2 = group(), granite = tex(512, 512, (g, w) => {
+  // Granite counter slab & sage tile backsplash (added to K2 alongside sharedStove)
+  const granite = tex(512, 512, (g, w) => {
     g.fillStyle = "#35312e"; g.fillRect(0, 0, w, w);
     for (let i = 0; i < 9000; i++) { g.fillStyle = ["#14110f", "#6a625a", "#9c9084", "#4a2f25"][i % 4]; g.fillRect(Math.random() * w, Math.random() * w, 1 + Math.random() * 3, 1 + Math.random() * 3); }
   });
@@ -632,36 +716,43 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end) {
     [1, 0.04, 0.94, 10.2, 0.16]
   ];
   const CH = [
-    [0, "Poured", "01 / 11 · Hot Cast Iron", "Lentil batter meets a", "hot tawa.", "#eee3cd", 1],
-    [0.07, "Spread", "02 / 11 · Even Swirl", "Round and round, thin and", "crisp.", "#f0e2b8", 1],
-    [0.14, "Golden", "03 / 11 · Rice-Free Dosa", "Crisp golden edges, then the", "fold.", "#f0d9c6", 1],
-    [0.27, "Filled", "04 / 11 · Steamer Moulds", "Fresh batter scooped into", "the idlis.", "#eee3cd", 1],
-    [0.38, "Steamed", "05 / 11 · Warm Steam", "Lid on, rising soft and", "fluffy.", "#e8eddc", 1],
-    [0.52, "Served", "06 / 11 · Banana Leaf", "Dosa & idli together on", "the leaf.", "#e2ead2", 1],
-    [0.63, "Gathered", "07 / 11 · Whole Pantry", "Dates, almonds and curry", "leaves.", "#e8eddc", 2],
-    [0.72, "Mashed", "08 / 11 · Naturally Sweet", "Sweetened gently by whole", "dates.", "#eee3cd", 2],
-    [0.77, "Rolled", "09 / 11 · Handcrafted", "Shaped softly one by", "one.", "#f0d9c6", 2],
-    [0.86, "Laddus", "10 / 11 · Tea-Time Trio", "Stacked golden and", "ready.", "#f0e2b8", 2],
-    [0.93, "Feast", "11 / 11 · AHARVANA Table", "Wholesome food. Rooted in", "tradition.", "#e8eddc", 1]
+    [0, "Poured", "01 / 11 · Hot Cast Iron", "Lentil batter meets a", "hot tawa.", "#f2e4d3", 1, "sizzle", ["ஊற்றுதல்", "01 / 11 · சூடான இரும்புக் கல்", "பருப்பு மாவு சூடான கல்லில்", "விழுகிறது."]],
+    [0.07, "Spread", "02 / 11 · Even Swirl", "Round and round, thin and", "crisp.", "#f0e2b8", 1, "sizzle", ["பரப்புதல்", "02 / 11 · சீரான சுற்று", "வட்டம் வட்டமாக மெல்லிதாகப்", "பரவுகிறது."]],
+    [0.14, "Golden", "03 / 11 · Rice-Free Dosa", "Crisp golden edges, then the", "fold.", "#f0d9c6", 1, "fold", ["பொன்னிறம்", "03 / 11 · அரிசி இல்லா தோசை", "மொறுமொறுப்பான ஓரங்கள், பிறகு", "மடிப்பு."]],
+    [0.27, "Filled", "04 / 11 · Steamer Moulds", "Fresh batter scooped into", "the idlis.", "#eee3cd", 1, "lidClink", ["நிரப்புதல்", "04 / 11 · இட்லி தட்டுகள்", "இட்லி குழிகளில் புதிய", "மாவு."]],
+    [0.38, "Steamed", "05 / 11 · Warm Steam", "Lid on, rising soft and", "fluffy.", "#e8eddc", 1, "steamer", ["ஆவி", "05 / 11 · சூடான நீராவி", "மூடி மூடி, மென்மையாக", "வேகிறது."]],
+    [0.52, "Served", "06 / 11 · Banana Leaf", "Dosa & idli together on", "the leaf.", "#e2ead2", 1, "leafServe", ["பரிமாறல்", "06 / 11 · வாழை இலை", "தோசையும் இட்லியும் ஒரே", "இலையில்."]],
+    [0.63, "Gathered", "07 / 11 · Whole Pantry", "Dates, almonds and curry", "leaves.", "#e8eddc", 2, "ladduDrop", ["சேகரிப்பு", "07 / 11 · இயற்கை பொருட்கள்", "பேரீச்சம்பழம், பாதாம் மற்றும்", "கறிவேப்பிலை."]],
+    [0.72, "Mashed", "08 / 11 · Naturally Sweet", "Sweetened gently by whole", "dates.", "#eee3cd", 2, "ladduRoll", ["பிசைதல்", "08 / 11 · இயற்கை இனிப்பு", "முழு பேரீச்சம்பழத்தின்", "இனிப்பு."]],
+    [0.77, "Rolled", "09 / 11 · Handcrafted", "Shaped softly one by", "one.", "#f0d9c6", 2, "ladduRoll", ["உருட்டுதல்", "09 / 11 · கைவண்ணம்", "ஒவ்வொன்றாக அழகாக", "உருட்டப்படுகிறது."]],
+    [0.86, "Laddus", "10 / 11 · Tea-Time Trio", "Stacked golden and", "ready.", "#f0e2b8", 2, "leafServe", ["லட்டு", "10 / 11 · மாலை சிற்றுண்டி", "பொன்னிறமாக அடுக்கப்பட்டுத்", "தயார்."]],
+    [0.93, "Feast", "11 / 11 · AHARVANA Table", "Wholesome food. Rooted in", "tradition.", "#e8eddc", 1, "feast", ["விருந்து", "11 / 11 · ஆஹர்வன விருந்து", "ஆரோக்கிய உணவு.", "பாரம்பரிய வேர்."]]
   ];
 
   function frame(all) {
     sec.classList.toggle("final", all > 0.92);
     const t = performance.now() * 0.001, E = (a, b) => ease(span(all, a, b));
-    const parkD = E(0.26, 0.305), serve = E(0.52, 0.585), leafOut = E(0.602, 0.645), sL = E(0.83, 0.88), F = E(0.9, 0.95);
+    const parkD = E(0.255, 0.31), inI = E(0.275, 0.335), serve = E(0.52, 0.585), leafOut = E(0.602, 0.645), sL = E(0.83, 0.88), F = E(0.9, 0.95);
     const hop = v => Math.sin(v * Math.PI) * 1.35, arc = Math.sin(F * Math.PI) * 1.8;
-    // Keep granite counter visible for BOTH dosa & idli cooking; bring banana leaf forward only when BOTH are served together
+    // Keep granite counter & ONE shared stove anchored for BOTH dosa & idli cooking; swap only the cookware on top
     const tbVis = all < 0.60 ? serve : 1;
     const ck = 1 - tbVis;
     TB.position.z = ck * 15; TB.visible = tbVis > 0.001;
     K2.position.z = -tbVis * 15; K2.visible = ck > 0.001;
-    flames.forEach((f, i) => (f.scale.y = 0.75 + Math.sin(t * 14 + i * 2) * 0.25));
+    // Simmer flames softly during the cookware swap, taper off smoothly when serving
+    const swapDip = Math.sin(span(all, 0.255, 0.335) * Math.PI);
+    const flameLevel = (1 - 0.38 * swapDip) * (1 - serve);
+    flames.forEach((f, i) => {
+      f.visible = flameLevel > 0.02;
+      f.scale.y = (0.72 + Math.sin(t * 14 + i * 2) * 0.24) * flameLevel;
+      f.material.opacity = 0.9 * flameLevel;
+    });
 
-    // Dosa (cooks first on granite counter, waits aside, then lands on left side of banana leaf WITH the idlis)
+    // Dosa tawa (lifts gently left off the shared stove when folded; hops onto leaf WITH the idlis)
     const p = Math.min(all * 1.85, 0.47), pour = span(p, 0.03, 0.1), spread = ease(span(p, 0.11, 0.23));
     const cook = span(p, 0.23, 0.37), fold = ease(span(p, 0.39, 0.46)) * 3.08, rad = mix(mix(0, 0.55, pour), 2.1, spread);
     const onLeafD = all >= 0.52 && all < 0.645;
-    D.visible = all < 0.305 || onLeafD || F > 0;
+    D.visible = all < 0.31 || onLeafD || F > 0;
     if (D.visible) {
       if (F > 0) {
         D.position.set(mix(-12, -1.05, F), arc * 0.65, 0.06 * F);
@@ -672,11 +763,11 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end) {
         D.scale.setScalar(mix(1, 0.80, serve));
         D.rotation.y = 0;
       } else {
-        D.position.set(-parkD * 12, 0, 0);
+        D.position.set(-parkD * 10.5, Math.sin(parkD * Math.PI) * 0.65, 0);
         D.scale.setScalar(1);
         D.rotation.y = 0;
       }
-      DS.visible = all < 0.305;
+      DS.visible = all < 0.31;
       DS.position.z = 0;
       const flatOnLeaf = onLeafD || F > 0 ? 1 : 0;
       for (let i = 0; i < DP.count; i++) {
@@ -706,18 +797,18 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end) {
       ladle.visible = false;
     }
 
-    // Idli (cooks second on granite counter, then lands right next to the dosa on the SAME banana leaf)
+    // Idli steamer (lowers gently onto the EXACT SAME shared stove, then hops onto the SAME banana leaf with the dosa)
     I.visible = (all > 0.27 && all < 0.645) || F > 0;
     if (I.visible) {
       if (F > 0) {
         I.position.set(mix(12, 0.38, F), 0.04 * F + arc * 0.6, 0.52 * F);
         I.scale.setScalar(mix(0.84, 0.68, F));
       } else {
-        I.position.set((1 - E(0.28, 0.33)) * 12 - leafOut * 12, 0.05 * serve, 0);
+        I.position.set((1 - inI) * 10.5 - leafOut * 12, Math.sin(inI * Math.PI) * 0.55 * (1 - serve) + 0.05 * serve, 0);
         I.scale.setScalar(mix(1, 0.80, serve));
       }
       IS.visible = serve < 1 && F === 0;
-      IS.position.z = -serve * 14;
+      IS.position.z = -serve * 15;
       const u = span(all, 0.30, 0.52), fill = span(u, 0.02, 0.3), shut = ease(span(u, 0.32, 0.42)) * (1 - ease(span(u, 0.66, 0.76)));
       const cur = idlis[Math.min(3, Math.floor(fill * 4))];
       scoop.visible = fill > 0 && fill < 1; scoop.position.set(cur.x * 0.9, 1.9, cur.z * 0.9);
@@ -743,8 +834,10 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end) {
     const lIn = E(0.605, 0.655), drop = span(all, 0.63, 0.71), grind = E(0.71, 0.76), roll = span(all, 0.76, 0.83), used = E(0.76, 0.82);
     L.visible = lIn > 0;
     if (L.visible) {
-      L.position.set(mix((1 - lIn) * 12, 0.52, F), mix(0.075 * sL, 0.05, F) + arc * 0.45, -1.28 * F);
-      L.scale.setScalar(mix(1, 0.34, F)); LS.visible = sL < 1; LS.position.z = -sL * 14;
+      L.position.set(mix((1 - lIn) * 12, 0.52, F), mix(0.075 * sL, 0.04, F) + arc * 0.45, -1.32 * F);
+      // Realistic sweet-corner scale relative to banana leaf (0.40 ≈ 45% of idli diameter)
+      L.scale.setScalar(mix(1, 0.40, F)); LS.visible = sL < 1; LS.position.z = -sL * 14;
+      sprig.visible = all > 0.83;
       bits.forEach(q => {
         const f = span(drop, q.t * 0.6, q.t * 0.6 + 0.4), an = grind * 7, k = 1 - grind * 0.65;
         q.o.visible = f > 0 && grind < 1;
@@ -787,5 +880,5 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end) {
     cam.lookAt(0.28 * F, ly + 0.22 * F, -0.06 * F);
   }
 
-  film(sec, stage, R, S, cam, frame, CH, [[0.598, 0.15, 1], [0.89, 0.15, 2]], 1);
+  film(sec, stage, R, S, cam, frame, CH, [[0.598, 0.15, 1], [0.89, 0.15, 2]], 1, "விழுப்புரம் சமையலறை · சிறு தொகுப்பு");
 })();
