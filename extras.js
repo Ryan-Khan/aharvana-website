@@ -37,37 +37,37 @@
 
   const ORIGINS = [
     {
-      id: "hq", x: 332, y: 176, label: "Villupuram", badge: "HQ & Kitchen", isHq: true, align: "end",
+      id: "hq", x: 390.2, y: 185.5, label: "Villupuram", badge: "HQ & Kitchen", isHq: true, align: "start",
       title: "Villupuram, Tamil Nadu",
       desc: "Home of AHARVANA — No. 33, Pillaiyar Koil Street, Thirunandhipuram (605651). Small-batch whole foods, FSSAI Lic. No. 22425374000354.",
       meta: "All 7 staples • Personal WhatsApp dispatch"
     },
     {
-      id: "semman", x: 274, y: 268, label: "Semman Dal", badge: "Traditional Craft", align: "end",
+      id: "semman", x: 331.1, y: 273.3, label: "Semman Dal", badge: "Traditional Craft", align: "end",
       title: "Red Soil (Semman) Processing",
       desc: "Natural sprouting combined with Tamil Nadu's traditional red-soil Semman method preserves texture and heritage with no additives.",
       meta: "Featured in: Red Soil Sprouted Toor Dal"
     },
     {
-      id: "millets", x: 204, y: 196, label: "Millet Belt", badge: "Whole Grains", align: "end",
+      id: "millets", x: 289.3, y: 206.6, label: "Millet Belt", badge: "Whole Grains", align: "end",
       title: "Hardy South Indian Millets",
       desc: "Traditional millet flakes paired with roasted nuts, seeds, and dried fruits — hearty everyday energy with no added sugar.",
       meta: "Featured in: Multi-Millet Cereal"
     },
     {
-      id: "curry", x: 238, y: 396, label: "Curry Leaf", badge: "Botanicals", align: "end",
+      id: "curry", x: 287.3, y: 339.1, label: "Curry Leaf", badge: "Botanicals", align: "end",
       title: "Curry Leaves & Dates",
       desc: "Aromatic green curry leaves roasted and blended with almonds, flax seeds, and naturally sweet dates — zero refined sugar.",
       meta: "Featured in: Curry Leaves & Almonds Laddu"
     },
     {
-      id: "moringa", x: 338, y: 312, label: "Sea Salt & Moringa", badge: "Coastal & Herbal", align: "end",
+      id: "moringa", x: 416.5, y: 275.1, label: "Sea Salt", badge: "Coastal & Herbal", align: "start",
       title: "Moringa, Kuppaimeni & Sea Salt",
       desc: "Coarse coastal sea salt infused with traditional moringa (murungai) and kuppaimeni extracts for everyday culinary seasoning.",
       meta: "Featured in: Moringa & Kuppaimeni Infused Sea Salt"
     },
     {
-      id: "nuts", x: 186, y: 314, label: "Groundnuts", badge: "Protein & Crunch", align: "end",
+      id: "nuts", x: 358.8, y: 163.6, label: "Groundnuts", badge: "Protein & Crunch", align: "end",
       title: "Groundnuts & Sesame Seeds",
       desc: "Roasted groundnuts for instant just-add-water chutney and toasted black/white sesame seeds blended into classic almond laddus.",
       meta: "Featured in: Chutney Premix & Sesame Laddu"
@@ -185,10 +185,10 @@
     ".promo-banner p": "விருப்பமான பொருட்களை பையில் சேர்த்து, நேரடியாக WhatsApp-ல் விலை மற்றும் விவரங்களை அறியுங்கள்.",
     ".promo-actions .btn-primary": "ஆர்டர் பையை உருவாக்கவும்",
     ".promo-actions .btn-outline": "அழைக்க: +91 73959 93690",
-    "#origins .eyebrow": "<span class='eyebrow-dot'></span>தமிழ்நாட்டில் வேரூன்றியது",
+    "#origins .eyebrow": "<span class='eyebrow-dot'></span>இந்தியாவில் வேரூன்றியது",
     "#origins .section-title": "<em class='serif-accent'>விழுப்புரத்தில்</em> இருந்து உருவானது.",
-    "#origins .section-sub": "ஒவ்வொரு அஹர்வனா தயாரிப்பின் பின்னால் உள்ள தமிழ்நாட்டுப் பாரம்பரிய பொருட்களை அறிய வரைபடப் புள்ளிகளை அழுத்தவும்.",
-    ".map-frame-tag": "தமிழ்நாடு &middot; இந்தியா",
+    "#origins .section-sub": "இந்தியாவில் இருந்து தமிழ்நாட்டிற்குள் பெரிதாக்க கீழே உருட்டவும் — பின்னர் பாரம்பரிய பொருட்களை அறிய புள்ளிகளை அழுத்தவும்.",
+    "#mapTagText": "இந்தியா · பாரம்பரிய வரைபடம்",
     "#bulk .eyebrow": "<span class='eyebrow-dot'></span>பண்டிகை &middot; திருமணம் &middot; நிறுவனங்கள்",
     "#bulk .section-title": "பரிசு &amp; மொத்த <em class='serif-accent'>ஆர்டர்கள்.</em>",
     "#bulk .section-sub": "பரிசுப் பெட்டிகள் அல்லது குடும்ப மொத்த ஆர்டர்களுக்கு கீழே தேர்ந்தெடுத்து WhatsApp-ல் அனுப்புங்கள்.",
@@ -381,6 +381,70 @@
 
     pillsEl.innerHTML = ORIGINS.map(o => `<button type="button" data-oid="${o.id}" class="${o.isHq ? "active" : ""}">${o.label}</button>`).join("");
     pillsEl.querySelectorAll("button").forEach(b => b.addEventListener("click", () => selectOrigin(b.dataset.oid)));
+
+    // Scroll-driven camera zoom: full India (0,0,600,540) -> exact Tamil Nadu (171.51,404.74,121.68,109.51)
+    const section = document.getElementById("origins");
+    const svg = document.getElementById("indiaAtlasSvg");
+    const labels = document.getElementById("indiaLabels");
+    const districts = document.getElementById("tnDistricts");
+    const overlay = document.getElementById("tnZoomOverlay");
+    const zoomBar = document.getElementById("atlasZoomBar");
+    const tagText = document.getElementById("mapTagText");
+    const coords = document.getElementById("mapCoords");
+    const stagePills = [...document.querySelectorAll(".os-pill")];
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const easeIO = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    let smoothZ = 0;
+
+    const applyZoom = z => {
+      const e = easeIO(Math.min(1, Math.max(0, z)));
+      // Interpolate SVG viewBox from full India (600x540) -> centered Tamil Nadu (same 600:540 aspect!)
+      const x = 0 + (171.51 - 0) * e;
+      const y = 0 + (404.74 - 0) * e;
+      const w = 600 + (121.68 - 600) * e;
+      const h = 540 + (109.51 - 540) * e;
+      svg?.setAttribute("viewBox", `${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}`);
+
+      const indiaOp = Math.max(0, 1 - e * 3.1);
+      const distOp = Math.min(0.72, Math.max(0, (e - 0.45) / 0.4) * 0.72);
+      // Only reveal pins, radar & supply routes once the zoom has landed on Tamil Nadu!
+      const tnOp = Math.min(1, Math.max(0, (e - 0.88) / 0.11));
+      if (labels) labels.style.opacity = indiaOp.toFixed(3);
+      if (districts) districts.style.opacity = distOp.toFixed(3);
+      if (overlay) {
+        overlay.style.opacity = tnOp.toFixed(3);
+        overlay.classList.toggle("is-interactive", tnOp > 0.65);
+      }
+      if (zoomBar) zoomBar.style.transform = `scaleX(${Math.max(0.08, z).toFixed(4)})`;
+      const isTa = window.AharvanaExtras?.getLang?.() === "ta";
+      if (tagText) {
+        tagText.textContent = e > 0.82
+          ? (isTa ? "தமிழ்நாடு · கைவினை வரைபடம்" : "TAMIL NADU · CRAFT ATLAS")
+          : (isTa ? "இந்தியா · பாரம்பரிய வரைபடம்" : "INDIA · HERITAGE ATLAS");
+      }
+      if (coords) coords.textContent = e > 0.82 ? "11.94° N  /  79.49° E" : "20.59° N  /  78.96° E";
+      const stIdx = e < 0.22 ? 0 : e < 0.88 ? 1 : 2;
+      stagePills.forEach((sp, i) => sp.classList.toggle("active", i === stIdx));
+    };
+
+    if (window.innerWidth <= 960 || reduced) {
+      applyZoom(1);
+    } else if (section && svg) {
+      applyZoom(0);
+      const tickMap = () => {
+        const sr = section.getBoundingClientRect();
+        const navOffset = 72;
+        const travel = Math.max(1, sr.height - (window.innerHeight - navOffset));
+        const raw = (navOffset - sr.top) / travel;
+        const target = Math.min(1, Math.max(0, raw / 0.72));
+        smoothZ += (target - smoothZ) * 0.12;
+        if (Math.abs(target - smoothZ) < 0.0005) smoothZ = target;
+        applyZoom(smoothZ);
+        requestAnimationFrame(tickMap);
+      };
+      requestAnimationFrame(tickMap);
+    }
   }
 
   function renderBulkBuilder(bridge) {
