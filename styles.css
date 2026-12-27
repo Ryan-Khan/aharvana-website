@@ -1299,21 +1299,43 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 }
 .signoff-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
 
-/* Language Toggle (EN | தமிழ்) — native Tamil typography & ligature-safe spacing */
+/* Language Toggle (EN | தமிழ்) — Anek Tamil display + Noto Serif Tamil accents + Noto Sans Tamil body */
+html.lang-ta,
 html.lang-ta body,
-html.lang-ta h1, html.lang-ta h2, html.lang-ta h3, html.lang-ta h4,
-html.lang-ta .serif-accent, html.lang-ta .moments-accent,
-html.lang-ta .stage-super-title, html.lang-ta .stage-headline,
-html.lang-ta .moments-super-title, html.lang-ta .signoff-title,
-html.lang-ta .section-title, html.lang-ta .poster-tagline,
-html.lang-ta .eyebrow, html.lang-ta .btn, html.lang-ta button,
-html.lang-ta a, html.lang-ta p, html.lang-ta span, html.lang-ta small,
-html.lang-ta input, html.lang-ta select, html.lang-ta textarea {
+html.lang-ta body * {
   font-family: "Noto Sans Tamil", "DM Sans", system-ui, sans-serif !important;
   letter-spacing: 0 !important;
 }
+html.lang-ta h1, html.lang-ta h2, html.lang-ta h3, html.lang-ta h4,
+html.lang-ta strong,
+html.lang-ta .poster-wordmark,
+html.lang-ta .poster-wordmark span,
+html.lang-ta .poster-tagline strong,
+html.lang-ta .poster-callout strong,
+html.lang-ta .stage-super-title,
+html.lang-ta .stage-headline,
+html.lang-ta .moments-super-title,
+html.lang-ta .signoff-title,
+html.lang-ta .section-title,
+html.lang-ta .stage-ghost,
+html.lang-ta .moments-bg-word,
+html.lang-ta .signoff-watermark,
+html.lang-ta .marquee-track {
+  font-family: "Anek Tamil", "Noto Sans Tamil", sans-serif !important;
+}
 html.lang-ta .serif-accent,
-html.lang-ta .moments-accent { font-style: normal !important; }
+html.lang-ta .moments-accent,
+html.lang-ta .poster-tagline em,
+html.lang-ta .founder-quote p {
+  font-family: "Noto Serif Tamil", "Anek Tamil", "Noto Sans Tamil", serif !important;
+  font-style: normal !important;
+  font-weight: 700 !important;
+}
+html.lang-ta .poster-wordmark {
+  font-size: clamp(4.2rem, 13.5vw, 11rem) !important;
+  line-height: 1.05 !important;
+  top: 39% !important;
+}
 html.lang-ta .stage-super-title,
 html.lang-ta .moments-super-title,
 html.lang-ta .signoff-title,
@@ -1324,12 +1346,20 @@ html.lang-ta .stage-headline {
 }
 html.lang-ta .moments-super-title { font-size: clamp(1.45rem, 2.75vw, 2.3rem) !important; }
 html.lang-ta .stage-super-title { font-size: clamp(1.55rem, 3vw, 2.55rem) !important; }
-html.lang-ta .signoff-title { font-size: clamp(2rem, 4.4vw, 3.6rem) !important; }
-html.lang-ta .poster-tagline strong { font-size: clamp(1.45rem, 2.4vw, 2.15rem) !important; line-height: 1.2 !important; }
+html.lang-ta .signoff-title { font-size: clamp(2rem, 4.3vw, 3.55rem) !important; }
+html.lang-ta .poster-tagline strong { font-size: clamp(1.4rem, 2.3vw, 2.05rem) !important; line-height: 1.22 !important; }
+html.lang-ta .poster-tagline .serif-accent { font-size: clamp(1.35rem, 2.2vw, 1.95rem) !important; line-height: 1.25 !important; }
+html.lang-ta .poster-callout strong { font-size: clamp(1.25rem, 2vw, 1.75rem) !important; }
+html.lang-ta .stage-ghost { font-size: clamp(4.5rem, 15vw, 12.5rem) !important; }
+html.lang-ta .moments-bg-word,
+html.lang-ta .signoff-watermark { font-size: clamp(4rem, 15vw, 12rem) !important; }
 html.lang-ta .nav-links a { font-size: 12.5px; }
 html.lang-ta .moment-overlay h3 { font-size: 1rem; line-height: 1.28; }
 html.lang-ta .moments-caption-strip,
-html.lang-ta .eyebrow { text-transform: none !important; }
+html.lang-ta .eyebrow,
+html.lang-ta .poster-top-meta,
+html.lang-ta .stage-micro,
+html.lang-ta .stage-scroll-hint { text-transform: none !important; }
 .lang-toggle {
   display: inline-flex; align-items: center; gap: 2px; padding: 3px;
   border-radius: 99px; border: 1.5px solid var(--line); background: var(--cream);

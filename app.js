@@ -698,6 +698,7 @@ function setSlide(idx, dirOverride) {
     $("#stageHighlight").textContent = s.highlight;
     img.src = s.cutout || p.image;
     img.alt = p.name;
+    window.AharvanaExtras?.applySlideLang?.(currentSlide);
     img.classList.remove("slide-out-next", "slide-out-prev");
     copy?.classList.remove("swapping-next", "swapping-prev");
     if (ghost) ghost.style.opacity = "1";
@@ -1712,6 +1713,16 @@ document.addEventListener("DOMContentLoaded", () => {
     products: PRODUCTS,
     addToBag: (id, qty = 1) => addToBag(id, qty),
     openBag: () => openOverlay("#bagDrawer"),
+    syncSlideEn: () => {
+      const s = FLAVOUR_SLIDES[currentSlide];
+      if (!s) return;
+      if ($("#stageGhost")) $("#stageGhost").textContent = s.ghost;
+      if ($("#stageMicro")) $("#stageMicro").textContent = s.micro;
+      if ($("#stageTitle")) $("#stageTitle").innerHTML = s.title;
+      if ($("#stageDesc")) $("#stageDesc").textContent = s.desc;
+      if ($("#stageCategory")) $("#stageCategory").textContent = s.cat;
+      if ($("#stageHighlight")) $("#stageHighlight").textContent = s.highlight;
+    },
     toast
   };
   window.AharvanaExtras?.init?.();

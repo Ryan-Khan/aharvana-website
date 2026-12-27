@@ -112,50 +112,135 @@
     ]
   };
 
-  // Rich native Tamil translation map across key sections, cards, and UI
+  // Full end-to-end native Tamil translation map
   const TA_TEXT = {
     ".topbar-center": "பாரம்பரியத்தில் வேரூன்றிய ஆரோக்கிய உணவு. <button type='button' class='topbar-link' data-scroll='#compass'>உங்கள் தேர்வை கண்டறியவும் &#8599;</button>",
+    ".topbar-right": "விழுப்புரம், தமிழ்நாடு &middot; FSSAI 22425374000354",
+    ".brand-text small": "தூய முழு உணவுகள் &middot; சிற்றுண்டி",
     'a[data-section="flavour-stage"]': "சிறப்புகள்",
     'a[data-section="compass"]': "சுவை தேர்வு",
     'a[data-section="products"]': "பொருட்கள்",
     'a[data-section="story"]': "எங்கள் கதை",
     'a[data-section="contact"]': "ஆர்டர்",
+    "#bagBtn > span": "பை",
+    ".poster-top-meta": "<span>முழு உணவு. காலம்காலமான சமையல். உங்கள் மேசை.</span><span>100% இயற்கையானது. சுத்திகரிக்கப்பட்ட சர்க்கரை இல்லை.</span>",
+    ".poster-wordmark": "<span>தூய்மை</span><i class='poster-dot'>.</i>",
+    ".food-tag-left": "<i></i>பேரீச்சம்பழ இனிப்பு",
+    ".food-tag-right": "<i></i>அரிசி இல்லா &middot; பருப்பு",
+    ".food-tag-bowl": "<i></i>100% முழு சிறுதானியம்",
+    ".poster-bl small": "வெறும் உணவு அல்ல. தினசரி ஊட்டச்சத்து.",
     ".poster-tagline": "<strong>பாரம்பரியத்தில்</strong><em class='serif-accent'>வேரூன்றியது.</em>",
     ".poster-cta": "பொருட்களைப் பார்க்க &#8599;",
+    ".poster-br small": "பல சிறுதானிய சத்துணவு",
+    ".poster-callout": "<strong>தூய்மை</strong><span>/ சர்க்கரை சேர்க்கப்படவில்லை.</span>",
     ".stage-top-head .eyebrow": "<span class='eyebrow-dot'></span>மூன்று சுவைகள் &middot; ஒரு நேர்மையான சமையலறை",
     ".stage-super-title": "சற்று அதிக பாரம்பரியம்.<br />மிக அதிக <em class='serif-accent'>ஆரோக்கியம்.</em>",
     "#stageAddBtn": "பையில் சேர்க்கவும் +",
     "#stageDetailBtn": "விவரங்கள்",
+    ".stage-scroll-hint": "&#8595; உருட்டுக",
     ".moments-head .eyebrow": "<span class='eyebrow-dot'></span>சிறிய பழக்கங்களே பெரிய மாற்றம்",
     ".moments-super-title": "வெறும் சிற்றுண்டி அல்ல.<br />ஒரு இடைவேளை. ஒரு பழக்கம்.<br /><span class='moments-accent'>உங்கள் நாளின் சிறந்த நேரம்.</span>",
+    ".moments-bg-word": "மரபு.",
     ".moments-caption-strip span": "&mdash; மேலும் பார்க்க கீழே உருட்டவும் &middot; விவரங்களுக்கு அழுத்தவும்",
     ".moments-side-note": "அவசர காலைகளுக்கும், அமைதியான மாலைகளுக்கும்.<br />தினசரி ஆரோக்கியமான சமையலறை.",
     ".moments-side-cta": "உங்கள் தேர்வை கண்டறியவும் &#8599;",
+    ".marquee-track": "<span>100% இயற்கையானது <b>&#10035;</b> சர்க்கரை இல்லை <b>&#10035;</b> பாரம்பரிய சமையல் <b>&#10035;</b> விவசாயிகளிடம் நேரடியாக <b>&#10035;</b> அதிக புரதம் &amp; நார்ச்சத்து <b>&#10035;</b> விழுப்புரம், தமிழ்நாடு <b>&#10035;</b></span><span>100% இயற்கையானது <b>&#10035;</b> சர்க்கரை இல்லை <b>&#10035;</b> பாரம்பரிய சமையல் <b>&#10035;</b> விவசாயிகளிடம் நேரடியாக <b>&#10035;</b> அதிக புரதம் &amp; நார்ச்சத்து <b>&#10035;</b> விழுப்புரம், தமிழ்நாடு <b>&#10035;</b></span>",
     "#compass .eyebrow": "<span class='eyebrow-dot'></span>அஹர்வனா சுவை தேர்வு",
     "#compass .section-title": "உங்கள் சமையலறைக்கு <em class='serif-accent'>சரியான தேர்வு.</em>",
+    "#compass .section-sub": "மூன்று எளிய குறிப்புகளைத் தேர்ந்தெடுங்கள் — உங்கள் தேவைக்கேற்ற அஹர்வனா பொருட்களை நாங்கள் பரிந்துரைப்போம்.",
+    ".compass-clue-box label": "அல்லது ஒரு குறிப்பை தட்டச்சு செய்க",
+    "#clueBtn": "பொருத்து",
     "#bundles .eyebrow": "<span class='eyebrow-dot'></span>தயாரான தொகுப்புகள்",
     "#bundles .section-title": "ஒரு சிறந்த <em class='serif-accent'>தொகுப்புடன்</em> தொடங்குங்கள்.",
+    "#bundles .section-note": "ஒரே தட்டலில் அனைத்து பொருட்களையும் உங்கள் ஆர்டர் பையில் சேர்க்கலாம்.",
     "#products .eyebrow": "<span class='eyebrow-dot'></span>தினசரி ஆரோக்கிய உணவு",
     "#products .section-title": "எங்கள் <em class='serif-accent'>பொருட்களை</em> பாருங்கள்.",
+    "#products .section-note": "7 பொருட்கள் &middot; விலை, அளவு மற்றும் விவரங்களுக்கு தொடர்பு கொள்ளவும்.",
+    ".cat-tile[data-cat-tile='all'] strong": "அனைத்தும்",
+    ".cat-tile[data-cat-tile='all'] small": "7 பொருட்கள்",
+    ".cat-tile[data-cat-tile='breakfast'] strong": "காலை உணவு",
+    ".cat-tile[data-cat-tile='breakfast'] small": "2 பொருட்கள்",
+    ".cat-tile[data-cat-tile='snacks'] strong": "சிற்றுண்டி",
+    ".cat-tile[data-cat-tile='snacks'] small": "2 லட்டுகள்",
+    ".cat-tile[data-cat-tile='pantry'] strong": "சமையல் பொருட்கள்",
+    ".cat-tile[data-cat-tile='pantry'] small": "3 பொருட்கள்",
+    ".pill-btn[data-filter='all']": "அனைத்து பொருட்கள்",
+    ".pill-btn[data-filter='breakfast']": "காலை உணவு",
+    ".pill-btn[data-filter='snacks']": "சிற்றுண்டி",
+    ".pill-btn[data-filter='pantry']": "சமையல் பொருட்கள்",
     "#printCatalogueBtn": "பட்டியல் PDF அச்சிடு",
     "#openBagFromMenu": "எனது பையைப் பார்க்க &rarr;",
     "#story .eyebrow": "<span class='eyebrow-dot'></span>நிறுவனர் கதை",
     "#story .section-title": "குடும்ப இழப்பில் பிறந்த <em class='serif-accent'>ஒரு இயக்கம்.</em>",
+    ".emblem-caption-dark": "இயற்கையில் வேரூன்றியது",
     "#wellness .eyebrow": "<span class='eyebrow-dot'></span>ஊட்டச்சத்து &amp; நலன்",
     "#wellness .section-title": "சுவையானது, அதே நேரம் <em class='serif-accent'>ஆரோக்கியமானது.</em>",
+    "#wellness .section-sub": "முழு தானியங்கள், பருப்புகள், விதைகள் மற்றும் பாரம்பரிய மூலிகைகள் — தினசரி சமச்சீரான உணவிற்காக.",
+    ".audience-card strong": "அனைத்து தலைமுறைக்கும்",
+    ".audience-card span": "குழந்தைகளின் மதிய உணவு முதல் பெரியவர்களின் மாலை தேநீர் வரை — இயற்கையான சுவை.",
+    ".craft-strip-head .eyebrow": "<span class='eyebrow-dot'></span>மண்ணிலிருந்து சமையலறை வரை",
+    ".craft-strip-head .section-title": "ஒவ்வொரு பொட்டலமும் உருவாகும் <em class='serif-accent'>விதம்.</em>",
+    ".promo-banner .eyebrow": "<span class='eyebrow-dot'></span>விழுப்புரத்தில் இருந்து நேரடியாக",
+    ".promo-banner h2": "சந்தேகமின்றி,<br /><em class='serif-accent'>நம்பிக்கையோடு உண்ணுங்கள்.</em>",
+    ".promo-banner p": "விருப்பமான பொருட்களை பையில் சேர்த்து, நேரடியாக WhatsApp-ல் விலை மற்றும் விவரங்களை அறியுங்கள்.",
+    ".promo-actions .btn-primary": "ஆர்டர் பையை உருவாக்கவும்",
+    ".promo-actions .btn-outline": "அழைக்க: +91 73959 93690",
     "#origins .eyebrow": "<span class='eyebrow-dot'></span>தமிழ்நாட்டில் வேரூன்றியது",
     "#origins .section-title": "<em class='serif-accent'>விழுப்புரத்தில்</em> இருந்து உருவானது.",
+    "#origins .section-sub": "ஒவ்வொரு அஹர்வனா தயாரிப்பின் பின்னால் உள்ள தமிழ்நாட்டுப் பாரம்பரிய பொருட்களை அறிய வரைபடப் புள்ளிகளை அழுத்தவும்.",
+    ".map-frame-tag": "தமிழ்நாடு &middot; இந்தியா",
     "#bulk .eyebrow": "<span class='eyebrow-dot'></span>பண்டிகை &middot; திருமணம் &middot; நிறுவனங்கள்",
     "#bulk .section-title": "பரிசு &amp; மொத்த <em class='serif-accent'>ஆர்டர்கள்.</em>",
+    "#bulk .section-sub": "பரிசுப் பெட்டிகள் அல்லது குடும்ப மொத்த ஆர்டர்களுக்கு கீழே தேர்ந்தெடுத்து WhatsApp-ல் அனுப்புங்கள்.",
+    ".bulk-sum-tag": "மொத்த ஆர்டர் முன்னோட்டம்",
     "#bulkWaLink": "மொத்த ஆர்டரை WhatsApp-ல் அனுப்பவும் &#8599;",
     "#contact .eyebrow": "<span class='eyebrow-dot'></span>ஆர்டர்கள் &amp; விசாரணை",
     "#contact .section-title": "பாரம்பரிய உணவுகள், <em class='serif-accent'>உங்கள் வீட்டு வாசலுக்கு.</em>",
+    "#downloadCardBtn": "வணிக அட்டையைப் பதிவிறக்கவும்",
+    "#copyAddressBtn": "முகவரியை நகலெடுக்கவும்",
     "#faq .eyebrow": "<span class='eyebrow-dot'></span>அடிக்கடி கேட்கப்படும் கேள்விகள்",
     "#faq .section-title": "முக்கிய <em class='serif-accent'>கேள்விகள்.</em>",
     "#signoff .eyebrow": "<span class='eyebrow-dot'></span>ஒரு நேர்மையான வாக்குறுதி &middot; தினமும்",
     "#signoff .signoff-title": "தூய உணவு.<br />சீரான வாழ்வு.<br /><em class='serif-accent'>பாரம்பரிய வேர்.</em>",
-    "#signoff .signoff-sub": "முழு தானியங்கள், பேரீச்சம்பழம் மற்றும் தமிழ்நாட்டுப் பாரம்பரியம் — குழந்தைகள் முதல் பெரியவர்கள் வரை அனைவருக்கும்."
+    "#signoff .signoff-sub": "முழு தானியங்கள், பேரீச்சம்பழம் மற்றும் தமிழ்நாட்டுப் பாரம்பரியம் — குழந்தைகள் முதல் பெரியவர்கள் வரை அனைவருக்கும்.",
+    ".signoff-watermark": "தூய்மை.",
+    ".signoff-actions .btn-primary": "பொருட்களைப் பார்க்க &#8599;",
+    ".signoff-actions .btn-outline": "WhatsApp-ல் ஆர்டர் செய்க",
+    ".footer-brand > p": "தூய பொருட்கள். பாரம்பரிய சமையல். விழுப்புரம், தமிழ்நாட்டில் இருந்து ஆரோக்கிய உணவுகள்.",
+    "#shareSiteBtn": "பகிர்க",
+    "#copyPhoneBtn": "எண்ணை நகலெடு",
+    "#vanaBtn > span": "வானாவிடம் கேளுங்கள்",
+    "#bagFabText": "ஆர்டர் பை"
   };
+
+  const TA_PROMISE = [
+    ["100% இயற்கையானது", "முழு தானியங்கள், பருப்புகள், விதைகள் மற்றும் மூலிகைகள்."],
+    ["சுத்திகரிக்கப்பட்ட சர்க்கரை இல்லை", "தேவையான இடங்களில் இயற்கை பேரீச்சம்பழ இனிப்பு மட்டுமே."],
+    ["செயற்கை நிறமிகள் இல்லை", "எவ்வித இரசாயனப் பாதுகாப்பும் இல்லாத தூய தயாரிப்பு."],
+    ["விவசாயிகளிடம் நேரடியாக", "பாரம்பரிய செம்மண் மற்றும் கிராமப்புறத் தமிழ்நாடு கொள்முதல்."]
+  ];
+  const TA_WELLNESS = [
+    ["தாவர புரதம்", "பருப்புகள், பாதாம் மற்றும் விதைகளில் இயற்கையாக உள்ளது."],
+    ["நார்ச்சத்து", "முழு தானியங்கள் நீண்ட நேரம் நிறைவாக வைத்திருக்கும்."],
+    ["ஆரோக்கிய கொழுப்பு", "வறுத்த பாதாம், எள்ளு மற்றும் நிலக்கடலையின் நலன்."],
+    ["தினசரி ஆற்றல்", "சிறுதானிய அவல் மற்றும் பருப்புகளிலிருந்து நீடித்த சக்தி."],
+    ["நுண்ணூட்டச்சத்துக்கள்", "பாரம்பரிய பொருட்களின் இயற்கை வைட்டமின்கள் & தாதுக்கள்."],
+    ["இயற்கை ஆன்டிஆக்சிடன்ட்கள்", "கறிவேப்பிலை, முருங்கை மற்றும் மசாலாக்களில் உள்ள சத்து."],
+    ["வளர்சிதை மாற்ற ஆதரவு", "சமச்சீரான தினசரி உணவிற்கு ஏற்ற தூய தேர்வு."]
+  ];
+  const TA_CRAFT_STEPS = [
+    ["உள்ளூர் கொள்முதல்", "தமிழ்நாட்டு விவசாயிகளிடமிருந்து நேரடியாகப் பெறப்பட்ட முழு தானியங்கள் மற்றும் மூலிகைகள்."],
+    ["பாரம்பரிய முறை", "இயற்கை முளைகட்டுதல், செம்மண் முறை மற்றும் பேரீச்சம்பழ இனிப்பு."],
+    ["நேரடி அனுப்புதல்", "விலை மற்றும் அளவு விவரங்களுக்கு WhatsApp அல்லது தொலைபேசியில் நேரடியாக தொடர்பு கொள்ளுங்கள்."]
+  ];
+  const TA_SLIDES = [
+    { ghost: "தானியம்.", micro: "தொடக்கப் புள்ளி", title: "சீரான காலைகள்.<br />ஒளிரும் நாட்கள்.", desc: "வறுத்த பாதாம், விதைகள், பேரீச்சம்பழம் மற்றும் உலர் பழங்கள் கலந்த சர்க்கரை இல்லா சிறுதானிய காலை உணவு.", cat: "காலை உணவு", hi: "சர்க்கரை சேர்க்கப்படவில்லை" },
+    { ghost: "பருப்பு.", micro: "பாரம்பரிய காலை உணவு", title: "அரிசி இல்லாமல்.<br />பழைய அதே சுவை.", desc: "பருப்புகளால் தயாரிக்கப்பட்ட மென்மையான இட்லி மற்றும் மொறுமொறுப்பான தோசைக்கான பாரம்பரிய மாவு.", cat: "காலை உணவு", hi: "அரிசி இல்லா • பருப்பு மாவு" },
+    { ghost: "லட்டு.", micro: "சர்க்கரை இல்லா மாலை நேரம்", title: "இயற்கை இனிப்பு.<br />குறுக்குவழி இல்லை.", desc: "கறிவேப்பிலை, வறுத்த பாதாம் மற்றும் ஆளிவிதைகளை பேரீச்சம்பழத்துடன் சேர்த்து செய்த பாரம்பரிய லட்டு.", cat: "சிற்றுண்டி", hi: "பேரீச்சம்பழ இனிப்பு" }
+  ];
+  const TA_STAGE_THUMBS = ["சிறுதானியம்", "இட்லி & தோசை", "பேரீச்சம்பழ லட்டு"];
+  const TA_SIGNOFF_PILLS = ["100% இயற்கையானது", "சர்க்கரை இல்லை", "குறுக்குவழி இல்லை", "விவசாயிகளிடம் நேரடியாக"];
+
   const TA_PRODUCTS = {
     "multi-millet-cereal": { name: "பல சிறுதானிய சத்துணவு", desc: "பருப்புகள், விதைகள் மற்றும் உலர் பழங்கள் கலந்த சிறுதானிய அவல்." },
     "idli-dosa-premix": { name: "அரிசி இல்லா இட்லி & தோசை மாவு", desc: "அரிசி இல்லாமல் பருப்புகளால் தயாரிக்கப்பட்ட பாரம்பரிய காலை உணவு." },
@@ -374,13 +459,56 @@
     const prodCache = new Map();
     const bundleCache = new Map();
     const momentCache = new Map();
+    const promiseEn = [...document.querySelectorAll(".promise-item")].map(el => ({ t: el.querySelector("strong")?.textContent, p: el.querySelector("p")?.textContent }));
+    const wellEn = [...document.querySelectorAll(".nutrient-item")].map(el => ({ t: el.querySelector("strong")?.textContent, p: el.querySelector("p")?.textContent }));
+    const craftEn = [...document.querySelectorAll(".craft-step")].map(el => ({ t: el.querySelector("h3")?.textContent, p: el.querySelector("p")?.textContent }));
+    const thumbEn = [...document.querySelectorAll(".stage-thumb span")].map(sp => sp.textContent);
+    const signPillEn = [...document.querySelectorAll(".signoff-pills span")].map(sp => sp.textContent);
+
+    const applySlideLang = (idx, lang) => {
+      if (lang !== "ta") return;
+      const s = TA_SLIDES[idx] || TA_SLIDES[0];
+      const set = (id, html, isText = false) => { const el = document.getElementById(id); if (el) { if (isText) el.textContent = html; else el.innerHTML = html; } };
+      set("stageGhost", s.ghost, true);
+      set("stageMicro", s.micro, true);
+      set("stageTitle", s.title, false);
+      set("stageDesc", s.desc, true);
+      set("stageCategory", s.cat, true);
+      set("stageHighlight", s.hi, true);
+    };
+
+    let current = "en";
     const applyLang = lang => {
+      current = lang;
       document.documentElement.classList.toggle("lang-ta", lang === "ta");
       btn.querySelectorAll(".lang-opt").forEach(sp => sp.classList.toggle("active", sp.dataset.lang === lang));
       Object.entries(TA_TEXT).forEach(([sel, taHtml]) => {
         const el = document.querySelector(sel);
         if (!el) return;
         el.innerHTML = lang === "ta" ? taHtml : enCache.get(sel);
+      });
+      document.querySelectorAll(".promise-item").forEach((el, i) => {
+        const st = el.querySelector("strong"), p = el.querySelector("p");
+        if (st) st.textContent = lang === "ta" ? TA_PROMISE[i][0] : promiseEn[i].t;
+        if (p) p.textContent = lang === "ta" ? TA_PROMISE[i][1] : promiseEn[i].p;
+      });
+      document.querySelectorAll(".nutrient-item").forEach((el, i) => {
+        if (!TA_WELLNESS[i]) return;
+        const st = el.querySelector("strong"), p = el.querySelector("p");
+        if (st) st.textContent = lang === "ta" ? TA_WELLNESS[i][0] : wellEn[i].t;
+        if (p) p.textContent = lang === "ta" ? TA_WELLNESS[i][1] : wellEn[i].p;
+      });
+      document.querySelectorAll(".craft-step").forEach((el, i) => {
+        if (!TA_CRAFT_STEPS[i]) return;
+        const h3 = el.querySelector("h3"), p = el.querySelector("p");
+        if (h3) h3.textContent = lang === "ta" ? TA_CRAFT_STEPS[i][0] : craftEn[i].t;
+        if (p) p.textContent = lang === "ta" ? TA_CRAFT_STEPS[i][1] : craftEn[i].p;
+      });
+      document.querySelectorAll(".stage-thumb span").forEach((sp, i) => {
+        sp.textContent = lang === "ta" ? TA_STAGE_THUMBS[i] : thumbEn[i];
+      });
+      document.querySelectorAll(".signoff-pills span").forEach((sp, i) => {
+        sp.textContent = lang === "ta" ? TA_SIGNOFF_PILLS[i] : signPillEn[i];
       });
       document.querySelectorAll(".product-card").forEach(card => {
         const h3 = card.querySelector("h3");
@@ -415,14 +543,20 @@
         if (!momentCache.has(id)) momentCache.set(id, h3.textContent);
         h3.textContent = lang === "ta" && TA_MOMENTS[id] ? TA_MOMENTS[id] : momentCache.get(id);
       });
-      document.querySelectorAll("#langToggle ~ *, .topbar-link[data-scroll]").forEach(() => {});
       document.querySelectorAll(".topbar-link[data-scroll]").forEach(el => {
         el.onclick = () => document.querySelector(el.dataset.scroll)?.scrollIntoView({ behavior: "smooth" });
       });
+      if (lang === "ta") {
+        const activeIdx = Math.max(0, [...document.querySelectorAll(".stage-thumb")].findIndex(t => t.classList.contains("active")));
+        applySlideLang(activeIdx, "ta");
+      } else {
+        bridge.syncSlideEn?.();
+      }
       try { localStorage.setItem("aharvana-lang", lang); } catch {}
     };
 
-    let current = "en";
+    window.AharvanaExtras.applySlideLang = idx => applySlideLang(idx, current);
+    window.AharvanaExtras.getLang = () => current;
     try { current = localStorage.getItem("aharvana-lang") || "en"; } catch {}
     if (current === "ta") applyLang("ta");
     btn.addEventListener("click", () => {
