@@ -629,7 +629,7 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end) {
     [0.78, 0.4, 0.62, 7.2, 0.55],
     [0.83, 0.9, 0.65, 7.5, 0.5],
     [0.89, 0.3, 0.6, 6.5, 0.5],
-    [1, 0, 0.95, 10.5, 0.2]
+    [1, 0.04, 0.94, 10.2, 0.16]
   ];
   const CH = [
     [0, "Poured", "01 / 11 · Hot Cast Iron", "Lentil batter meets a", "hot tawa.", "#eee3cd", 1],
@@ -664,14 +664,17 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end) {
     D.visible = all < 0.305 || onLeafD || F > 0;
     if (D.visible) {
       if (F > 0) {
-        D.position.set(mix(-12, -1.15, F), arc, 1.3 * F);
-        D.scale.setScalar(1 - 0.45 * F);
+        D.position.set(mix(-12, -1.05, F), arc * 0.65, 0.06 * F);
+        D.scale.setScalar(mix(0.92, 0.78, F));
+        D.rotation.y = 0.08 * F;
       } else if (onLeafD) {
         D.position.set(mix(-10, -1.05, serve) - leafOut * 12, hop(serve) * (1 - leafOut), 0.08);
         D.scale.setScalar(mix(1, 0.80, serve));
+        D.rotation.y = 0;
       } else {
         D.position.set(-parkD * 12, 0, 0);
         D.scale.setScalar(1);
+        D.rotation.y = 0;
       }
       DS.visible = all < 0.305;
       DS.position.z = 0;
@@ -707,8 +710,8 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end) {
     I.visible = (all > 0.27 && all < 0.645) || F > 0;
     if (I.visible) {
       if (F > 0) {
-        I.position.set(mix(12, 0.55, F), arc, 1.25 * F);
-        I.scale.setScalar(1 - 0.5 * F);
+        I.position.set(mix(12, 0.38, F), 0.04 * F + arc * 0.6, 0.52 * F);
+        I.scale.setScalar(mix(0.84, 0.68, F));
       } else {
         I.position.set((1 - E(0.28, 0.33)) * 12 - leafOut * 12, 0.05 * serve, 0);
         I.scale.setScalar(mix(1, 0.80, serve));
@@ -718,14 +721,13 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end) {
       const u = span(all, 0.30, 0.52), fill = span(u, 0.02, 0.3), shut = ease(span(u, 0.32, 0.42)) * (1 - ease(span(u, 0.66, 0.76)));
       const cur = idlis[Math.min(3, Math.floor(fill * 4))];
       scoop.visible = fill > 0 && fill < 1; scoop.position.set(cur.x * 0.9, 1.9, cur.z * 0.9);
-      const idliS = F > 0 ? 0 : serve;
       idlis.forEach((q, i) => {
         const f = clamp(fill * 4 - i), rise = ease(span(u, 0.45, 0.65)), lift = ease(span(u, 0.78 + i * 0.03, 0.92 + i * 0.02));
         q.o.visible = f > 0; q.o.scale.set(f, (0.18 + rise * 0.34) * f, f);
         q.o.position.set(
-          mix(q.x * 0.9, 1.0 + q.x * 0.78, idliS),
+          F > 0 ? q.x * 0.78 : mix(q.x * 0.9, 1.0 + q.x * 0.78, serve),
           mix(0.75 + lift * (0.5 + i * 0.05), 0.354, F > 0 ? 1 : serve) + hop(serve) * (F > 0 ? 0 : 1 - leafOut),
-          mix(q.z * 0.9, -0.04 + q.z * 0.78, idliS)
+          F > 0 ? q.z * 0.78 : mix(q.z * 0.9, -0.04 + q.z * 0.78, serve)
         );
       });
       lid.visible = u > 0.3 && u < 0.77; lid.position.y = mix(5, 0.78, shut);
@@ -741,8 +743,8 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end) {
     const lIn = E(0.605, 0.655), drop = span(all, 0.63, 0.71), grind = E(0.71, 0.76), roll = span(all, 0.76, 0.83), used = E(0.76, 0.82);
     L.visible = lIn > 0;
     if (L.visible) {
-      L.position.set((1 - lIn) * 12, 0.075 * sL + arc, -1.35 * F);
-      L.scale.setScalar(1 - 0.45 * F); LS.visible = sL < 1; LS.position.z = -sL * 14;
+      L.position.set(mix((1 - lIn) * 12, 0.52, F), mix(0.075 * sL, 0.05, F) + arc * 0.45, -1.28 * F);
+      L.scale.setScalar(mix(1, 0.34, F)); LS.visible = sL < 1; LS.position.z = -sL * 14;
       bits.forEach(q => {
         const f = span(drop, q.t * 0.6, q.t * 0.6 + 0.4), an = grind * 7, k = 1 - grind * 0.65;
         q.o.visible = f > 0 && grind < 1;
@@ -767,7 +769,7 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end) {
 
     // Sambar & chutneys — appear only once BOTH dosa & idli are served together on the banana leaf (and on the final feast)
     cups.forEach((c, i) => {
-      const from = [[2.88, -1.05], [3.18, 0.15], [2.82, 1.32]][i], to = [[2.05, 1.4], [3.15, 1.45], [2.95, 0.45]][i], z = [0.95, 0.68, 0.62][i];
+      const from = [[2.88, -1.05], [3.18, 0.15], [2.82, 1.32]][i], to = [[2.58, -0.95], [2.98, 0.18], [2.52, 1.25]][i], z = [0.80, 0.72, 0.72][i];
       c.visible = (serve > 0 && all < 0.645) || F > 0;
       c.position.set(
         F > 0 ? mix(from[0], to[0], F) : from[0] - leafOut * 12,
@@ -782,7 +784,7 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end) {
     const [az, el, dist, ly] = [1, 2, 3, 4].map(j => mix(K[i][j], K[i + 1][j], k));
     const d = dist * Math.max(1, 0.95 / cam.aspect);
     cam.position.set(Math.sin(az) * Math.cos(el) * d, ly + Math.sin(el) * d, Math.cos(az) * Math.cos(el) * d);
-    cam.lookAt(0, ly + 0.7 * F, 0);
+    cam.lookAt(0.28 * F, ly + 0.22 * F, -0.06 * F);
   }
 
   film(sec, stage, R, S, cam, frame, CH, [[0.598, 0.15, 1], [0.89, 0.15, 2]], 1);

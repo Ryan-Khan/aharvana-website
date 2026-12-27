@@ -7,6 +7,12 @@ Fullscreen map demo: https://ryan-khan.github.io/aharvana-website/map-demo.html
 
 ---
 
+## [v1.18.2] — 2026-12-27
+### Balanced Final Banana-Leaf Feast Proportions (`#kitchen-film`)
+- **True-to-Life Dish Scale (`bowl-scene.js`):** Rescaled the final feast (`F = 1`) so the **golden folded dosa** leads on the left (`scale 0.55 → 0.78`, gentle `0.08 rad` plated angle), the **4 fluffy idlis** sit plump center-front (`scale 0.50 → 0.68`), and the **7 dates & curry-leaf laddus** are authentically bite-sized (`scale 0.55 → 0.34`, stack height `1.03 → 0.64`) tucked neatly into the upper-right sweet corner instead of towering over the dosa.
+- **Curved Sambar & Chutney Trio:** Positioned the 3 steel cups along the right curve of the banana leaf (sambar `0.80`, chutneys `0.72`) with clean spacing between every dish and balanced centering inside the leaf edges.
+- **Lowered Feast Camera Focus:** Retuned final camera keyframe (`dist 10.2`) and `lookAt` (`y: +0.22`) so the entire spread sits dead-center beneath **`Feast.`** and above the caption. Bumped `bowl-scene.js` cache-buster to `?v=7`.
+
 ## [v1.18.1] — 2026-12-27
 ### Unified Banana-Leaf Serving (`Dosa + Idli` Together) + Original Editorial Accent Typography
 - **Both Dosa & Idli Cook First, Then Serve Together (`bowl-scene.js`):** Updated `#kitchen-film` so the granite counter (`K2`) stays on stage continuously while **dosa** cooks and folds (`0.00–0.26`), rests warmly aside (`0.26–0.305`), and **idlis** steam & rise (`0.28–0.52`). Both then hop together onto the **same banana leaf** (`0.52–0.585`) alongside the **3 sambar & chutney steel cups** with verified spacing (dosa left, 4 idlis center-right, 3 cups along the right curve) right through the product hold card (`0.598`).
