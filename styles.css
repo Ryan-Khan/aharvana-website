@@ -1832,7 +1832,7 @@ html.lang-switching #bagFabText {
 
 /* Bottom-left frosted detail card & pills (slide in once landed on Tamil Nadu!) */
 .origins-dock-float {
-  position: absolute; left: 28px; bottom: 28px; z-index: 14;
+  position: absolute; left: 82px; bottom: 22px; z-index: 14;
   max-width: 390px;
   opacity: 0; transform: translateY(18px); pointer-events: none;
   transition: opacity 0.34s var(--ease-lux), transform 0.38s var(--ease-lux);
@@ -1903,16 +1903,16 @@ html.lang-switching #bagFabText {
   .os-pill { font-size: 9.5px; padding: 4px 9px; }
   .origins-scroll-hint { font-size: 10.5px; }
   .atlas-hud-bar {
-    top: calc(max(10px, env(safe-area-inset-top)) + 66px);
+    top: calc(max(10px, env(safe-area-inset-top)) + 74px);
     font-size: 9px; padding: 6px 12px; gap: 6px; max-width: calc(100vw - 24px);
   }
-  .atlas-hud-bar .map-zoom-rail, .atlas-hud-bar #mapCoords, .atlas-hud-bar .hud-sep:nth-of-type(2), .atlas-hud-bar .hud-sep:last-of-type { display: none; }
+  .atlas-hud-bar .map-zoom-rail, .atlas-hud-bar #mapCoords, .atlas-hud-bar span:nth-of-type(5) { display: none; }
   .atlas-compass { display: none; }
   .origins-dock-float {
-    left: 12px; right: 12px; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 108px);
+    left: 16px; right: 16px; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 78px);
     max-width: none;
   }
-  .origin-detail-card { padding: 12px 14px; border-radius: 16px; margin-bottom: 7px; }
+  .origin-detail-card { padding: 14px 16px; border-radius: 18px; margin-bottom: 8px; }
   .origin-detail-card h3 { font-size: 1.05rem; margin-bottom: 3px; }
   .origin-detail-card p { font-size: 12px; line-height: 1.38; margin-bottom: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .origin-detail-card small { font-size: 10.5px; }
@@ -2416,6 +2416,9 @@ html.lang-switching #bagFabText {
   .mobile-menu-btn { display: grid !important; width: 34px; height: 34px; }
   .product-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .compass-opts, .compass-matches, .wellness-list, .theme-options { grid-template-columns: 1fr; }
+  .atlas-hud-bar { top: calc(max(10px, env(safe-area-inset-top)) + 66px); }
+  .origins-dock-float { left: 12px; right: 12px; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 108px); }
+  .origin-detail-card { padding: 12px 14px; border-radius: 16px; margin-bottom: 7px; }
   .float-right { bottom: calc(58px + env(safe-area-inset-bottom)); right: 10px; gap: 6px; }
   .float-left { bottom: calc(58px + env(safe-area-inset-bottom)); left: 10px; }
   .float-right .bag-fab, .float-right .theme-fab { display: none; }

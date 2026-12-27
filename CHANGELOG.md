@@ -7,6 +7,12 @@ Fullscreen map demo: https://ryan-khan.github.io/aharvana-website/map-demo.html
 
 ---
 
+## [v1.15.1] — 2026-12-27
+### Safe-Zone Atlas Framing & Dock Clearance (`360px` → `1280px`+)
+- **Exact Safe-Zone Map Framing (`extras.js`):** Replaced fixed zoom boxes in `computeBoxes()` with viewport-aware safe-zone math (`topPx`, `botPx`, `availFrac`, `safeCenterFrac`) so 100% of Tamil Nadu — from Tiruvallur's north tip to Kanyakumari's south tip plus all 6 GPS-locked pins — fits cleanly inside the open window between the top telemetry pill and bottom detail card on phones (`360×740`), tablets (`820×900`), and laptops (`1280×720`+).
+- **Unobstructed Location Pills & Back-to-Top Clearance (`styles.css`):** Shifted the desktop `.origins-dock-float` right of the `↑` back-to-top button (`left: 82px; bottom: 22px;`) so all 6 location pills (`Villupuram HQ` → `Groundnuts`) stay completely clear; lifted tablet `.origins-dock-float` (`bottom: +78px`) above floating controls.
+- **Clean Telemetry Pill Chrome:** Removed the stray trailing `·` separator on mobile/tablet `#atlasHudBar` (`span:nth-of-type(5)`) and gave the pill crisp spacing below the tablet header progress bar.
+
 ## [v1.15.0] — 2026-12-27
 ### Tabbed Starter Bundle Preview Popup & Wrapped Card Pills
 - **Tabbed Bundle Preview Modal (`#bundleModal`):** Clicking any Starter Bundle card (or **`View pack ↗`**) now opens a rich popup (desktop dialog / mobile slide-up bottom sheet) with a pinned header, single clean scroll area, and pinned **`Add all X staples + | Add & open bag →`** footer.

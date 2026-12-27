@@ -562,31 +562,45 @@
     let vbTN = [171, 405, 122, 110];
 
     const computeBoxes = () => {
-      isPhone = window.innerWidth <= 960;
-      const ar = window.innerWidth / Math.max(1, window.innerHeight);
+      const vw = window.innerWidth;
+      const vh = Math.max(1, window.innerHeight);
+      isPhone = vw <= 960;
+      const ar = vw / vh;
       if (isPhone) {
-        // Fullscreen India box sized to span phone width cleanly edge-to-edge
-        const fw = 590, fh = fw / ar;
+        // Fullscreen India box sized cleanly inside the open area between header & bottom bar
+        const fw = Math.max(590, 560 * ar), fh = fw / ar;
         vbFull = [300 - fw / 2, 270 - fh / 2, fw, fh];
         // Card-phase box: centers India cleanly inside bottom inset(39% 5% 11% 5%)!
-        const cw = 720, ch = cw / ar;
-        const shiftDown = ch * 0.14;
-        vbCard = [300 - cw / 2, 272 - shiftDown - ch / 2, cw, ch];
-        // Zoomed Tamil Nadu box: frames standalone TN cleanly ABOVE the bottom frosted card!
-        const ew = 98, eh = ew / ar;
-        vbTN = [TN_CX - ew / 2, TN_CY + eh * 0.11 - eh / 2, ew, eh];
+        const cardTop = vh * 0.39, cardBot = vh * 0.11;
+        const cardCenterFrac = (cardTop + (vh - cardTop - cardBot) / 2) / vh;
+        const ch = (520 / Math.max(0.38, 0.50)), cw = ch * ar;
+        const safeCw = Math.max(cw, 660);
+        const safeCh = safeCw / ar;
+        vbCard = [300 - safeCw / 2, 270 + (0.5 - cardCenterFrac) * safeCh - safeCh / 2, safeCw, safeCh];
+        // Zoomed Tamil Nadu: fit 100% of TN (Tiruvallur -> Kanyakumari + pins) inside open window!
+        const topPx = vw <= 680 ? 116 : 142;
+        const botPx = vw <= 680 ? 352 : 280;
+        const availFrac = Math.max(0.30, (vh - topPx - botPx) / vh);
+        const eh = Math.max((TN_H * 1.18) / availFrac, (TN_W * 1.85) / ar);
+        const ew = eh * ar;
+        const safeCenterFrac = (topPx + (vh - topPx - botPx) / 2) / vh;
+        vbTN = [TN_CX - ew / 2, TN_CY + (0.5 - safeCenterFrac) * eh - eh / 2, ew, eh];
       } else {
-        // Fullscreen India box filling 100vw x 100vh comfortably
-        const fh = 552, fw = Math.max(610, fh * ar);
-        vbFull = [300 - fw / 2, 270 - fh / 2, fw, fh];
+        // Fullscreen India box filling 100vw x 100vh cleanly between top bar & bottom edge
+        const topPx = 128, botPx = 34;
+        const availFrac = Math.max(0.65, (vh - topPx - botPx) / vh);
+        const fh = Math.max((506 * 1.12) / availFrac, 620 / ar);
+        const fw = fh * ar;
+        const safeCenterFrac = (topPx + (vh - topPx - botPx) / 2) / vh;
+        vbFull = [300 - fw / 2, 270 + (0.5 - safeCenterFrac) * fh - fh / 2, fw, fh];
         // Card-phase box: shifts India RIGHT so it sits dead-center inside inset(12% 5% 11% 45%)!
         const ch = 760, cw = ch * ar;
         const shiftRight = cw * 0.20;
         vbCard = [300 - shiftRight - cw / 2, 272 - ch / 2, cw, ch];
-        // Zoomed Tamil Nadu box: tall centered silhouette with room for bottom-left detail card
-        const eh = TN_H * 1.38, ew = Math.max(eh * ar, TN_W * 1.95);
-        const finalEh = ew / ar;
-        vbTN = [TN_CX - 5 - ew / 2, TN_CY - finalEh / 2, ew, finalEh];
+        // Zoomed Tamil Nadu: 100% visible between top telemetry pill & bottom edge, right of dock card!
+        const eh = Math.max((TN_H * 1.18) / availFrac, (TN_W * 2.1) / ar);
+        const ew = eh * ar;
+        vbTN = [TN_CX - ew * 0.08 - ew / 2, TN_CY + (0.5 - safeCenterFrac) * eh - eh / 2, ew, eh];
       }
     };
     computeBoxes();
