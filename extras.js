@@ -385,6 +385,9 @@
     // Scroll-driven camera zoom: full India (0,0,600,540) -> exact Tamil Nadu (171.51,404.74,121.68,109.51)
     const section = document.getElementById("origins");
     const svg = document.getElementById("indiaAtlasSvg");
+    const otherStates = document.getElementById("otherStatesGroup");
+    const tnHalo = document.getElementById("tnSpotlightHalo");
+    const graticule = document.getElementById("indiaGraticule");
     const labels = document.getElementById("indiaLabels");
     const districts = document.getElementById("tnDistricts");
     const overlay = document.getElementById("tnZoomOverlay");
@@ -407,9 +410,16 @@
       svg?.setAttribute("viewBox", `${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}`);
 
       const indiaOp = Math.max(0, 1 - e * 3.1);
-      const distOp = Math.min(0.72, Math.max(0, (e - 0.45) / 0.4) * 0.72);
+      // Gracefully dissolve all other 34 states & UTs into the sea mist as we zoom into Tamil Nadu!
+      const restOp = Math.max(0, 1 - Math.max(0, (e - 0.24) / 0.58));
+      const haloOp = Math.min(1, Math.max(0, (e - 0.45) / 0.42));
+      const gratOp = 0.085 - 0.04 * e;
+      const distOp = Math.min(0.72, Math.max(0, (e - 0.42) / 0.42) * 0.72);
       // Only reveal pins, radar & supply routes once the zoom has landed on Tamil Nadu!
       const tnOp = Math.min(1, Math.max(0, (e - 0.88) / 0.11));
+      if (otherStates) otherStates.style.opacity = restOp.toFixed(3);
+      if (tnHalo) tnHalo.style.opacity = haloOp.toFixed(3);
+      if (graticule) graticule.style.opacity = gratOp.toFixed(3);
       if (labels) labels.style.opacity = indiaOp.toFixed(3);
       if (districts) districts.style.opacity = distOp.toFixed(3);
       if (overlay) {

@@ -1592,6 +1592,7 @@ html.lang-switching #bagFabText {
 }
 .india-labels { transition: opacity 0.2s linear; }
 .tn-overlay-svg { opacity: 0; pointer-events: none; transition: opacity 0.24s var(--ease-lux); }
+.other-states-group, #tnSpotlightHalo, #indiaGraticule { transition: opacity 0.14s linear; }
 .tn-districts { transition: opacity 0.2s linear; }
 .tn-overlay-svg.is-interactive { pointer-events: auto; }
 .atlas-compass { position: absolute; top: 14px; right: 14px; width: 52px; height: 52px; pointer-events: none; opacity: 0.86; }
@@ -1639,7 +1640,8 @@ html.lang-switching #bagFabText {
   .origins-sticky { position: static; height: auto; min-height: 0; max-height: none; overflow: visible; padding: 0; }
   .tn-overlay-svg { opacity: 1 !important; pointer-events: auto !important; }
   .tn-districts { opacity: 0.72 !important; }
-  .india-labels { opacity: 0 !important; }
+  .other-states-group, .india-labels { opacity: 0 !important; }
+  #tnSpotlightHalo { opacity: 1 !important; }
 }
 
 /* 10c. Gifting & Bulk Order Builder */
