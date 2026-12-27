@@ -365,20 +365,51 @@ function updateBagQty(id, delta) {
   saveBag();
 }
 
+function getEnquiryRef() {
+  let ref = sessionStorage.getItem("aharvana-inq-ref");
+  if (!ref) {
+    ref = `AHV-${Math.floor(1000 + Math.random() * 9000)}`;
+    try { sessionStorage.setItem("aharvana-inq-ref", ref); } catch {}
+  }
+  return ref;
+}
+
 function buildWhatsAppMessage() {
   const name = ($("#inqName")?.value || "").trim();
   const city = ($("#inqCity")?.value || "").trim();
+  const mode = ($("#inqMode")?.value || "Home delivery");
+  const slot = ($("#inqSlot")?.value || "Anytime");
   const note = ($("#inqNote")?.value || "").trim();
-  const lines = ["Hello AHARVANA! I would like to enquire about:"];
+  const totalQty = bag.reduce((s, x) => s + x.qty, 0);
+  const dateStr = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  const ref = getEnquiryRef();
+
+  const lines = [
+    `🌿 *AHARVANA — Order Enquiry*`,
+    `_Ref: ${ref}  •  ${dateStr}_`,
+    `━━━━━━━━━━━━━━━━━━━━`,
+    `Vanakkam! I'd love to enquire about these wholesome staples:`,
+    ``
+  ];
   bag.forEach((item, i) => {
     const p = byId(item.id);
-    if (p) lines.push(`${i + 1}. ${p.name} (Qty: ${item.qty})`);
+    if (p) lines.push(`${i + 1}. *${p.name}* — *Qty: ${item.qty}*`);
   });
-  lines.push("");
-  if (name) lines.push(`Name: ${name}`);
-  if (city) lines.push(`City / Area: ${city}`);
-  if (note) lines.push(`Note: ${note}`);
-  lines.push("Please share current pack sizes, prices, allergen details, and delivery options. Thank you!");
+  lines.push(``);
+  lines.push(`📦 *Total items:* ${totalQty} pack${totalQty > 1 ? "s" : ""} (${bag.length} ${bag.length > 1 ? "varieties" : "variety"})`);
+  lines.push(`🚚 *Order type:* ${mode}`);
+  lines.push(`🕒 *Best time to reply:* ${slot}`);
+  lines.push(`━━━━━━━━━━━━━━━━━━━━`);
+  if (name) lines.push(`👤 *Name:* ${name}`);
+  if (city) lines.push(`📍 *City / Pincode:* ${city}`);
+  if (note) lines.push(`📝 *Note:* ${note}`);
+  lines.push(``);
+  lines.push(`Could you please share:`);
+  lines.push(`• Current pack sizes & live prices`);
+  lines.push(`• Availability & delivery timeline`);
+  lines.push(`• Allergen / preparation details`);
+  lines.push(``);
+  lines.push(`Thank you! 🙏`);
   return lines.join("\n");
 }
 
@@ -394,8 +425,11 @@ function renderBagDrawer() {
     return;
   }
 
-  const prevName = $("#inqName")?.value || readJSON("aharvana-profile-v1", {}).name || "";
-  const prevCity = $("#inqCity")?.value || readJSON("aharvana-profile-v1", {}).city || "";
+  const prevProfile = readJSON("aharvana-profile-v1", {});
+  const prevName = $("#inqName")?.value || prevProfile.name || "";
+  const prevCity = $("#inqCity")?.value || prevProfile.city || "";
+  const prevMode = $("#inqMode")?.value || prevProfile.mode || "Home delivery";
+  const prevSlot = $("#inqSlot")?.value || prevProfile.slot || "Anytime";
   const prevNote = $("#inqNote")?.value || "";
   const prevPhone = $("#inqPhone")?.value || "0";
 
@@ -420,7 +454,22 @@ function renderBagDrawer() {
     </div>
     <div class="bag-form">
       <label>Your name (optional)<input type="text" id="inqName" value="${prevName.replace(/"/g, "&quot;")}" placeholder="e.g. Priya" /></label>
-      <label>Delivery city / area (optional)<input type="text" id="inqCity" value="${prevCity.replace(/"/g, "&quot;")}" placeholder="e.g. Villupuram / Chennai" /></label>
+      <label>City / Area &amp; Pincode (optional)<input type="text" id="inqCity" value="${prevCity.replace(/"/g, "&quot;")}" placeholder="e.g. Villupuram 605651" /></label>
+      <label>Order type
+        <select id="inqMode">
+          <option ${prevMode === "Home delivery" ? "selected" : ""}>Home delivery</option>
+          <option ${prevMode === "Self pickup (Villupuram)" ? "selected" : ""}>Self pickup (Villupuram)</option>
+          <option ${prevMode === "Bulk / Gifting enquiry" ? "selected" : ""}>Bulk / Gifting enquiry</option>
+        </select>
+      </label>
+      <label>Preferred callback / reply time
+        <select id="inqSlot">
+          <option ${prevSlot === "Anytime" ? "selected" : ""}>Anytime</option>
+          <option ${prevSlot === "Morning (9 AM – 12 PM)" ? "selected" : ""}>Morning (9 AM – 12 PM)</option>
+          <option ${prevSlot === "Afternoon (12 PM – 5 PM)" ? "selected" : ""}>Afternoon (12 PM – 5 PM)</option>
+          <option ${prevSlot === "Evening (5 PM – 8 PM)" ? "selected" : ""}>Evening (5 PM – 8 PM)</option>
+        </select>
+      </label>
       <label>Preferred WhatsApp number
         <select id="inqPhone">
           <option value="0" ${prevPhone === "0" ? "selected" : ""}>+91 73959 93690</option>
@@ -440,9 +489,18 @@ function renderBagDrawer() {
     const idx = Number($("#inqPhone").value || 0);
     $("#waPreview").textContent = msg;
     $("#waSendLink").href = `https://wa.me/${BRAND.waNumbers[idx]}?text=${encodeURIComponent(msg)}`;
-    writeJSON("aharvana-profile-v1", { name: $("#inqName").value.trim(), city: $("#inqCity").value.trim() });
+    writeJSON("aharvana-profile-v1", {
+      name: $("#inqName").value.trim(),
+      city: $("#inqCity").value.trim(),
+      mode: $("#inqMode").value,
+      slot: $("#inqSlot").value
+    });
   };
-  ["inqName", "inqCity", "inqNote", "inqPhone"].forEach(id => $("#" + id).addEventListener("input", syncPreview));
+  ["inqName", "inqCity", "inqMode", "inqSlot", "inqNote", "inqPhone"].forEach(id => {
+    const el = $("#" + id);
+    el.addEventListener("input", syncPreview);
+    if (el.tagName === "SELECT") el.addEventListener("change", syncPreview);
+  });
   syncPreview();
 
   $$("[data-bag-inc]", body).forEach(b => b.addEventListener("click", () => updateBagQty(b.dataset.bagInc, 1)));
@@ -784,6 +842,7 @@ function openOverlay(id) {
   const fol = $(".cursor-follower");
   const lbl = $(".cursor-label");
   if (fol) fol.dataset.kind = "";
+  document.body.classList.remove("cursor-hide-dot");
   if (lbl) lbl.textContent = "";
   $("#backdrop").hidden = false;
   $(id).hidden = false;
@@ -1216,11 +1275,16 @@ function initMotion() {
     window.addEventListener("pointermove", e => {
       tx = e.clientX; ty = e.clientY;
       dot.style.left = tx + "px"; dot.style.top = ty + "px";
-      const tgt = e.target.closest("[data-cursor]");
-      const kind = tgt?.dataset.cursor || "";
+      dot.style.opacity = "1"; fol.style.opacity = "1";
+      const tgt = e.target.closest("[data-cursor], a, button, select, input, textarea");
+      const kind = tgt?.dataset?.cursor || (tgt ? "action" : "");
       fol.dataset.kind = kind;
       lbl.textContent = kind === "photo" ? "VIEW" : "";
+      document.body.classList.toggle("cursor-hide-dot", kind === "photo");
     }, { passive: true });
+    window.addEventListener("pointerdown", () => fol.classList.add("pressed"), { passive: true });
+    window.addEventListener("pointerup", () => fol.classList.remove("pressed"), { passive: true });
+    document.addEventListener("mouseleave", () => { dot.style.opacity = "0"; fol.style.opacity = "0"; });
     const tick = () => {
       fx += (tx - fx) * 0.16;
       fy += (ty - fy) * 0.16;
