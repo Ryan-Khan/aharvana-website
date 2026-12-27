@@ -21,7 +21,7 @@ const PRODUCTS = [
     badge: "No added sugar",
     prep: "Ready in 2–5 min",
     prepMins: 3,
-    image: "images/multi-millet-cereal.png?v=8",
+    image: "images/multi-millet-cereal.png?v=10",
     shortDesc: "Millet flakes with loads of nuts, seeds and dry fruits.",
     desc: "A satisfying millet flakes breakfast bowl, combining whole-grain goodness with nuts, seeds and dried fruits for a delicious start to the day.",
     bullets: [
@@ -39,7 +39,7 @@ const PRODUCTS = [
     badge: "Rice-free",
     prep: "Traditional prep",
     prepMins: 15,
-    image: "images/idli-dosa-premix.png?v=8",
+    image: "images/idli-dosa-premix.png?v=10",
     shortDesc: "A traditional breakfast premix made with lentils, without rice.",
     desc: "Enjoy classic idlis and dosas with a lentil-based alternative to a rice-based batter.",
     bullets: [
@@ -57,7 +57,7 @@ const PRODUCTS = [
     badge: "Dates-sweetened",
     prep: "Ready to eat",
     prepMins: 0,
-    image: "images/curry-almond-laddu.png?v=8",
+    image: "images/curry-almond-laddu.png?v=10",
     shortDesc: "Curry leaves and almonds in a traditional laddu, naturally sweetened with dates.",
     desc: "Traditional laddu made with curry leaves, almonds and flax seeds, with dates for natural sweetness.",
     bullets: [
@@ -74,7 +74,7 @@ const PRODUCTS = [
     badge: "Plant protein & fats",
     prep: "Ready to eat",
     prepMins: 0,
-    image: "images/sesame-almond-laddu.png?v=8",
+    image: "images/sesame-almond-laddu.png?v=10",
     shortDesc: "The nutty richness of sesame seeds and almonds in every bite.",
     desc: "A traditional sesame and almond laddu that brings together the rich, nutty flavour of these wholesome ingredients.",
     bullets: [
@@ -91,7 +91,7 @@ const PRODUCTS = [
     badge: "Just add water",
     prep: "Ready in seconds",
     prepMins: 1,
-    image: "images/groundnut-chutney-premix.png?v=8",
+    image: "images/groundnut-chutney-premix.png?v=10",
     shortDesc: "Authentic groundnut chutney, ready in seconds. Just add water.",
     desc: "A convenient groundnut chutney premix inspired by familiar homemade recipes, to accompany traditional meals.",
     bullets: [
@@ -108,7 +108,7 @@ const PRODUCTS = [
     badge: "Semman processed",
     prep: "Everyday cooking",
     prepMins: 20,
-    image: "images/sprouted-toor-dal.png?v=8",
+    image: "images/sprouted-toor-dal.png?v=10",
     shortDesc: "Naturally sprouted toor dal using traditional Semman processing.",
     desc: "Toor dal prepared with natural sprouting and traditional red-soil (Semman) processing, preserving familiar culinary traditions.",
     bullets: [
@@ -126,7 +126,7 @@ const PRODUCTS = [
     badge: "Herbal infusion",
     prep: "Pinch & serve",
     prepMins: 0,
-    image: "images/moringa-sea-salt.png?v=8",
+    image: "images/moringa-sea-salt.png?v=10",
     shortDesc: "Sea salt infused with moringa and kuppaimeni extracts.",
     desc: "A herbal sea salt combining the distinctive botanical flavours of moringa and kuppaimeni with sea salt.",
     bullets: [
@@ -140,7 +140,7 @@ const PRODUCTS = [
 const FLAVOUR_SLIDES = [
   {
     id: "multi-millet-cereal",
-    cutout: "images/hero-bowl-cutout.png?v=8",
+    cutout: "images/hero-bowl-cutout.png?v=10",
     ghost: "MILLET.",
     mood: "peach",
     num: "01 | 03",
@@ -152,7 +152,7 @@ const FLAVOUR_SLIDES = [
   },
   {
     id: "idli-dosa-premix",
-    cutout: "images/hero-dosa-cutout.png?v=8",
+    cutout: "images/hero-dosa-cutout.png?v=10",
     ghost: "LENTIL.",
     mood: "sage",
     num: "02 | 03",
@@ -164,7 +164,7 @@ const FLAVOUR_SLIDES = [
   },
   {
     id: "curry-almond-laddu",
-    cutout: "images/hero-laddu-cutout.png?v=8",
+    cutout: "images/hero-laddu-cutout.png?v=10",
     ghost: "DATES.",
     mood: "ivory",
     num: "03 | 03",
@@ -177,13 +177,13 @@ const FLAVOUR_SLIDES = [
 ];
 
 const MOMENTS = [
-  { id: "multi-millet-cereal", step: "01", title: "Sunlit millet mornings", text: "Whole-grain millet flakes paired with roasted nuts, seeds & dried fruits.", img: "images/multi-millet-cereal.png?v=8" },
-  { id: "idli-dosa-premix", step: "02", title: "Lentil-based classics", text: "No-rice idli & dosa batter rooted in familiar South Indian mornings.", img: "images/idli-dosa-premix.png?v=8" },
-  { id: "curry-almond-laddu", step: "03", title: "Naturally sweetened", text: "Curry leaves, almonds, and flax seeds held together with dates.", img: "images/curry-almond-laddu.png?v=8" },
-  { id: "sesame-almond-laddu", step: "04", title: "Nutty golden warmth", text: "Sesame seeds and almonds bringing traditional plant protein to snack time.", img: "images/sesame-almond-laddu.png?v=8" },
-  { id: "groundnut-chutney-premix", step: "05", title: "Chutney in seconds", text: "Roasted groundnut chutney premix — just add water and serve warm.", img: "images/groundnut-chutney-premix.png?v=8" },
-  { id: "sprouted-toor-dal", step: "06", title: "Semman heritage craft", text: "Naturally sprouted toor dal prepared with traditional red-soil processing.", img: "images/sprouted-toor-dal.png?v=8" },
-  { id: "moringa-sea-salt", step: "07", title: "Herbal botanicals", text: "Sea salt infused with moringa and kuppaimeni leaf extracts.", img: "images/moringa-sea-salt.png?v=8" }
+  { id: "multi-millet-cereal", step: "01", title: "Sunlit millet mornings", text: "Whole-grain millet flakes paired with roasted nuts, seeds & dried fruits.", img: "images/multi-millet-cereal.png?v=10" },
+  { id: "idli-dosa-premix", step: "02", title: "Lentil-based classics", text: "No-rice idli & dosa batter rooted in familiar South Indian mornings.", img: "images/idli-dosa-premix.png?v=10" },
+  { id: "curry-almond-laddu", step: "03", title: "Naturally sweetened", text: "Curry leaves, almonds, and flax seeds held together with dates.", img: "images/curry-almond-laddu.png?v=10" },
+  { id: "sesame-almond-laddu", step: "04", title: "Nutty golden warmth", text: "Sesame seeds and almonds bringing traditional plant protein to snack time.", img: "images/sesame-almond-laddu.png?v=10" },
+  { id: "groundnut-chutney-premix", step: "05", title: "Chutney in seconds", text: "Roasted groundnut chutney premix — just add water and serve warm.", img: "images/groundnut-chutney-premix.png?v=10" },
+  { id: "sprouted-toor-dal", step: "06", title: "Semman heritage craft", text: "Naturally sprouted toor dal prepared with traditional red-soil processing.", img: "images/sprouted-toor-dal.png?v=10" },
+  { id: "moringa-sea-salt", step: "07", title: "Herbal botanicals", text: "Sea salt infused with moringa and kuppaimeni leaf extracts.", img: "images/moringa-sea-salt.png?v=10" }
 ];
 
 const FAQS = [
@@ -543,7 +543,7 @@ function renderProducts() {
   `;
   }).join("") + (activeFilter === "all" ? `
     <article class="coming-soon-card" style="padding:0;overflow:hidden;border-style:solid;justify-content:flex-start;">
-      <img src="images/pantry-assortment.png?v=8" alt="Whole grains, pulses, nuts and dates assortment" style="width:100%;aspect-ratio:4/3;object-fit:cover;" decoding="async" />
+      <img src="images/pantry-assortment.png?v=10" alt="Whole grains, pulses, nuts and dates assortment" style="width:100%;aspect-ratio:4/3;object-fit:cover;" decoding="async" />
       <div style="padding:18px 18px 20px;display:flex;flex-direction:column;align-items:center;flex:1;">
         <span>In the kitchen</span>
         <h3>More products coming soon</h3>
