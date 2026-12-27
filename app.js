@@ -530,23 +530,26 @@ function setSlide(idx) {
   const s = FLAVOUR_SLIDES[currentSlide];
   const p = byId(s.id);
   const stage = $("#flavour-stage");
+  const copy = $(".stage-copy", stage);
   stage.dataset.mood = s.mood;
-  $("#stageGhost").textContent = s.ghost;
-  if ($("#stageSlideNum")) $("#stageSlideNum").textContent = s.num;
-  if ($("#stageMicro")) $("#stageMicro").textContent = s.micro;
-  $("#stageTitle").innerHTML = s.title;
-  $("#stageDesc").textContent = s.desc;
-  $("#stageCategory").textContent = s.cat;
-  $("#stageHighlight").textContent = s.highlight;
   const img = $("#stageImg");
   img.style.opacity = "0";
   img.style.transform = "scale(0.92) rotate(5deg)";
+  copy?.classList.add("swapping");
   setTimeout(() => {
+    $("#stageGhost").textContent = s.ghost;
+    if ($("#stageSlideNum")) $("#stageSlideNum").textContent = s.num;
+    if ($("#stageMicro")) $("#stageMicro").textContent = s.micro;
+    $("#stageTitle").innerHTML = s.title;
+    $("#stageDesc").textContent = s.desc;
+    $("#stageCategory").textContent = s.cat;
+    $("#stageHighlight").textContent = s.highlight;
     img.src = s.cutout || p.image;
     img.alt = p.name;
     img.style.opacity = "1";
     img.style.transform = "";
-  }, 150);
+    copy?.classList.remove("swapping");
+  }, 190);
   $$(".stage-thumb").forEach((t, i) => {
     t.classList.toggle("active", i === currentSlide);
     t.setAttribute("aria-selected", String(i === currentSlide));
@@ -660,26 +663,34 @@ function renderMoments() {
 }
 
 /* Taste Compass Interactive Matcher */
+function kickCompassBlob() {
+  const blob = $(".compass-blob");
+  if (!blob) return;
+  blob.classList.add("kick");
+  setTimeout(() => blob.classList.remove("kick"), 380);
+}
+
 function renderCompass() {
   const body = $("#compassBody");
   $$(".step-pill").forEach((p, i) => p.classList.toggle("active", i === compassState.step || compassState.step === 3));
 
   if (compassState.step < 3) {
     const cur = COMPASS_STEPS[compassState.step];
-    body.innerHTML = `
+    body.innerHTML = `<div class="compass-step-anim">
       <h3 class="compass-q">${cur.q}</h3>
       <div class="compass-opts">
         ${cur.opts.map(o => `<button type="button" class="opt-btn" data-ans="${o.val}"><strong>${o.title}</strong><small>${o.sub}</small></button>`).join("")}
       </div>
       ${compassState.step > 0 ? `<button type="button" class="btn btn-outline btn-sm" id="compassBack">&larr; Back</button>` : ""}
-    `;
+    </div>`;
     $$("[data-ans]", body).forEach(btn => btn.addEventListener("click", () => {
       compassState.answers[compassState.step] = btn.dataset.ans;
       compassState.step++;
+      kickCompassBlob();
       renderCompass();
       if (compassState.step === 3) unlockBadge("compass");
     }));
-    $("#compassBack")?.addEventListener("click", () => { compassState.step--; renderCompass(); });
+    $("#compassBack")?.addEventListener("click", () => { compassState.step--; kickCompassBlob(); renderCompass(); });
     return;
   }
 
@@ -704,7 +715,7 @@ function renderCompass() {
 
 function showCompassMatches(archetype, matches) {
   const body = $("#compassBody");
-  body.innerHTML = `
+  body.innerHTML = `<div class="compass-step-anim">
     <div class="compass-result">
       <span class="compass-archetype">${archetype}</span>
       <h3 class="compass-q" style="margin-bottom:4px">Your matched staples</h3>
@@ -722,7 +733,7 @@ function showCompassMatches(archetype, matches) {
     </div>
     <button type="button" class="btn btn-primary btn-sm" id="compassAddAll">Add all matches</button>
     <button type="button" class="btn btn-outline btn-sm" id="compassRestart">Retake Taste Compass</button>
-  `;
+  </div>`;
   $$("[data-compass-add]", body).forEach(b => b.addEventListener("click", () => addToBag(b.dataset.compassAdd, 1)));
   $("#compassAddAll")?.addEventListener("click", () => {
     matches.forEach(p => {
@@ -735,7 +746,7 @@ function showCompassMatches(archetype, matches) {
     confettiBurst();
     toast(`Added ${matches.length} matched staples to your bag!`);
   });
-  $("#compassRestart").addEventListener("click", () => { compassState = { step: 0, answers: {} }; renderCompass(); });
+  $("#compassRestart").addEventListener("click", () => { compassState = { step: 0, answers: {} }; kickCompassBlob(); renderCompass(); });
 }
 
 /* FAQ Accordion */
@@ -838,6 +849,14 @@ function appendVanaMsg(content, who) {
   const d = document.createElement("div");
   d.className = `vana-msg ${who}`;
   const data = typeof content === "string" ? { text: content } : content;
+
+  if (who === "bot" && data.thought) {
+    const th = document.createElement("div");
+    th.className = "vana-thought";
+    th.innerHTML = `<i></i><span></span>`;
+    $("span", th).textContent = data.thought;
+    d.appendChild(th);
+  }
 
   const textEl = document.createElement("div");
   // Safe minimal bold (**text**) rendering without raw HTML injection

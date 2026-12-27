@@ -1,12 +1,13 @@
 /* ==========================================================
-   VANA — Lightweight On-Device Mini-AI Engine
-   100% client-side (zero API keys, zero network calls):
-   - Typo-tolerant fuzzy token matching (Levenshtein distance)
-   - Synonym expansion & intent scoring (TF-IDF style weights)
-   - Entity extraction (product, quantity, action)
-   - Multi-turn context memory (follow-ups like "add it", "is it sweet?")
-   - Live site actions (add/remove bag, switch theme, filter & scroll)
-   - Rich inline product cards inside chat replies
+   VANA v2 — On-Device Reasoning Mini-AI (100% Client-Side)
+   Zero API keys, zero network calls, instant offline reasoning:
+   - Multi-intent decomposition & constraint-based product scoring
+   - Typo-tolerant fuzzy matching (Levenshtein) + synonym graph
+   - Side-by-side product comparison engine ("compare X vs Y")
+   - Goal / persona planner ("busy morning", "day plan", "gift for parents")
+   - Allergy & preference memory ("no peanuts", "prefer quick", "last product")
+   - Ingredient knowledge Q&A (millets, semman, moringa, kuppaimeni, dates, curry leaves)
+   - Transparent 1-line reasoning note + live site actions + bundle builder
    ========================================================== */
 (function () {
   const STOPWORDS = new Set([
@@ -15,45 +16,120 @@
     "this","that","these","those","i","me","my","you","your","we","our","us",
     "can","could","should","would","will","shall","may","might","have","has",
     "had","and","or","but","if","then","so","very","just","like","please","plz",
-    "hey","tell","give","want","need","show","get","some","any","what","which",
-    "how","who","where","when","why","bro","man","ya","u","ur","pls","kindly",
-    "wat","wats","whats","number","num","tell","info","detail","details"
+    "hey","give","want","need","show","get","some","any","what","which",
+    "when","bro","man","ya","u","ur","pls","kindly","wat","wats","whats","number",
+    "num","info","detail","details","something","anything","really","pretty","much"
   ]);
 
   const SYNONYMS = {
-    breakfast: ["morning","tiffin","brunch","am","bowl","cereal","idli","dosa","batter","start"],
-    snack: ["snacks","teatime","evening","bite","bites","munch","munchies","hungry","laddu","ladoo","sweet","dessert"],
-    sweet: ["sugar","sugary","dessert","jaggery","date","dates","sweetener","mithai","craving","sweetened"],
-    millet: ["millets","flakes","grain","grains","cereal","ragi","oats","fibre","fiber","breakfast"],
-    idli: ["idly","idlis","dosa","dosai","dosas","batter","rice","norice","lentil","premix","breakfast"],
-    curry: ["karuveppilai","curryleaf","curryleaves","flax","almond","almonds","green","laddu","ladoo"],
-    sesame: ["ellu","til","gingelly","white","black","laddu","ladoo","nutty","almond","almonds"],
+    breakfast: ["morning","tiffin","brunch","am","bowl","cereal","idli","dosa","start","breaky","wakeup"],
+    snack: ["snacks","teatime","evening","bite","bites","munch","munchies","hungry","laddu","ladoo","dessert","4pm"],
+    pantry: ["cooking","kitchen","staple","staples","curry","sambar","rasam","dinner","lunch","meal","meals"],
+    sweet: ["sugar","sugary","dessert","jaggery","date","dates","sweetener","mithai","craving","sweetened","nosugar"],
+    millet: ["millets","flakes","grain","grains","cereal","ragi","fibre","fiber"],
+    idli: ["idly","idlis","dosa","dosai","dosas","batter","rice","norice","lentil","premix"],
+    curry: ["karuveppilai","curryleaf","curryleaves","flax","green","laddu","ladoo"],
+    sesame: ["ellu","til","gingelly","white","black","laddu","ladoo","nutty"],
     chutney: ["dip","side","groundnut","peanut","peanuts","powder","spicy","savoury","savory","water","instant"],
-    dal: ["dhal","toor","thuvaram","paruppu","lentil","lentils","sprouted","semman","redsoil","soil","sambar","rasam","protein"],
+    dal: ["dhal","toor","thuvaram","paruppu","lentil","lentils","sprouted","semman","redsoil","soil","sambar","rasam"],
     salt: ["moringa","murungai","kuppaimeni","herb","herbal","botanical","seasoning","sea","mineral","leaf","leaves"],
-    order: ["buy","purchase","shop","checkout","get","deliver","delivery","ship","shipping","courier","whatsapp","call","phone","number","contact","reach"],
-    price: ["cost","rate","mrp","rupee","rupees","rs","inr","expensive","cheap","budget","pack","weight","size","grams","kg","much"],
-    fssai: ["license","licence","lic","certified","certification","approved","legal","trust","safe","registration","reg","number"],
+    order: ["buy","purchase","shop","checkout","deliver","delivery","ship","shipping","courier","whatsapp","call","phone","contact","reach","bulk"],
+    price: ["cost","rate","mrp","rupee","rupees","rs","inr","expensive","cheap","budget","pack","weight","size","grams","kg"],
+    fssai: ["license","licence","lic","certified","certification","approved","legal","trust","registration","reg"],
     location: ["address","place","city","town","villupuram","tamilnadu","tamil","india","shop","store","visit","map","where","located","location","branch"],
-    founder: ["owner","hema","hemamalini","story","behind","started","start","mission","purpose","who","made","creator","history","family"],
-    health: ["healthy","nutrition","nutrients","protein","fibre","fiber","fat","fats","energy","antioxidant","metabolism","benefit","benefits","good"],
-    medical: ["diabetes","diabetic","sugarpatient","prediabetes","bp","heart","cardiac","weightloss","weight","diet","cure","treat","disease","doctor","medicine"],
-    allergy: ["allergen","allergens","allergic","nut","nuts","peanut","gluten","dairy","lactose","vegan","veg","vegetarian","ingredients","label"],
-    kids: ["kid","child","children","baby","elder","elders","old","senior","seniors","parents","grandparents","family","everyone","age"],
+    founder: ["owner","hema","hemamalini","story","behind","started","mission","purpose","creator","history"],
+    health: ["healthy","nutrition","nutrients","protein","fibre","fiber","fat","fats","energy","antioxidant","metabolism","benefit","benefits"],
+    medical: ["diabetes","diabetic","sugarpatient","prediabetes","bp","heart","cardiac","weightloss","weight","cure","treat","disease","doctor","medicine"],
+    allergy: ["allergen","allergens","allergic","nut","nuts","peanut","peanuts","groundnut","sesame","almond","gluten","dairy","lactose","avoid","without"],
+    kids: ["kid","child","children","school","tiffin","baby","elder","elders","old","senior","seniors","parents","grandparents","family","everyone","age"],
     natural: ["organic","chemical","preservative","preservatives","additive","additives","refined","maida","artificial","clean","pure","farmer","farmers"],
-    pair: ["combo","combine","together","with","serve","eat","prepare","prep","cook","make","recipe","instructions","use","uses"],
-    theme: ["color","colour","look","golden","heritage","forest","green","red","dark","mood","ambience","style"],
-    bag: ["cart","basket","list","enquiry","summary","total","items","clear","empty"],
-    passport: ["badge","badges","milestone","milestones","journey","progress","points","achievement"]
+    quick: ["fast","instant","busy","rush","lazy","minute","minutes","mins","seconds","easy","simple","no-cook","nocook","ready"],
+    compare: ["compare","difference","different","better","versus","vs","between","or"],
+    plan: ["plan","routine","combo","bundle","day","week","full","pack","gift","gifting","hamper","starter","try","begin"]
   };
 
-  // Reverse synonym map for fast expansion
   const WORD_TO_CANON = {};
   Object.entries(SYNONYMS).forEach(([canon, list]) => {
     WORD_TO_CANON[canon] = canon;
     list.forEach(w => { WORD_TO_CANON[w] = canon; });
   });
   const VOCAB = Object.keys(WORD_TO_CANON);
+
+  const PRODUCT_META = {
+    "multi-millet-cereal": {
+      keys: ["millet", "cereal", "flakes", "grain", "bowl", "dried", "fruits"],
+      allergens: ["nuts", "almonds"],
+      sweet: "no added sugar (dried fruits)",
+      timeScore: 2,
+      bestFor: ["breakfast", "quick", "kids", "fibre", "busy", "morning", "energy"],
+      pair: "curry-almond-laddu",
+      why: "whole-grain millet flakes with nuts, seeds, dried fruits & zero added sugar"
+    },
+    "idli-dosa-premix": {
+      keys: ["idli", "idly", "dosa", "dosai", "norice", "batter", "lentil", "premix"],
+      allergens: [],
+      sweet: "savoury",
+      timeScore: 0,
+      bestFor: ["breakfast", "tiffin", "protein", "kids", "family", "seniors", "traditional"],
+      pair: "groundnut-chutney-premix",
+      why: "lentil-based rice-free alternative for classic fluffy idlis & crisp dosas"
+    },
+    "curry-almond-laddu": {
+      keys: ["curry", "curryleaf", "karuveppilai", "flax", "dates", "green"],
+      allergens: ["nuts", "almonds"],
+      sweet: "naturally sweetened with dates",
+      timeScore: 3,
+      bestFor: ["snack", "sweet", "quick", "ready", "tea", "kids", "energy", "botanical"],
+      pair: "sesame-almond-laddu",
+      why: "curry leaves, almonds & flax seeds sweetened naturally with dates"
+    },
+    "sesame-almond-laddu": {
+      keys: ["sesame", "ellu", "til", "gingelly", "nutty"],
+      allergens: ["nuts", "almonds", "sesame"],
+      sweet: "traditional nutty laddu",
+      timeScore: 3,
+      bestFor: ["snack", "sweet", "quick", "ready", "protein", "fats", "tea"],
+      pair: "curry-almond-laddu",
+      why: "nutty sesame seeds & almonds packed with naturally occurring plant protein & fats"
+    },
+    "groundnut-chutney-premix": {
+      keys: ["chutney", "groundnut", "peanut", "water", "dip", "side"],
+      allergens: ["nuts", "peanut", "groundnut"],
+      sweet: "savoury",
+      timeScore: 2.5,
+      bestFor: ["pantry", "quick", "breakfast", "idli", "dosa", "tiffin", "busy"],
+      pair: "idli-dosa-premix",
+      why: "authentic roasted groundnut chutney ready in seconds — just add water"
+    },
+    "sprouted-toor-dal": {
+      keys: ["dal", "dhal", "toor", "thuvaram", "semman", "sprouted", "redsoil", "sambar"],
+      allergens: [],
+      sweet: "savoury",
+      timeScore: 0,
+      bestFor: ["pantry", "protein", "fibre", "traditional", "lunch", "dinner", "family"],
+      pair: "moringa-sea-salt",
+      why: "naturally sprouted toor dal with heritage Tamil Nadu Semman red-soil processing"
+    },
+    "moringa-sea-salt": {
+      keys: ["salt", "moringa", "murungai", "kuppaimeni", "sea", "herbal", "botanical"],
+      allergens: [],
+      sweet: "savoury",
+      timeScore: 3,
+      bestFor: ["pantry", "quick", "ready", "botanical", "traditional", "seasoning"],
+      pair: "sprouted-toor-dal",
+      why: "botanical sea salt infused with moringa and kuppaimeni leaf extracts"
+    }
+  };
+
+  // Persistent in-session working memory so Vana remembers preferences & context!
+  const memory = {
+    lastProductIds: [],
+    lastBundleIds: [],
+    avoidAllergens: new Set(),
+    preferQuick: false,
+    preferSweet: false,
+    turns: 0
+  };
 
   function levenshtein(a, b) {
     if (a === b) return 0;
@@ -81,6 +157,8 @@
       .replace(/weight[\s-]+loss/g, "weightloss")
       .replace(/tamil[\s-]+nadu/g, "tamilnadu")
       .replace(/curry[\s-]+lea(f|ves)/g, "curryleaf")
+      .replace(/no[\s-]+sugar|sugar[\s-]*free|zero[\s-]+sugar/g, "nosugar")
+      .replace(/no[\s-]+cook/g, "nocook")
       .replace(/[^a-z0-9\s]/g, " ")
       .replace(/\s+/g, " ")
       .trim();
@@ -99,7 +177,6 @@
         concepts.add(WORD_TO_CANON[t]);
         continue;
       }
-      // Fuzzy typo match (only for tokens length >= 4)
       if (t.length >= 4) {
         let best = null, bestD = 3;
         const maxD = t.length >= 6 ? 2 : 1;
@@ -127,198 +204,128 @@
     return 1;
   }
 
-  // Product matcher using exact + synonym + fuzzy scoring
-  const PRODUCT_KEYS = {
-    "multi-millet-cereal": ["millet", "cereal", "flakes", "grain", "bowl"],
-    "idli-dosa-premix": ["idli", "idly", "dosa", "dosai", "norice", "batter", "lentil"],
-    "curry-almond-laddu": ["curry", "curryleaf", "karuveppilai", "flax", "dates", "green"],
-    "sesame-almond-laddu": ["sesame", "ellu", "til", "gingelly", "nutty"],
-    "groundnut-chutney-premix": ["chutney", "groundnut", "peanut", "water", "dip"],
-    "sprouted-toor-dal": ["dal", "dhal", "toor", "thuvaram", "semman", "sprouted", "redsoil", "sambar"],
-    "moringa-sea-salt": ["salt", "moringa", "murungai", "kuppaimeni", "sea", "herbal"]
-  };
-
-  function findMatchingProducts(raw, ctx, api) {
-    const { tokens, concepts, clean } = tokenize(raw);
-    const list = api.getProducts();
-    const scored = list.map(p => {
-      let score = 0;
-      const nameL = normalizeText(p.name);
-      if (clean && nameL.includes(clean) && clean.length >= 4) score += 10;
-      const keys = PRODUCT_KEYS[p.id] || [];
-      tokens.forEach(t => {
-        if (keys.includes(t)) score += 4;
-        else if (nameL.includes(t) && t.length >= 3) score += 3;
-        else if (p.tags.includes(t)) score += 1.5;
-        else if (p.shortDesc.toLowerCase().includes(t)) score += 1;
-      });
-      if (concepts.has("millet") && p.id === "multi-millet-cereal") score += 3;
-      if (concepts.has("idli") && p.id === "idli-dosa-premix") score += 3;
-      if (concepts.has("curry") && p.id === "curry-almond-laddu") score += 3;
-      if (concepts.has("sesame") && p.id === "sesame-almond-laddu") score += 3;
-      if (concepts.has("chutney") && p.id === "groundnut-chutney-premix") score += 3;
-      if (concepts.has("dal") && p.id === "sprouted-toor-dal") score += 3;
-      if (concepts.has("salt") && p.id === "moringa-sea-salt") score += 3;
-      if (concepts.has("breakfast") && p.category === "breakfast") score += 2;
-      if (concepts.has("snack") && p.category === "snacks") score += 2;
-      if (concepts.has("sweet") && p.category === "snacks") score += 2.2;
-      return { p, score };
-    }).filter(x => x.score > 0).sort((a, b) => b.score - a.score);
-
-    // Specific disambiguation for "laddu" without curry/sesame
-    if (!scored.length && (clean.includes("laddu") || clean.includes("ladoo"))) {
-      return list.filter(p => p.category === "snacks");
+  // Learn user preferences/allergies automatically from conversation
+  function updateMemoryFromInput(raw) {
+    const lc = raw.toLowerCase();
+    if (/(allergic|allergy|avoid|no|hate|can'?t eat|without).*(peanut|groundnut)/.test(lc)) {
+      memory.avoidAllergens.add("peanut");
+      return "peanut";
     }
-    return scored.map(x => x.p);
+    if (/(allergic|allergy|avoid|no|hate|can'?t eat|without).*(sesame|ellu|til)/.test(lc)) {
+      memory.avoidAllergens.add("sesame");
+      return "sesame";
+    }
+    if (/(allergic|allergy|avoid|no|hate|can'?t eat|without).*(almond|nuts?\b)/.test(lc)) {
+      memory.avoidAllergens.add("nuts");
+      return "nuts";
+    }
+    if (/\b(fast|quick|busy|instant|no time|rush)\b/.test(lc)) memory.preferQuick = true;
+    return null;
   }
 
-  // Conversation memory
-  const memory = { lastProductId: null, lastTopic: null, turns: 0 };
+  function isSafeForUser(p) {
+    const meta = PRODUCT_META[p.id];
+    if (!meta || !memory.avoidAllergens.size) return true;
+    return !meta.allergens.some(a => memory.avoidAllergens.has(a));
+  }
 
-  // Structured Knowledge Base for weighted intent scoring
-  const KB = [
-    {
-      id: "greet",
-      concepts: [],
-      regex: /^(hi+|hello+|hey+|vanakkam|namaste|yo+|good\s*(morning|afternoon|evening)|sup)\b/,
-      score: 9,
-      reply: () => ({
-        text: "Vanakkam! I'm Vana — AHARVANA's built-in smart guide. I can recommend foods, answer ingredient/FSSAI/ordering questions, switch themes, or even add items straight to your WhatsApp Enquiry Bag!",
-        chips: ["Recommend something", "Breakfast ideas", "Add 2 millet cereal", "How do I order?"]
-      })
-    },
-    {
-      id: "thanks",
-      concepts: [],
-      regex: /\b(thank|thanks|thx|tq|awesome|nice|cool|great|super|love it|ok|okay|got it)\b/,
-      score: 7,
-      reply: () => ({
-        text: "Always happy to help! Let me know if you want to pair items, check ingredients, or send your enquiry on WhatsApp.",
-        chips: ["My bag", "Breakfast ideas", "FSSAI & location"]
-      })
-    },
-    {
-      id: "bye",
-      concepts: [],
-      regex: /\b(bye|goodbye|see ya|cya|later)\b/,
-      score: 8,
-      reply: () => ({
-        text: "Take care and eat well! Your Enquiry Bag and Journey Passport stay saved right here on your device whenever you return.",
-        chips: ["My bag"]
-      })
-    },
-    {
-      id: "who_vana",
-      concepts: [],
-      regex: /\b(who are you|what are you|are you ai|are you real|what can you do|help)\b/,
-      score: 8,
-      reply: () => ({
-        text: "I'm Vana — a lightweight on-device smart assistant built right into this website (no external API or tracking). I understand typos, follow-up questions, product searches, and live actions like:\n• \"add 2 curry leaf laddu\"\n• \"show breakfast\"\n• \"is it sweet / nutty?\"\n• \"how do I order?\"",
-        chips: ["Show breakfast", "Add 1 sesame laddu", "How do I order?"]
-      })
-    },
-    {
-      id: "medical",
-      concepts: ["medical"],
-      score: 5,
-      reply: () => ({
-        text: "Important note: AHARVANA products are everyday wholesome foods — NOT medical treatments or guaranteed remedies for diabetes, heart conditions, or weight loss. Founder S. Hemamalini's personal journey inspired our focus on minimally processed ingredients, but please always consult your doctor before changing any medical treatment.",
-        chips: ["Founder story", "No added sugar?", "Allergens"]
-      })
-    },
-    {
-      id: "semman",
-      concepts: [],
-      regex: /\b(semman|red\s*soil|redsoil)\b/,
-      score: 6,
-      reply: (ctx, api) => {
-        const dal = api.byId("sprouted-toor-dal");
-        if (dal) memory.lastProductId = dal.id;
-        return {
-          text: "Semman is traditional Tamil Nadu red-soil processing! Our Red Soil Sprouted Toor Dal combines natural sprouting with this heritage method and contains no additives, as stated in our product information.",
-          cards: dal ? [dal] : [],
-          chips: ["Add it to bag", "How do I order?", "All products"]
-        };
+  function scoreProducts(raw, tok, api, opts = {}) {
+    const list = api.getProducts();
+    const lc = raw.toLowerCase();
+    const wantQuick = opts.quick || tok.concepts.has("quick") || /under\s*\d|quickest|fastest|ready/.test(lc);
+    const wantProtein = /protein|dal|lentil|strength|gym/.test(lc);
+    const wantFibre = /fibre|fiber|gut|full|millet|grain/.test(lc);
+
+    return list.map(p => {
+      const meta = PRODUCT_META[p.id] || { keys: [], bestFor: [], timeScore: 0, allergens: [] };
+      let score = 0;
+      const nameL = normalizeText(p.name);
+      if (tok.clean && nameL.includes(tok.clean) && tok.clean.length >= 4) score += 10;
+
+      tok.tokens.forEach(t => {
+        if (meta.keys.includes(t)) score += 4;
+        else if (nameL.includes(t) && t.length >= 3) score += 3;
+        else if (p.tags.includes(t)) score += 1.6;
+        else if (p.shortDesc.toLowerCase().includes(t)) score += 1;
+      });
+
+      if (tok.concepts.has("breakfast") && p.category === "breakfast") score += 2.5;
+      if (tok.concepts.has("snack") && p.category === "snacks") score += 2.5;
+      if (tok.concepts.has("sweet") && p.category === "snacks") score += 2.4;
+      if (tok.concepts.has("pantry") && p.category === "pantry") score += 2.2;
+      if (wantQuick) score += meta.timeScore * 1.1;
+      if (wantProtein && meta.bestFor.includes("protein")) score += 2.6;
+      if (wantFibre && meta.bestFor.includes("fibre")) score += 2.6;
+      if (tok.concepts.has("kids") && meta.bestFor.includes("kids")) score += 1.8;
+      if (tok.concepts.has("natural") && p.id === "multi-millet-cereal") score += 1.2;
+
+      // Penalize avoided allergens gently
+      const safe = isSafeForUser(p);
+      if (!safe) score -= 20;
+      return { p, score, safe };
+    }).sort((a, b) => b.score - a.score);
+  }
+
+  function findExplicitProducts(raw, tok, api) {
+    const lc = raw.toLowerCase();
+    const list = api.getProducts();
+    const hits = [];
+    for (const p of list) {
+      const m = PRODUCT_META[p.id];
+      const nameL = normalizeText(p.name);
+      if (nameL.includes(tok.clean) && tok.clean.length >= 4) { hits.push({ p, s: 10 }); continue; }
+      let s = 0;
+      for (const k of m.keys) {
+        if (tok.tokens.includes(k)) s += 4;
       }
+      if (s === 0 && tok.tokens.some(t => t.length >= 4 && nameL.includes(t))) s = 2.5;
+      if (s > 0) hits.push({ p, s });
+    }
+    if (!hits.length && /\b(laddu|ladoo)\b/.test(lc)) {
+      return list.filter(p => p.category === "snacks");
+    }
+    return hits.sort((a, b) => b.s - a.s).map(x => x.p);
+  }
+
+  function pick(arr) {
+    return arr[memory.turns % arr.length];
+  }
+
+  // Knowledge Q&A on traditional ingredients & care
+  const INGREDIENT_QA = [
+    {
+      re: /\bsemman|red\s*soil|redsoil\b/,
+      thought: "Looking up Semman red-soil processing notes.",
+      prod: "sprouted-toor-dal",
+      text: "Semman is traditional Tamil Nadu red-soil processing! Our Red Soil Sprouted Toor Dal pairs natural sprouting with this heritage method and contains no additives, as stated in our product information."
     },
     {
-      id: "fssai_location",
-      concepts: ["fssai", "location"],
-      score: 4,
-      reply: (ctx, api) => {
-        const b = api.brand;
-        return {
-          text: `AHARVANA is FSSAI licensed (Lic. No. ${b.fssai}) and based at:\n${b.address}\n\nPhone / WhatsApp: ${b.phones.join(" / ")}`,
-          chips: ["How do I order?", "Download card", "Founder story"]
-        };
-      }
+      re: /\b(moringa|murungai|kuppaimeni)\b/,
+      thought: "Checking botanical salt details.",
+      prod: "moringa-sea-salt",
+      text: "Moringa (murungai) and kuppaimeni are classic South Indian botanicals known for their distinct earthy flavour and naturally occurring plant compounds. AHARVANA infuses both extracts directly into coarse sea salt — ask us on WhatsApp for recommended culinary uses!"
     },
     {
-      id: "founder",
-      concepts: ["founder"],
-      score: 4,
-      reply: (ctx, api) => ({
-        text: `AHARVANA was founded by ${api.brand.founder} (Founder & Proprietor) in Villupuram, Tamil Nadu. After losing her husband, mother, and father to diabetes and cardiac complications and receiving her own prediabetes diagnosis, she turned to mindful nutrition — creating minimally processed South Indian staples that taste great for every generation.`,
-        chips: ["Everyday wellbeing", "Explore products", "How do I order?"]
-      })
+      re: /\b(why\s*sprout|sprouting|sprouted)\b/,
+      thought: "Explaining traditional sprouting craft.",
+      prod: "sprouted-toor-dal",
+      text: "Sprouting is a traditional kitchen step where pulses are gently awakened before drying. Combined with Semman red-soil processing, our Sprouted Toor Dal preserves familiar homemade texture and culinary heritage — with no additives."
     },
     {
-      id: "order_price",
-      concepts: ["order", "price"],
-      score: 3.5,
-      reply: (ctx, api) => {
-        const b = api.brand;
-        return {
-          text: `We keep ordering personal via WhatsApp or phone — no online payment or hidden fees. Because batches are farm-sourced and freshly packed, we confirm current pack weights, live pricing, and delivery options directly when you enquire.\n\nCall / WhatsApp: ${b.phones[0]} or ${b.phones[1]}.\nTip: Say "open bag" after adding items and I'll build your pre-filled WhatsApp message!`,
-          chips: ["Open bag", "Add 1 millet cereal", "FSSAI & location"]
-        };
-      }
+      re: /\b(what\s*(are|is)\s*millets?|why\s*millets?)\b/,
+      thought: "Explaining whole-grain millet flakes.",
+      prod: "multi-millet-cereal",
+      text: "Millets are hardy, traditional South Indian whole grains rich in dietary fibre and everyday energy. Our Multi-Millet Cereal turns them into crisp toasted flakes mixed with nuts, seeds, and dried fruits — with no added sugar stated on the label."
     },
     {
-      id: "allergens",
-      concepts: ["allergy"],
-      score: 4,
-      reply: () => ({
-        text: "Good question! Several AHARVANA items contain nuts and seeds (almonds, groundnuts, sesame seeds, and flax seeds). Always check the current physical pack label for complete ingredients and allergen information, and ask us directly on WhatsApp if you have a specific sensitivity.",
-        chips: ["Curry Leaf Laddu", "Multi-Millet Cereal", "How do I order?"]
-      })
+      re: /\b(store|storage|shelf\s*life|fresh|expire|expiry|keep)\b/,
+      thought: "Checking storage & freshness guidance.",
+      text: "Because AHARVANA products are made without synthetic preservatives, store them airtight in a cool, dry place away from moisture — and always check the physical pack label for exact best-before dates and storage notes."
     },
     {
-      id: "natural_clean",
-      concepts: ["natural"],
-      score: 3.5,
-      reply: () => ({
-        text: "Our 4 core commitments:\n1. 100% All-Natural ingredients\n2. No Refined Sugar or Refined Flour (dates used for natural sweetness where needed)\n3. No Artificial Additives\n4. Direct from Local Farmers (including traditional Semman red-soil processing).",
-        chips: ["Explore products", "Everyday wellbeing", "Naturally sweet"]
-      })
-    },
-    {
-      id: "kids_seniors",
-      concepts: ["kids"],
-      score: 4,
-      reply: () => ({
-        text: "Yes! Our positioning is \"From children to older adults — Tasty, yet healthy!\" Favorites for families include Multi-Millet Cereal for mornings, No Rice Idli & Dosa Premix with Groundnut Chutney for tiffin, and dates-sweetened Curry Leaves & Almonds Laddu for snack time.",
-        chips: ["Breakfast ideas", "Naturally sweet", "Allergens"]
-      })
-    },
-    {
-      id: "wellness",
-      concepts: ["health"],
-      score: 3,
-      reply: () => ({
-        text: "Across our whole-grain, pulse, nut, seed, and botanical range, our ingredients naturally bring: plant protein, dietary fibre, healthy fats, everyday energy, micronutrients, naturally occurring antioxidants, and support for a healthy metabolism inside a balanced diet. Always check pack labels for exact values.",
-        chips: ["Red Soil Toor Dal", "Moringa Sea Salt", "Multi-Millet Cereal"]
-      })
-    },
-    {
-      id: "passport",
-      concepts: ["passport"],
-      score: 4,
-      reply: () => ({
-        text: "The Explorer Passport tracks 4 fun local milestones stored only in your browser: Compass Explorer, Pantry Browser, Story Reader, and Enquiry Builder. Want me to open it?",
-        action: api => api.openPassport(),
-        chips: ["Open bag", "Take Taste Compass"]
-      })
+      re: /\b(gift|gifting|hamper|bulk|event|wedding|corporate)\b/,
+      thought: "Checking custom/bulk enquiry flow.",
+      text: "For gifting hampers, family bundles, or bulk orders, add your preferred staples to the Enquiry Bag and mention the quantity/occasion in the note box! We'll confirm availability, pack sizes, and pricing personally on WhatsApp."
     }
   ];
 
@@ -328,208 +335,308 @@
     const lc = clean.toLowerCase();
     const tok = tokenize(clean);
 
-    // ---- 1. LIVE ACTION COMMANDS ----
-    // Bag management
+    // 0. Check if user stated an allergy or preference to remember
+    const notedAllergy = updateMemoryFromInput(clean);
+    if (notedAllergy && !/\b(add|compare|recommend|suggest|what|which|show|plan|combo)\b/.test(lc)) {
+      const safeList = api.getProducts().filter(isSafeForUser);
+      memory.lastProductIds = safeList.slice(0, 3).map(p => p.id);
+      return {
+        thought: `Saved preference: avoiding ${notedAllergy}. Filtering all 7 products.`,
+        text: `Got it — I'll remember to steer clear of **${notedAllergy}** in this chat! Here are the safest picks to explore (always verify your pack label too):`,
+        cards: safeList.slice(0, 3),
+        chips: ["Add safe bundle", "Allergens info", "How do I order?"]
+      };
+    }
+
+    // 1. LIVE SITE ACTION COMMANDS
     if (/(clear|empty|reset)\s*(my\s*)?(bag|cart|list)/.test(lc)) {
       api.clearBag();
-      return { text: "Cleared your Enquiry Bag! Tell me anytime if you'd like to add fresh items.", chips: ["Recommend something", "Breakfast ideas"] };
+      return { thought: "Executing action: clear Enquiry Bag.", text: "Cleared your Enquiry Bag! Tell me your mood or goal and I'll help rebuild it.", chips: ["Plan my day", "Breakfast ideas", "Something sweet"] };
     }
     if (/(open|show|view|check|see)\s*(my\s*)?(bag|cart|basket|list|enquiry)|^my bag$|^checkout$/.test(lc)) {
       const items = api.getBag();
       if (!items.length) {
-        return { text: "Your Enquiry Bag is empty right now. Say something like \"add 2 millet cereal\" or tap + Add on any card below!", chips: ["Add 2 millet cereal", "Breakfast ideas", "Naturally sweet"] };
+        return { thought: "Checked Enquiry Bag (currently empty).", text: "Your Enquiry Bag is empty right now. Try \"add 2 millet cereal\" or \"plan my day\"!", chips: ["Plan my day", "Add 2 millet cereal"] };
       }
       setTimeout(() => api.openBag(), 280);
       return {
-        text: `Opening your Enquiry Bag with ${items.map(i => `${i.qty} × ${api.byId(i.id)?.name}`).join(", ")}. You can review and tap "Send enquiry on WhatsApp" right there!`,
-        chips: ["Clear bag", "Add something else"]
+        thought: `Found ${items.length} line item(s) in bag. Opening drawer.`,
+        text: `Opening your Enquiry Bag with ${items.map(i => `${i.qty} × ${api.byId(i.id)?.name}`).join(", ")}. Tap "Send enquiry on WhatsApp" whenever you're ready!`,
+        chips: ["Clear bag", "Suggest one more"]
       };
     }
 
-    // Remove from bag
+    if (/\b(add\s*(that|this|the|safe)?\s*bundle|add\s*all(\s*matches)?|add\s*both)\b/.test(lc) && memory.lastBundleIds.length) {
+      let count = 0;
+      memory.lastBundleIds.forEach(id => { if (api.byId(id)) { api.addToBag(id, 1); count++; } });
+      return {
+        thought: `Added remembered bundle (${count} items) to Enquiry Bag.`,
+        text: `Added all **${count}** items from my suggestion to your Enquiry Bag! Want me to open your bag for WhatsApp?`,
+        chips: ["Open bag", "Clear bag"]
+      };
+    }
+
     if (/\b(remove|delete|drop)\b/.test(lc)) {
-      const hits = findMatchingProducts(clean, tok, api);
-      const target = hits[0] || (memory.lastProductId ? api.byId(memory.lastProductId) : null);
+      const hits = findExplicitProducts(clean, tok, api);
+      const target = hits[0] || (memory.lastProductIds[0] ? api.byId(memory.lastProductIds[0]) : null);
       if (target) {
         const removed = api.removeFromBag(target.id);
         return {
-          text: removed ? `Removed ${target.name} from your Enquiry Bag.` : `${target.name} wasn't in your bag right now.`,
+          thought: `Executing action: remove ${target.name}.`,
+          text: removed ? `Removed **${target.name}** from your Enquiry Bag.` : `${target.name} wasn't in your bag right now.`,
           chips: ["My bag", "Explore products"]
         };
       }
     }
 
-    // Add to bag (supports follow-up "add it" using memory!)
     if (/\b(add|put|include)\b/.test(lc) && !/no added sugar|add water|additive/.test(lc)) {
       const qty = parseQty(clean);
-      let hits = findMatchingProducts(clean, tok, api);
-      if (!hits.length && /\b(it|that|this|one)\b/.test(lc) && memory.lastProductId) {
-        hits = [api.byId(memory.lastProductId)].filter(Boolean);
+      let hits = findExplicitProducts(clean, tok, api);
+      if (!hits.length && /\b(it|that|this|one)\b/.test(lc) && memory.lastProductIds[0]) {
+        hits = [api.byId(memory.lastProductIds[0])].filter(Boolean);
       }
       if (hits.length) {
         const target = hits[0];
         api.addToBag(target.id, qty);
-        memory.lastProductId = target.id;
+        memory.lastProductIds = [target.id];
+        const warn = !isSafeForUser(target) ? `\nHeads-up: you mentioned avoiding ${[...memory.avoidAllergens].join(", ")} earlier — check the pack label!` : "";
         return {
-          text: `Done! Added ${qty} × ${target.name} to your Enquiry Bag. Want me to open your bag or suggest a pairing?`,
+          thought: `Parsed qty=${qty}, product="${target.name}". Updated bag & remembered context.`,
+          text: `Done! Added **${qty} × ${target.name}** to your Enquiry Bag.${warn}`,
           cards: [target],
-          chips: ["Open bag", "What pairs with it?", "Any other snacks?"]
+          chips: ["Open bag", "What pairs with it?", "Compare with another"]
         };
       }
     }
 
-    // Filter & scroll commands
-    if (/(show|filter|scroll|go\s*to|jump\s*to|open)\b/.test(lc)) {
-      if (/breakfast|idli|dosa|cereal/.test(lc)) {
-        api.filterAndScroll("breakfast");
-        return { text: "Filtered the pantry to Breakfast & meals and scrolled you right there!", cards: api.getProducts().filter(p => p.category === "breakfast"), chips: ["Add 1 millet cereal", "What pairs with it?"] };
-      }
-      if (/snack|laddu|sweet/.test(lc)) {
-        api.filterAndScroll("snacks");
-        return { text: "Showing Wholesome snacks — both traditional almond laddus!", cards: api.getProducts().filter(p => p.category === "snacks"), chips: ["Which has dates?", "Add 1 curry leaf laddu"] };
-      }
-      if (/pantry|dal|salt|chutney/.test(lc)) {
-        api.filterAndScroll("pantry");
-        return { text: "Filtered to Pantry essentials!", cards: api.getProducts().filter(p => p.category === "pantry"), chips: ["Tell me about Semman dal", "Moringa salt uses"] };
-      }
-      if (/story|founder|hema/.test(lc)) { api.scrollTo("#story"); return { text: "Scrolled to S. Hemamalini's Founder Story.", chips: ["How do I order?"] }; }
-      if (/compass|quiz|match/.test(lc)) { api.scrollTo("#compass"); return { text: "Scrolled to the Taste Compass matcher!", chips: ["Recommend something"] }; }
-      if (/product|menu|all/.test(lc)) { api.filterAndScroll("all"); return { text: "Showing all 7 active AHARVANA products!", chips: ["Breakfast ideas", "Naturally sweet"] }; }
-      if (/card|contact|address|download/.test(lc)) { api.scrollTo("#contact"); return { text: "Scrolled to Orders, Contacts & the official AHARVANA Business Card.", chips: ["FSSAI & location"] }; }
+    // Filter / scroll commands
+    if (/(show|filter|scroll|go\s*to|jump\s*to)\b/.test(lc)) {
+      if (/breakfast|idli|dosa|cereal/.test(lc)) { api.filterAndScroll("breakfast"); return { thought: "Filtering catalogue to Breakfast & meals.", text: "Filtered to **Breakfast & meals** and scrolled you there!", cards: api.getProducts().filter(p => p.category === "breakfast"), chips: ["Compare them", "Add 1 millet cereal"] }; }
+      if (/snack|laddu|sweet/.test(lc)) { api.filterAndScroll("snacks"); return { thought: "Filtering catalogue to Wholesome snacks.", text: "Showing both traditional almond laddus!", cards: api.getProducts().filter(p => p.category === "snacks"), chips: ["Compare both laddus", "Add 1 curry leaf laddu"] }; }
+      if (/pantry|dal|salt|chutney/.test(lc)) { api.filterAndScroll("pantry"); return { thought: "Filtering catalogue to Pantry essentials.", text: "Filtered to **Pantry essentials**!", cards: api.getProducts().filter(p => p.category === "pantry"), chips: ["What is Semman?", "Moringa salt uses"] }; }
+      if (/story|founder|hema/.test(lc)) { api.scrollTo("#story"); return { thought: "Navigating to Founder Story.", text: "Scrolled straight to S. Hemamalini's story.", chips: ["How do I order?"] }; }
+      if (/compass|quiz|match/.test(lc)) { api.scrollTo("#compass"); return { thought: "Navigating to Taste Compass.", text: "Scrolled to the Taste Compass matcher!", chips: ["Plan my day"] }; }
+      if (/card|contact|address|download/.test(lc)) { api.scrollTo("#contact"); return { thought: "Navigating to Contact & Business Card.", text: "Scrolled to Orders, Contacts & the official Business Card.", chips: ["FSSAI & location"] }; }
+      if (/product|menu|all/.test(lc)) { api.filterAndScroll("all"); return { thought: "Showing full 7-product catalogue.", text: "Showing all 7 active AHARVANA products!", chips: ["Plan my day", "Compare snacks"] }; }
     }
 
-    // ---- 2. FOLLOW-UP CONTEXT QUESTIONS ("is it sweet?", "how do I make it?", "what pairs with it?") ----
-    const lastP = memory.lastProductId ? api.byId(memory.lastProductId) : null;
-    if (lastP && /\b(it|this|that)\b/.test(lc) && !findMatchingProducts(clean, tok, api).some(x => x.id !== lastP.id && tok.tokens.length > 1)) {
-      if (/pair|with|serve|go with|combo/.test(lc)) {
-        const pairMap = {
-          "idli-dosa-premix": "groundnut-chutney-premix",
-          "groundnut-chutney-premix": "idli-dosa-premix",
-          "multi-millet-cereal": "curry-almond-laddu",
-          "curry-almond-laddu": "sesame-almond-laddu",
-          "sesame-almond-laddu": "curry-almond-laddu",
-          "sprouted-toor-dal": "moringa-sea-salt",
-          "moringa-sea-salt": "sprouted-toor-dal"
+    // 2. SIDE-BY-SIDE COMPARISON ENGINE ("compare X vs Y", "difference between", "which is faster")
+    if (tok.concepts.has("compare") || /\bvs\b|faster|quicker|sweeter/.test(lc)) {
+      let pair = findExplicitProducts(clean, tok, api);
+      if (pair.length < 2 && /laddu|snack/.test(lc)) {
+        pair = [api.byId("curry-almond-laddu"), api.byId("sesame-almond-laddu")].filter(Boolean);
+      } else if (pair.length < 2 && /breakfast/.test(lc)) {
+        pair = [api.byId("multi-millet-cereal"), api.byId("idli-dosa-premix")].filter(Boolean);
+      } else if (pair.length < 2 && memory.lastProductIds.length >= 2) {
+        pair = memory.lastProductIds.slice(0, 2).map(api.byId).filter(Boolean);
+      } else if (pair.length === 1 && memory.lastProductIds[0] && memory.lastProductIds[0] !== pair[0].id) {
+        pair = [pair[0], api.byId(memory.lastProductIds[0])].filter(Boolean);
+      }
+      if (pair.length >= 2) {
+        const [a, b] = pair;
+        const ma = PRODUCT_META[a.id], mb = PRODUCT_META[b.id];
+        const faster = a.prepMins <= b.prepMins ? a : b;
+        memory.lastProductIds = [a.id, b.id];
+        memory.lastBundleIds = [a.id, b.id];
+        return {
+          thought: `Comparing prep time, flavour profile & ingredients: ${a.name} vs ${b.name}.`,
+          text: `**${a.name}** vs **${b.name}**\n• Prep: ${a.prep} vs ${b.prep}\n• Flavour: ${ma.sweet} vs ${mb.sweet}\n• Standout: ${a.badge} vs ${b.badge}\n\n**Quick verdict:** Pick **${faster.name}** if speed matters most — or grab both for variety!`,
+          cards: [a, b],
+          chips: ["Add both", `Add 1 ${a.name.split(" ")[0]}`, `Add 1 ${b.name.split(" ")[0]}`]
         };
-        const mate = api.byId(pairMap[lastP.id]);
-        if (mate) {
+      }
+    }
+
+    // 3. DAY PLAN / GOAL / STARTER BUNDLE REASONING
+    if (tok.concepts.has("plan") || /(starter|bundle|plan my|full day|balanced|what should i try|for my parents|for kids|busy)/.test(lc)) {
+      const bf = api.getProducts().find(p => p.category === "breakfast" && (memory.preferQuick ? p.prepMins <= 5 : true) && isSafeForUser(p)) || api.byId("multi-millet-cereal");
+      const sn = api.getProducts().find(p => p.category === "snacks" && isSafeForUser(p)) || api.byId("curry-almond-laddu");
+      const pt = api.getProducts().find(p => p.category === "pantry" && (bf?.id === "idli-dosa-premix" ? p.id === "groundnut-chutney-premix" : p.id === "sprouted-toor-dal") && isSafeForUser(p)) || api.byId("moringa-sea-salt");
+      const bundle = [bf, sn, pt].filter(Boolean);
+      memory.lastBundleIds = bundle.map(x => x.id);
+      memory.lastProductIds = [bundle[0]?.id];
+      const angle = /parent|elder|senior|family/.test(lc) ? "family-friendly, comforting"
+        : /kid|child|school/.test(lc) ? "kid-friendly, tiffin-ready"
+        : /busy|fast|quick/.test(lc) ? "minimal-prep, busy-day"
+        : "balanced whole-food";
+      return {
+        thought: `Assembled a ${angle} 3-item bundle (respecting ${memory.avoidAllergens.size ? "avoiding " + [...memory.avoidAllergens].join(", ") : "all categories"}).`,
+        text: `Here's a thoughtful **${angle} trio** from AHARVANA:\n• **Morning:** ${bf.name} (${bf.prep})\n• **Snack:** ${sn.name} (${PRODUCT_META[sn.id].sweet})\n• **Pantry:** ${pt.name} (${pt.badge})\n\nWant me to add this whole bundle to your Enquiry Bag?`,
+        cards: bundle,
+        chips: ["Add this bundle", "Compare breakfast", "How do I order?"]
+      };
+    }
+
+    // 4. FOLLOW-UP CONTEXT REASONING ("is it sweet?", "how do I make it?", "what pairs with it?", "tell me more")
+    const hasGlobalFactIntent = ["price", "order", "fssai", "location", "founder", "medical"].some(c => tok.concepts.has(c));
+    const lastP = memory.lastProductIds[0] ? api.byId(memory.lastProductIds[0]) : null;
+    if (!hasGlobalFactIntent && lastP && /\b(it|this|that|more|why|other one|else)\b/.test(lc) && !findExplicitProducts(clean, tok, api).some(x => x.id !== lastP.id)) {
+      const m = PRODUCT_META[lastP.id];
+      if (/other|else|different|another/.test(lc)) {
+        const alt = api.getProducts().find(p => p.category === lastP.category && p.id !== lastP.id) || api.byId(m.pair);
+        if (alt) {
+          memory.lastProductIds = [alt.id];
           return {
-            text: `${lastP.name} pairs brilliantly with ${mate.name}!`,
-            cards: [lastP, mate],
-            chips: [`Add 1 ${mate.name.split(" ")[0]}`, "Open bag"]
+            thought: `Finding another option in the same mood as ${lastP.name}.`,
+            text: `For a different take, check out **${alt.name}** — ${PRODUCT_META[alt.id].why}.`,
+            cards: [alt],
+            chips: ["Compare both", "Add it to bag"]
           };
         }
       }
-      if (/prep|make|cook|use|how/.test(lc)) {
+      if (/pair|with|serve|combo/.test(lc)) {
+        const mate = api.byId(m.pair);
+        if (mate) {
+          memory.lastBundleIds = [lastP.id, mate.id];
+          return {
+            thought: `Matched complementary flavour/meal pairing for ${lastP.name}.`,
+            text: `**${lastP.name}** pairs naturally with **${mate.name}** (${PRODUCT_META[mate.id].why}).`,
+            cards: [lastP, mate],
+            chips: ["Add both", "Open bag"]
+          };
+        }
+      }
+      if (/prep|make|cook|use|how|more/.test(lc)) {
         return {
-          text: `${lastP.name} (${lastP.prep}): ${lastP.desc}\nKey details: ${lastP.bullets.join(" • ")}. Ask us on WhatsApp for exact pack-specific instructions!`,
+          thought: `Recalling details for ${lastP.name}.`,
+          text: `**${lastP.name}** (${lastP.prep}): ${lastP.desc}\n• ${lastP.bullets.join("\n• ")}\nAsk us on WhatsApp for exact pack-specific instructions.`,
           cards: [lastP],
           chips: ["Add it to bag", "What pairs with it?"]
         };
       }
       if (/sweet|sugar|date/.test(lc)) {
-        const sweetMsg = lastP.id === "curry-almond-laddu"
-          ? "Yes, naturally sweetened with dates — no refined sugar!"
-          : lastP.id === "sesame-almond-laddu"
-          ? "It's a traditional nutty laddu snack — check the pack label or ask us on WhatsApp for the exact sweetener details."
-          : lastP.id === "multi-millet-cereal"
-          ? "It states \"no added sugar\" on our cereal label, with natural sweetness from dried fruits."
-          : "No — this is a savoury/pantry staple, not a sweet item.";
-        return { text: `${lastP.name}: ${sweetMsg}`, cards: [lastP], chips: ["Add it to bag", "Allergens"] };
-      }
-      if (/nut|almond|peanut|allerg/.test(lc)) {
-        return { text: `Check the pack label for full allergen info on ${lastP.name}. Its listed highlights: ${lastP.bullets.join(" • ")}.`, cards: [lastP], chips: ["How do I order?", "Add it to bag"] };
-      }
-    }
-
-    // ---- 3. KNOWLEDGE BASE / INTENT SCORING ----
-    let bestKB = null, bestScore = 0;
-    for (const entry of KB) {
-      let s = 0;
-      if (entry.regex && entry.regex.test(lc)) s += entry.score;
-      entry.concepts.forEach(c => { if (tok.concepts.has(c)) s += entry.score; });
-      if (s > bestScore) { bestScore = s; bestKB = entry; }
-    }
-
-    // Product hits
-    const prodHits = findMatchingProducts(clean, tok, api);
-    const strongProductAsk = prodHits.length > 0 && (
-      tok.concepts.has("breakfast") || tok.concepts.has("snack") || tok.concepts.has("sweet") ||
-      tok.concepts.has("millet") || tok.concepts.has("idli") || tok.concepts.has("curry") ||
-      tok.concepts.has("sesame") || tok.concepts.has("chutney") || tok.concepts.has("dal") ||
-      tok.concepts.has("salt") || tok.concepts.has("pair") ||
-      /tell me|what is|explain|describe|recommend|suggest|best|popular|which|show|list|all product/.test(lc)
-    );
-
-    // Strong factual intents always beat accidental product word matches
-    const factualIntent = bestKB && bestScore >= 3 && ["semman", "fssai_location", "founder", "medical", "allergens", "order_price", "kids_seniors", "natural_clean", "greet", "thanks", "bye", "who_vana", "passport"].includes(bestKB.id);
-    if (factualIntent && !tok.concepts.has("pair")) {
-      const out = bestKB.reply(tok, api);
-      if (bestKB.action) bestKB.action(api);
-      return out;
-    }
-
-    if (strongProductAsk && bestScore < 6) {
-      // Check pairing question
-      if (tok.concepts.has("pair") && prodHits.length >= 1) {
-        const p = prodHits[0];
-        memory.lastProductId = p.id;
         return {
-          text: `Here's ${p.name} (${p.badge} • ${p.prep}): ${p.desc}\nAsk us on WhatsApp for pack-specific prep & culinary tips!`,
-          cards: prodHits.slice(0, 2),
-          chips: ["Add it to bag", "Open bag", "How do I order?"]
+          thought: `Checking sweetness profile of ${lastP.name}.`,
+          text: `**${lastP.name}** is **${m.sweet}** — and remember, AHARVANA never uses refined sugar or flour!`,
+          cards: [lastP],
+          chips: ["Add it to bag", "Allergens"]
         };
       }
-      if (prodHits.length === 1) {
-        const p = prodHits[0];
-        memory.lastProductId = p.id;
-        return {
-          text: `**${p.name}** (${p.categoryLabel} • ${p.prep})\n${p.desc}\n• ${p.bullets.join("\n• ")}`,
-          cards: [p],
-          chips: ["Add it to bag", "What pairs with it?", "How do I order?"]
-        };
+      if (/nut|almond|peanut|allerg|safe/.test(lc)) {
+        const alText = m.allergens.length ? `Contains / involves: **${m.allergens.join(", ")}** (always double-check your pack label!).` : "No nuts listed in our headline highlights — still always verify the physical pack label for cross-contact & allergens.";
+        return { thought: `Checking allergen highlights for ${lastP.name}.`, text: `**${lastP.name}**: ${alText}`, cards: [lastP], chips: ["Add it to bag", "Other options"] };
       }
-      memory.lastProductId = prodHits[0].id;
-      const top = prodHits.slice(0, 3);
+    }
+
+    // 5. GREETINGS / THANKS / IDENTITY
+    if (/^(hi+|hello+|hey+|vanakkam|namaste|yo+|good\s*(morning|afternoon|evening)|sup)\b/.test(lc)) {
       return {
-        text: `Here are the best matches from AHARVANA (${top.map(x => x.name).join(", ")}):`,
+        thought: "Friendly greeting.",
+        text: pick([
+          "Vanakkam! I'm Vana — AHARVANA's on-device mini-AI. Tell me what you're craving, ask me to compare two dishes, mention any allergies, or say \"plan my day\"!",
+          "Hey! Ready to help you pick wholesome South Indian staples. Try asking \"compare both laddus\", \"I'm allergic to peanuts\", or \"add 2 millet cereal\"!"
+        ]),
+        chips: ["Plan my day", "Compare both laddus", "How do I order?"]
+      };
+    }
+    if (/^(thank|thanks|thx|tq|awesome|nice|cool|great|super|love it|ok|okay|got it)\b/.test(lc)) {
+      return { thought: "Acknowledging politely.", text: "Happy to help! Anything else you want to compare, add, or check?", chips: ["Open bag", "Plan my day", "FSSAI & location"] };
+    }
+    if (/^(bye|goodbye|see ya|cya)\b/.test(lc)) {
+      return { thought: "Wrapping up conversation.", text: "Take care and eat well! Your Enquiry Bag stays saved right here on your device.", chips: ["Open bag"] };
+    }
+    if (/\b(who are you|what are you|are you ai|how do you work|what can you do)\b/.test(lc)) {
+      return {
+        thought: "Explaining local reasoning engine.",
+        text: "I'm **Vana v2** — a private, on-device reasoning guide built right into AHARVANA's site (zero API calls, zero tracking). I handle:\n• Multi-clue reasoning (*\"quick healthy breakfast\"*)\n• Comparisons (*\"compare millet vs idli\"*)\n• Allergy & follow-up memory (*\"no peanuts\"*, *\"is it sweet?\"*)\n• Curated bundles (*\"plan my day\"*)\n• Live actions (*\"add 2 millet cereal\"*, *\"open bag\"*)",
+        chips: ["Plan my day", "Compare both laddus", "Add 1 millet cereal"]
+      };
+    }
+
+    // 6. INGREDIENT & CARE KNOWLEDGE
+    for (const qa of INGREDIENT_QA) {
+      if (qa.re.test(lc)) {
+        const prod = qa.prod ? api.byId(qa.prod) : null;
+        if (prod) memory.lastProductIds = [prod.id];
+        return {
+          thought: qa.thought,
+          text: qa.text,
+          cards: prod ? [prod] : [],
+          chips: prod ? ["Add it to bag", "What pairs with it?", "How do I order?"] : ["Explore products", "How do I order?"]
+        };
+      }
+    }
+
+    // 7. FACTUAL BUSINESS INTENTS (Multi-intent aware!)
+    const answers = [];
+    const thoughts = [];
+    if (tok.concepts.has("medical")) {
+      thoughts.push("medical disclaimer");
+      answers.push("**Health note:** AHARVANA products are everyday wholesome foods — **not** medical treatments for diabetes, heart conditions, or weight loss. Founder S. Hemamalini's personal experience inspired our minimally processed focus, so always consult your healthcare professional for medical advice.");
+    }
+    if (tok.concepts.has("fssai") || tok.concepts.has("location")) {
+      thoughts.push("FSSAI & Villupuram address");
+      answers.push(`**Verified details:** FSSAI Lic. No. **${api.brand.fssai}**\nAddress: ${api.brand.address}\nPhone / WhatsApp: ${api.brand.phones.join(" / ")}`);
+    }
+    if (tok.concepts.has("founder")) {
+      thoughts.push("founder story");
+      answers.push(`Founded by **${api.brand.founder}** (Founder & Proprietor) after losing her husband, mother, and father to diabetes and cardiac complications and receiving her own prediabetes diagnosis — turning personal loss into a mission for honest everyday South Indian food.`);
+    }
+    if (tok.concepts.has("order") || tok.concepts.has("price")) {
+      thoughts.push("WhatsApp ordering & live pricing");
+      answers.push(`**Ordering & pricing:** Because batches are farm-sourced, we confirm live prices, pack weights, and delivery options personally on WhatsApp or phone (${api.brand.phones.join(" / ")}). Add items to your Enquiry Bag and tap **Send enquiry on WhatsApp**!`);
+    }
+    if (tok.concepts.has("allergy") && answers.length === 0) {
+      thoughts.push("allergen overview");
+      answers.push("Several items contain **nuts and seeds** (almonds, groundnuts, sesame, flax). Always check the current physical pack label for complete ingredients and allergens — or tell me what to avoid (e.g. *\"I'm allergic to peanuts\"*) and I'll filter recommendations!");
+    }
+    if (tok.concepts.has("natural") && answers.length === 0) {
+      thoughts.push("4 ingredient commitments");
+      answers.push("Our 4 commitments: **100% all-natural**, **no refined sugar or flour** (dates used where sweetness belongs), **no artificial additives**, and **direct from local farmers**.");
+    }
+    if (tok.concepts.has("kids") && answers.length === 0) {
+      thoughts.push("family suitability");
+      answers.push("Yes — AHARVANA is made **\"From children to older adults — Tasty, yet healthy!\"** Families love Multi-Millet Cereal, No Rice Idli & Dosa Premix with Groundnut Chutney, and dates-sweetened Curry Leaf Laddus.");
+    }
+    if (tok.concepts.has("health") && answers.length === 0) {
+      thoughts.push("everyday wellbeing pillars");
+      answers.push("Across our range, ingredients naturally bring **plant protein, dietary fibre, healthy fats, everyday energy, micronutrients, naturally occurring antioxidants**, and support for a balanced metabolism. Check pack labels for exact values.");
+    }
+    if (tok.concepts.has("passport")) {
+      setTimeout(() => api.openPassport(), 240);
+      return { thought: "Opening Explorer Passport.", text: "Opening your Explorer Passport — all 4 milestones stay saved locally in your browser!", chips: ["Open bag"] };
+    }
+
+    if (answers.length) {
+      return {
+        thought: `Answered ${answers.length} question${answers.length > 1 ? "s" : ""}: ${thoughts.join(", ")}.`,
+        text: answers.join("\n\n"),
+        chips: ["Plan my day", "Open bag", "All products"]
+      };
+    }
+
+    // 8. CONSTRAINT-SCORED PRODUCT SEARCH (fallback smart reasoning!)
+    const ranked = scoreProducts(clean, tok, api).filter(x => x.score > 0 && x.safe);
+    if (ranked.length) {
+      const top = ranked.slice(0, ranked[0].score >= 5 ? 2 : 3).map(x => x.p);
+      memory.lastProductIds = top.map(x => x.id);
+      memory.lastBundleIds = top.map(x => x.id);
+      return {
+        thought: `Scored all 7 staples against "${tok.tokens.join(", ") || clean}" → top match: ${top[0].name}.`,
+        text: top.length === 1
+          ? `**${top[0].name}** (${top[0].badge} • ${top[0].prep})\n${top[0].desc}\n• ${top[0].bullets.join("\n• ")}`
+          : `Based on what you asked, these **${top.length} staples** fit best:`,
         cards: top,
-        chips: ["What pairs with it?", "How do I order?", "Allergens"]
+        chips: top.length > 1 ? ["Compare both", "Add all matches", "How do I order?"] : ["Add it to bag", "What pairs with it?", "How do I order?"]
       };
     }
 
-    if (/recommend|suggest|best|popular|favourite|favorite|what should|all product|list/.test(lc)) {
-      const picks = [api.byId("multi-millet-cereal"), api.byId("idli-dosa-premix"), api.byId("curry-almond-laddu")].filter(Boolean);
-      memory.lastProductId = picks[0]?.id;
-      return {
-        text: "Our top crowd-pleasing picks to start with are Multi-Millet Cereal (mornings), No Rice Idli & Dosa Premix (classic tiffin), and Curry Leaves & Almonds Laddu (dates-sweetened snack):",
-        cards: picks,
-        chips: ["Add 1 millet cereal", "All 7 products", "How do I order?"]
-      };
-    }
-
-    if (bestKB && bestScore >= 3) {
-      const out = bestKB.reply(tok, api);
-      if (bestKB.action) bestKB.action(api);
-      return out;
-    }
-
-    // Fallback: if any product matched even weakly, show it!
-    if (prodHits.length) {
-      memory.lastProductId = prodHits[0].id;
-      return {
-        text: `I think you're asking about ${prodHits.slice(0, 2).map(p => p.name).join(" or ")} — here's a quick look:`,
-        cards: prodHits.slice(0, 2),
-        chips: ["Add it to bag", "What pairs with it?", "How do I order?"]
-      };
-    }
-
-    // Smart clarifying fallback
+    // 9. Smart clarifying reply
     return {
-      text: "I didn't quite catch that — since I run 100% on-device with no external AI server, try asking about a product (millet, idli, laddu, chutney, dal, salt), ingredients/allergens, FSSAI & location, ordering, or commands like \"add 2 millet cereal\" or \"show breakfast\".",
-      chips: ["Recommend something", "How do I order?", "FSSAI & location", "Founder story"]
+      thought: "Low confidence — asking a focused follow-up.",
+      text: "I run 100% on-device so I'm best with AHARVANA foods & info. Try asking me to:\n• **\"plan my day\"** (builds a balanced 3-item bundle)\n• **\"compare millet vs idli\"**\n• **\"I'm allergic to peanuts\"**\n• **\"add 2 curry leaf laddu\"**\n• Or ask about **Semman**, **moringa**, **storage**, **FSSAI**, or **ordering**!",
+      chips: ["Plan my day", "Compare both laddus", "What is Semman?", "How do I order?"]
     };
   }
 
-  window.VanaAI = { generateReply, reset: () => { memory.lastProductId = null; memory.lastTopic = null; memory.turns = 0; } };
+  window.VanaAI = {
+    generateReply,
+    reset: () => {
+      memory.lastProductIds = [];
+      memory.lastBundleIds = [];
+      memory.avoidAllergens.clear();
+      memory.preferQuick = false;
+      memory.turns = 0;
+    }
+  };
 })();
