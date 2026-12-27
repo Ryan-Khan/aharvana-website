@@ -582,6 +582,89 @@ function renderProducts() {
   });
 }
 
+/* Flavour Stage Scroll-Linked Falling Ingredients (bespoke clean SVGs per dish) */
+const STAGE_INGREDIENTS = [
+  // 0: Millet / Muesli — toasted flakes, almonds, pumpkin seeds, millet grains
+  [
+    { x: "24%", y: "4%",  s: 28, rot: -24, dy: 96,  dx: 12,  spin: 85,  dur: 4.8, type: "flake" },
+    { x: "42%", y: "-2%", s: 32, rot: 18,  dy: 112, dx: -10, spin: -110, dur: 5.4, type: "almond" },
+    { x: "62%", y: "3%",  s: 24, rot: -12, dy: 102, dx: -14, spin: 95,  dur: 4.6, type: "seed" },
+    { x: "78%", y: "14%", s: 26, rot: 35,  dy: 90,  dx: -18, spin: 120, dur: 5.2, type: "flake" },
+    { x: "14%", y: "24%", s: 22, rot: -40, dy: 82,  dx: 16,  spin: -90, dur: 5.0, type: "seed" },
+    { x: "86%", y: "38%", s: 18, rot: 12,  dy: 76,  dx: -10, spin: 140, dur: 4.4, type: "grain" },
+    { x: "32%", y: "15%", s: 16, rot: 0,   dy: 118, dx: 8,   spin: 180, dur: 4.2, type: "grain" },
+    { x: "53%", y: "8%",  s: 15, rot: 45,  dy: 110, dx: -6,  spin: -150, dur: 4.9, type: "grain" },
+    { x: "70%", y: "20%", s: 26, rot: -16, dy: 88,  dx: -8,  spin: -75, dur: 5.6, type: "oat" }
+  ],
+  // 1: Idli & Dosa — soft rising steam wisps, dewy curry leaves, golden dosa crumbs
+  [
+    { x: "56%", y: "28%", s: 56, rot: 0,   dy: -34, dx: 8,   spin: 6,   dur: 4.1, type: "steam", cls: "steam" },
+    { x: "67%", y: "24%", s: 48, rot: 6,   dy: -40, dx: -6,  spin: -8,  dur: 4.8, type: "steam", cls: "steam" },
+    { x: "74%", y: "30%", s: 42, rot: -4,  dy: -32, dx: 10,  spin: 10,  dur: 3.9, type: "steam", cls: "steam" },
+    { x: "26%", y: "10%", s: 36, rot: -26, dy: 78,  dx: 16,  spin: 55,  dur: 5.2, type: "leaf" },
+    { x: "76%", y: "8%",  s: 32, rot: 28,  dy: 70,  dx: -16, spin: -65, dur: 5.6, type: "leaf" },
+    { x: "40%", y: "4%",  s: 26, rot: 14,  dy: 94,  dx: 8,   spin: 110, dur: 4.7, type: "crumb" },
+    { x: "16%", y: "34%", s: 20, rot: -18, dy: 64,  dx: 14,  spin: -95, dur: 5.0, type: "crumb" },
+    { x: "86%", y: "34%", s: 22, rot: 22,  dy: 68,  dx: -12, spin: 85,  dur: 4.5, type: "crumb" }
+  ],
+  // 2: Dates Laddu — glistening almond halves, flax & sesame seeds, curry leaves
+  [
+    { x: "28%", y: "6%",  s: 30, rot: -22, dy: 104, dx: 14,  spin: -95, dur: 5.1, type: "almond" },
+    { x: "70%", y: "4%",  s: 32, rot: 24,  dy: 108, dx: -14, spin: 105, dur: 4.9, type: "almond" },
+    { x: "48%", y: "-1%", s: 20, rot: 0,   dy: 118, dx: 6,   spin: 150, dur: 4.3, type: "flax" },
+    { x: "18%", y: "20%", s: 34, rot: -32, dy: 86,  dx: 18,  spin: 60,  dur: 5.5, type: "leaf" },
+    { x: "82%", y: "22%", s: 30, rot: 30,  dy: 84,  dx: -18, spin: -70, dur: 5.3, type: "leaf" },
+    { x: "38%", y: "14%", s: 16, rot: 30,  dy: 106, dx: 10,  spin: -170, dur: 4.5, type: "sesame" },
+    { x: "60%", y: "16%", s: 18, rot: -15, dy: 102, dx: -8,  spin: 165, dur: 4.6, type: "flax" },
+    { x: "86%", y: "42%", s: 15, rot: 10,  dy: 72,  dx: -10, spin: 140, dur: 4.8, type: "sesame" },
+    { x: "14%", y: "44%", s: 16, rot: -12, dy: 70,  dx: 12,  spin: -145, dur: 4.4, type: "flax" }
+  ]
+];
+
+function ingSvg(type) {
+  switch (type) {
+    case "flake":
+      return `<svg viewBox="0 0 36 36"><path d="M18 4c8 1 13 6 12 14-1 7-6 13-14 14-6 0-12-5-11-13C6 11 11 3 18 4Z" fill="#d9a156" stroke="#9e6426" stroke-width="1.2"/><circle cx="15" cy="14" r="1.6" fill="#f3cf90" opacity=".75"/><circle cx="22" cy="21" r="1.4" fill="#a86924" opacity=".6"/><circle cx="19" cy="11" r="1.1" fill="#a86924" opacity=".5"/></svg>`;
+    case "almond":
+      return `<svg viewBox="0 0 36 36"><path d="M18 3C11 10 8 18 9 25c1 5 5 8 9 8s8-3 9-8c1-7-2-15-9-22Z" fill="#bf7433" stroke="#7d4115" stroke-width="1.2"/><path d="M18 6c-3 6-4 14-3 22" stroke="#e4a86e" stroke-width="1.2" opacity=".65" fill="none"/><path d="M22 10c1 6 1 12-1 18" stroke="#8a4718" stroke-width="1" opacity=".55" fill="none"/></svg>`;
+    case "seed":
+      return `<svg viewBox="0 0 36 36"><path d="M18 5c7 4 10 11 8 18-1 5-4 8-8 9-4-1-7-4-8-9-2-7 1-14 8-18Z" fill="#5e8747" stroke="#365526" stroke-width="1.2"/><ellipse cx="15.5" cy="15" rx="2" ry="5" fill="#90ba75" opacity=".55"/></svg>`;
+    case "grain":
+      return `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" fill="#e6be75" stroke="#b38236" stroke-width="1.2"/><circle cx="9.8" cy="9.8" r="2.3" fill="#fff3d2" opacity=".75"/></svg>`;
+    case "oat":
+      return `<svg viewBox="0 0 36 36"><ellipse cx="18" cy="18" rx="9" ry="13" fill="#ead4ab" stroke="#b9935a" stroke-width="1.2"/><path d="M18 7v22" stroke="#b9935a" stroke-width="1.2" opacity=".7"/></svg>`;
+    case "leaf":
+      return `<svg viewBox="0 0 40 40"><path d="M8 32C6 18 16 7 34 6c1 17-9 27-26 26Z" fill="#3b7a3d" stroke="#1e4921" stroke-width="1.3"/><path d="M9 31C16 23 24 15 33 7" stroke="#7ec179" stroke-width="1.2" fill="none" opacity=".8"/></svg>`;
+    case "crumb":
+      return `<svg viewBox="0 0 28 28"><path d="M14 3l8 6-2 11-10 4-6-8 3-10 7-3Z" fill="#d99a44" stroke="#995f18" stroke-width="1.1"/><circle cx="12" cy="12" r="1.4" fill="#ffe1a8" opacity=".8"/></svg>`;
+    case "flax":
+      return `<svg viewBox="0 0 28 28"><path d="M14 4c5 3 8 8 6 14-1 4-3 6-6 7-3-1-5-3-6-7-2-6 1-11 6-14Z" fill="#6b3e21" stroke="#3c200e" stroke-width="1.1"/><ellipse cx="12" cy="12" rx="1.6" ry="3.8" fill="#ab7750" opacity=".65"/></svg>`;
+    case "sesame":
+      return `<svg viewBox="0 0 24 24"><path d="M12 4c4 3 6 7 4 12-1 3-2 4-4 5-2-1-3-2-4-5-2-5 0-9 4-12Z" fill="#f3e5c7" stroke="#b99e6e" stroke-width="1"/></svg>`;
+    case "steam":
+      return `<svg viewBox="0 0 48 64" fill="none"><path d="M24 60c-9-11 9-20 0-32s9-16 2-24" stroke="#ffffff" stroke-width="9" stroke-linecap="round" opacity=".78"/></svg>`;
+    default:
+      return "";
+  }
+}
+
+let stageIngNodes = [];
+function renderStageIngredients(idx) {
+  const wrap = $("#stageIngredients");
+  if (!wrap) return;
+  const list = STAGE_INGREDIENTS[idx] || [];
+  wrap.classList.add("swapping");
+  setTimeout(() => {
+    wrap.innerHTML = list.map((it, i) => `
+      <span class="ing-piece ${it.cls || ""}" style="--ix:${it.x};--iy:${it.y};--is:${it.s}px;--idur:${it.dur}s;--idelay:${(-i * 0.45).toFixed(2)}s;" data-dy="${it.dy}" data-dx="${it.dx}" data-rot="${it.rot}" data-spin="${it.spin}">
+        ${ingSvg(it.type)}
+      </span>
+    `).join("");
+    stageIngNodes = $$(".ing-piece", wrap);
+    wrap.classList.remove("swapping");
+  }, 190);
+}
+
 /* Flavour Stage Slider (smooth directional slide transition) */
 let stageSwapTimer = null;
 function setSlide(idx, dirOverride) {
@@ -604,6 +687,7 @@ function setSlide(idx, dirOverride) {
   img.classList.add(outCls);
   copy?.classList.add(copyCls);
   if (ghost) ghost.style.opacity = "0";
+  renderStageIngredients(currentSlide);
   stageSwapTimer = setTimeout(() => {
     if (ghost) ghost.textContent = s.ghost;
     if ($("#stageSlideNum")) $("#stageSlideNum").textContent = s.num;
@@ -1211,6 +1295,15 @@ function initMotion() {
             const rotZ = (localPhase - 0.5) * 7;
             const sc = 0.95 + wave * 0.065;
             stagePhoto.style.transform = `translate3d(${((0.5 - localPhase) * 18).toFixed(1)}px, ${((0.5 - stageP) * 22).toFixed(1)}px, 0) rotate(${rotZ.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+            // Drive falling / floating dish ingredients smoothly with scroll phase
+            stageIngNodes.forEach(node => {
+              const dy = Number(node.dataset.dy || 80) * localPhase;
+              const dx = Number(node.dataset.dx || 0) * localPhase;
+              const rot = Number(node.dataset.rot || 0) + Number(node.dataset.spin || 60) * localPhase;
+              const op = node.classList.contains("steam") ? 0.65 : Math.min(1, Math.sin(Math.max(0.05, Math.min(0.95, localPhase)) * Math.PI) * 1.25);
+              node.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`;
+              node.style.opacity = op.toFixed(3);
+            });
           }
         }
       } else if (sr.top < window.innerHeight + 140 && sr.bottom > -140) {
@@ -1359,6 +1452,7 @@ document.addEventListener("DOMContentLoaded", () => {
   applyTheme();
   renderProducts();
   renderMoments();
+  renderStageIngredients(0);
   renderCompass();
   renderFAQs();
   saveBag();

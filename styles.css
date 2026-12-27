@@ -638,6 +638,42 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 }
 
 .stage-visual { position: relative; display: grid; place-items: center; min-height: 320px; }
+.stage-ingredients {
+  position: absolute; inset: -36px -28px; pointer-events: none; z-index: 3; overflow: visible;
+  transition: opacity 0.35s var(--ease-lux);
+}
+.stage-ingredients.swapping { opacity: 0; }
+.ing-piece {
+  position: absolute; left: var(--ix, 50%); top: var(--iy, 10%);
+  width: var(--is, 28px); height: var(--is, 28px);
+  margin-left: calc(var(--is, 28px) * -0.5);
+  margin-top: calc(var(--is, 28px) * -0.5);
+  transform-origin: center;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 8px 14px rgba(42, 22, 8, 0.2));
+}
+.ing-piece svg {
+  display: block; width: 100%; height: 100%;
+  animation: ing-idle var(--idur, 5.2s) ease-in-out infinite alternate;
+  animation-delay: var(--idelay, 0s);
+}
+.ing-piece.steam {
+  filter: blur(5px); z-index: 4;
+}
+.ing-piece.steam svg {
+  animation: steam-rise var(--idur, 4.2s) ease-in-out infinite;
+  animation-delay: var(--idelay, 0s);
+}
+@keyframes ing-idle {
+  from { transform: translate3d(0, -4px, 0) rotate(-5deg); }
+  to { transform: translate3d(0, 5px, 0) rotate(6deg); }
+}
+@keyframes steam-rise {
+  0% { transform: translate3d(0, 14px, 0) scaleX(0.92); opacity: 0; }
+  35% { opacity: 0.62; }
+  75% { opacity: 0.38; }
+  100% { transform: translate3d(8px, -38px, 0) scaleX(1.22); opacity: 0; }
+}
 .stage-halo {
   position: absolute; width: min(440px, 78%); aspect-ratio: 1; border-radius: 50%;
   background: radial-gradient(circle, rgba(255, 253, 246, 0.72), rgba(215, 184, 110, 0.16) 52%, transparent 74%);
