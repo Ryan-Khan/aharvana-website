@@ -393,7 +393,7 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 }
 .poster-centerpiece img {
   width: 100%; height: auto; display: block;
-  filter: drop-shadow(0 30px 44px rgba(38, 22, 10, 0.28));
+  filter: drop-shadow(0 38px 58px rgba(32, 18, 8, 0.36)) drop-shadow(0 12px 20px rgba(32, 18, 8, 0.22)) contrast(1.03) saturate(1.06);
   transition: transform 0.55s cubic-bezier(.22,1.25,.36,1);
 }
 .poster-centerpiece:hover img { transform: scale(1.035) translateY(-6px); }
@@ -410,7 +410,7 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 }
 .poster-edge-left img {
   width: 100%; height: auto; display: block;
-  filter: drop-shadow(0 26px 40px rgba(42, 24, 12, 0.22));
+  filter: drop-shadow(0 32px 48px rgba(32, 18, 8, 0.30)) drop-shadow(0 10px 16px rgba(32, 18, 8, 0.18)) contrast(1.03) saturate(1.06);
   transition: transform 0.45s cubic-bezier(.22,1.2,.36,1);
 }
 .poster-edge-left:hover img { transform: scale(1.06) rotate(-4deg); }
@@ -423,7 +423,7 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 .poster-edge-btn { padding: 0; background: transparent; border: 0; width: 100%; cursor: pointer; display: block; }
 .poster-edge-btn img {
   width: 100%; height: auto; display: block;
-  filter: drop-shadow(0 26px 40px rgba(42, 24, 12, 0.22));
+  filter: drop-shadow(0 32px 48px rgba(32, 18, 8, 0.30)) drop-shadow(0 10px 16px rgba(32, 18, 8, 0.18)) contrast(1.03) saturate(1.06);
   transition: transform 0.45s cubic-bezier(.22,1.2,.36,1);
 }
 .poster-edge-btn:hover img { transform: scale(1.05) rotate(3deg); }
@@ -618,7 +618,7 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 }
 .stage-cutout-wrap img {
   width: 100%; height: auto; display: block;
-  filter: drop-shadow(0 32px 52px rgba(38, 22, 10, 0.28));
+  filter: drop-shadow(0 40px 62px rgba(30, 16, 6, 0.38)) drop-shadow(0 14px 22px rgba(30, 16, 6, 0.22)) contrast(1.03) saturate(1.07);
   transition: transform 0.78s var(--ease-lux), opacity 0.45s var(--ease-lux);
 }
 .stage-cutout-wrap img.slide-out-next { opacity: 0; transform: translate3d(-44px, 10px, 0) scale(0.92) rotate(-6deg); }
@@ -708,7 +708,8 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
   border-color: var(--accent);
   box-shadow: 0 28px 60px rgba(23, 58, 39, 0.2);
 }
-.moment-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform 0.6s cubic-bezier(.22,1,.36,1); }
+.moment-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; filter: contrast(1.03) saturate(1.05); transition: transform 0.6s cubic-bezier(.22,1,.36,1), filter 0.35s var(--ease-lux); }
+.moment-card:hover img { filter: contrast(1.06) saturate(1.1); }
 .moment-card:hover img, .moment-card.is-active img { transform: scale(1.055); }
 .moment-body { padding: 16px 18px 20px; }
 .moment-body span { font-size: 10px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: var(--green); }
@@ -891,8 +892,8 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 .live-bag-strip strong { display: block; font-family: var(--display); font-size: 15.5px; color: var(--brand-ink); }
 .live-bag-strip span { font-size: 12.5px; color: var(--muted); }
 .product-photo { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--surface-tint); cursor: pointer; }
-.product-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.65s cubic-bezier(.22,1,.36,1); }
-.product-card:hover .product-photo img { transform: scale(1.065); }
+.product-photo img { width: 100%; height: 100%; object-fit: cover; filter: contrast(1.03) saturate(1.05); transition: transform 0.65s cubic-bezier(.22,1,.36,1), filter 0.35s var(--ease-lux); }
+.product-card:hover .product-photo img { transform: scale(1.065); filter: contrast(1.06) saturate(1.1); }
 .product-badge {
   position: absolute; top: 12px; left: 12px; padding: 4px 10px; border-radius: 99px;
   font-size: 10px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
