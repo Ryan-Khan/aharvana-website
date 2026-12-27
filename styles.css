@@ -1299,8 +1299,37 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 }
 .signoff-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
 
-/* Language Toggle (EN | தமிழ்) */
-html.lang-ta body { font-family: "Noto Sans Tamil", var(--body); }
+/* Language Toggle (EN | தமிழ்) — native Tamil typography & ligature-safe spacing */
+html.lang-ta body,
+html.lang-ta h1, html.lang-ta h2, html.lang-ta h3, html.lang-ta h4,
+html.lang-ta .serif-accent, html.lang-ta .moments-accent,
+html.lang-ta .stage-super-title, html.lang-ta .stage-headline,
+html.lang-ta .moments-super-title, html.lang-ta .signoff-title,
+html.lang-ta .section-title, html.lang-ta .poster-tagline,
+html.lang-ta .eyebrow, html.lang-ta .btn, html.lang-ta button,
+html.lang-ta a, html.lang-ta p, html.lang-ta span, html.lang-ta small,
+html.lang-ta input, html.lang-ta select, html.lang-ta textarea {
+  font-family: "Noto Sans Tamil", "DM Sans", system-ui, sans-serif !important;
+  letter-spacing: 0 !important;
+}
+html.lang-ta .serif-accent,
+html.lang-ta .moments-accent { font-style: normal !important; }
+html.lang-ta .stage-super-title,
+html.lang-ta .moments-super-title,
+html.lang-ta .signoff-title,
+html.lang-ta .section-title,
+html.lang-ta .stage-headline {
+  line-height: 1.24 !important;
+  font-weight: 800;
+}
+html.lang-ta .moments-super-title { font-size: clamp(1.45rem, 2.75vw, 2.3rem) !important; }
+html.lang-ta .stage-super-title { font-size: clamp(1.55rem, 3vw, 2.55rem) !important; }
+html.lang-ta .signoff-title { font-size: clamp(2rem, 4.4vw, 3.6rem) !important; }
+html.lang-ta .poster-tagline strong { font-size: clamp(1.45rem, 2.4vw, 2.15rem) !important; line-height: 1.2 !important; }
+html.lang-ta .nav-links a { font-size: 12.5px; }
+html.lang-ta .moment-overlay h3 { font-size: 1rem; line-height: 1.28; }
+html.lang-ta .moments-caption-strip,
+html.lang-ta .eyebrow { text-transform: none !important; }
 .lang-toggle {
   display: inline-flex; align-items: center; gap: 2px; padding: 3px;
   border-radius: 99px; border: 1.5px solid var(--line); background: var(--cream);
@@ -1372,15 +1401,52 @@ html.lang-ta body { font-family: "Noto Sans Tamil", var(--body); }
 .origin-pills button:hover { border-color: var(--primary); transform: translateY(-1px); }
 .origin-pills button.active { background: var(--primary); color: #fffdf7; border-color: var(--primary); }
 .origins-map-wrap { display: grid; place-items: center; }
-.tn-map-svg { width: min(370px, 92%); height: auto; filter: drop-shadow(0 24px 40px rgba(23, 58, 39, 0.12)); }
+.tn-map-frame {
+  position: relative; width: min(440px, 100%); padding: 20px 18px 16px;
+  border-radius: 30px;
+  background: linear-gradient(155deg, #fbf7ee 0%, #f1ead8 100%);
+  border: 1.5px solid color-mix(in srgb, var(--primary) 16%, transparent);
+  box-shadow: 0 28px 60px rgba(23, 58, 39, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+.map-frame-tag {
+  position: absolute; top: 16px; left: 20px; z-index: 2;
+  font-size: 9.5px; font-weight: 800; letter-spacing: 0.16em; color: var(--primary); opacity: 0.72;
+}
+.map-frame-coords {
+  position: absolute; top: 16px; right: 20px; z-index: 2;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9.5px; font-weight: 700;
+  color: #9e4722; opacity: 0.75;
+}
+.tn-map-svg { width: 100%; height: auto; display: block; margin-top: 8px; }
+.tn-route {
+  fill: none; stroke: #173a27; stroke-width: 1.4; stroke-dasharray: 4 6; opacity: 0.24;
+  transition: stroke 0.35s var(--ease-lux), opacity 0.35s var(--ease-lux), stroke-width 0.35s var(--ease-lux);
+}
+.tn-route.active {
+  stroke: #9e4722; stroke-width: 2.2; opacity: 0.92;
+  animation: route-dash 14s linear infinite;
+}
+@keyframes route-dash { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -120; } }
 .tn-pin { cursor: pointer; outline: none; }
-.tn-pin .pin-pulse { fill: rgba(158, 71, 34, 0.18); transition: transform 0.3s var(--ease-spring), fill 0.25s ease; transform-box: fill-box; transform-origin: center; }
-.tn-pin .pin-dot { fill: var(--primary); stroke: #fffdf7; stroke-width: 2; transition: fill 0.25s ease, r 0.25s ease; }
+.tn-pin .pin-pulse { fill: rgba(158, 71, 34, 0.16); transition: transform 0.35s var(--ease-spring), fill 0.28s ease; transform-box: fill-box; transform-origin: center; }
+.tn-pin .pin-dot { fill: var(--primary); stroke: #fffdf7; stroke-width: 2.4; transition: fill 0.25s ease, transform 0.28s var(--ease-spring); transform-box: fill-box; transform-origin: center; }
+.tn-pin:hover .pin-dot { transform: scale(1.22); }
 .tn-pin.is-hq .pin-dot { fill: #9e4722; }
-.tn-pin.active .pin-dot { fill: #9e4722; }
-.tn-pin.active .pin-pulse { fill: rgba(158, 71, 34, 0.32); transform: scale(1.25); }
-.tn-pin .pin-label { font-family: var(--display); font-size: 11px; font-weight: 800; fill: var(--primary); }
+.tn-pin.is-hq .pin-pulse { animation: pin-breathe 2.8s ease-in-out infinite; }
+@keyframes pin-breathe { 0%, 100% { transform: scale(1); opacity: 0.75; } 50% { transform: scale(1.45); opacity: 0.3; } }
+.tn-pin.active .pin-dot { fill: #9e4722; transform: scale(1.26); }
+.tn-pin.active .pin-pulse { fill: rgba(158, 71, 34, 0.3); transform: scale(1.42); }
+.tn-pin .pin-label { font-family: var(--display); font-size: 11px; font-weight: 800; fill: var(--primary); paint-order: stroke; stroke: #fbf7ee; stroke-width: 4px; stroke-linejoin: round; }
 .tn-pin.active .pin-label { fill: #9e4722; }
+.map-legend {
+  display: flex; justify-content: center; gap: 18px; margin-top: 8px; padding-top: 10px;
+  border-top: 1px dashed color-mix(in srgb, var(--primary) 16%, transparent);
+  font-size: 10.5px; font-weight: 700; color: var(--muted);
+}
+.map-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.map-legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.map-legend .lg-hq { background: #9e4722; box-shadow: 0 0 0 3px rgba(158, 71, 34, 0.18); }
+.map-legend .lg-ing { background: var(--primary); box-shadow: 0 0 0 3px rgba(23, 58, 39, 0.14); }
 
 /* 10c. Gifting & Bulk Order Builder */
 .bulk-section { padding: 76px 0; background: var(--cream); }

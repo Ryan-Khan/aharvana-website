@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,700;1,9..144,800&family=Noto+Sans+Tamil:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=15" />
+  <link rel="stylesheet" href="styles.css?v=16" />
 </head>
 <body>
   <!-- Subtle tactile print grain overlay -->
@@ -585,19 +585,67 @@
         </div>
 
         <div class="origins-map-wrap reveal">
-          <svg class="tn-map-svg" viewBox="0 0 380 460" role="img" aria-label="Stylized map of Tamil Nadu highlighting Villupuram and craft ingredients">
-            <defs>
-              <linearGradient id="tnFill" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#e5eed9"/>
-                <stop offset="100%" stop-color="#f4ebd6"/>
-              </linearGradient>
-            </defs>
-            <path class="tn-shape" d="M214 26 L262 34 L290 62 L278 106 L252 132 L262 174 L248 214 L256 248 L224 278 L210 318 L188 352 L176 392 L152 426 L128 432 L114 402 L120 364 L106 330 L82 296 L72 252 L88 214 L68 176 L86 138 L126 110 L158 76 L186 42 Z" fill="url(#tnFill)" stroke="#173a27" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M188 62 C214 82 238 118 228 168 C218 214 198 258 172 308" stroke="#173a27" stroke-width="1" stroke-dasharray="4 8" opacity="0.22" fill="none"/>
-            <circle cx="222" cy="148" r="34" fill="none" stroke="#9e4722" stroke-width="1.2" stroke-dasharray="3 6" opacity="0.45"/>
-            <circle cx="222" cy="148" r="56" fill="none" stroke="#173a27" stroke-width="0.9" opacity="0.18"/>
-            <g id="originPins"></g>
-          </svg>
+          <div class="tn-map-frame">
+            <span class="map-frame-tag">TAMIL NADU &middot; INDIA</span>
+            <span class="map-frame-coords">11.94&deg;N &nbsp;79.49&deg;E</span>
+            <svg class="tn-map-svg" viewBox="0 0 420 500" role="img" aria-label="Editorial map of Tamil Nadu highlighting Villupuram HQ and craft ingredients">
+              <defs>
+                <linearGradient id="tnLand" x1="0" y1="0" x2="0.8" y2="1">
+                  <stop offset="0%" stop-color="#dfecd4"/>
+                  <stop offset="55%" stop-color="#ecf2df"/>
+                  <stop offset="100%" stop-color="#f6ebd3"/>
+                </linearGradient>
+                <linearGradient id="tnSea" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="rgba(23,58,39,0.03)"/>
+                  <stop offset="100%" stop-color="rgba(23,58,39,0.08)"/>
+                </linearGradient>
+                <filter id="tnShadow" x="-15%" y="-15%" width="130%" height="130%">
+                  <feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#173a27" flood-opacity="0.14"/>
+                </filter>
+              </defs>
+              <!-- Faint atlas graticule grid -->
+              <g stroke="#173a27" stroke-width="0.6" opacity="0.08">
+                <line x1="0" y1="90" x2="420" y2="90"/>
+                <line x1="0" y1="185" x2="420" y2="185"/>
+                <line x1="0" y1="280" x2="420" y2="280"/>
+                <line x1="0" y1="375" x2="420" y2="375"/>
+                <line x1="95" y1="0" x2="95" y2="500"/>
+                <line x1="205" y1="0" x2="205" y2="500"/>
+                <line x1="315" y1="0" x2="315" y2="500"/>
+              </g>
+              <!-- Bay of Bengal gentle coastal ripple lines -->
+              <g stroke="#173a27" stroke-width="1" fill="none" opacity="0.12" stroke-linecap="round">
+                <path d="M322 108 C338 114, 344 128, 336 142"/>
+                <path d="M336 168 C354 176, 356 196, 344 212"/>
+                <path d="M308 268 C326 276, 326 298, 310 314"/>
+                <path d="M276 352 C292 362, 290 382, 272 396"/>
+              </g>
+              <!-- Stylized sea watermark label -->
+              <text x="348" y="250" font-family="DM Sans, sans-serif" font-size="9" font-weight="700" letter-spacing="3.5" fill="#173a27" opacity="0.24" transform="rotate(78 348 250)">BAY OF BENGAL</text>
+              <!-- Clean detailed Tamil Nadu silhouette -->
+              <path class="tn-shape" filter="url(#tnShadow)" d="M244 26 C262 28, 286 30, 300 42 C308 50, 304 68, 296 86 C290 100, 286 116, 288 134 C290 154, 284 172, 278 190 C272 206, 272 224, 282 238 C288 248, 280 260, 266 266 C254 270, 244 282, 240 298 C236 314, 248 326, 246 336 C244 344, 232 346, 224 352 C214 360, 206 376, 198 394 C188 416, 174 442, 160 458 C154 464, 146 462, 142 452 C136 436, 134 416, 132 398 C130 378, 122 362, 114 346 C104 328, 92 310, 86 288 C80 266, 94 246, 102 228 C110 210, 102 190, 92 174 C82 158, 90 140, 106 128 C122 116, 142 108, 156 96 C170 84, 176 66, 192 52 C206 40, 226 24, 244 26 Z" fill="url(#tnLand)" stroke="#173a27" stroke-width="2" stroke-linejoin="round"/>
+              <!-- Western Ghats subtle mountain ridge hatch -->
+              <path d="M126 150 C118 186, 118 228, 108 266 C100 302, 120 342, 136 382 C142 398, 148 418, 150 434" stroke="#173a27" stroke-width="1.2" stroke-dasharray="3 6" opacity="0.28" fill="none"/>
+              <!-- Subtle decorative concentric radar rings around Villupuram HQ -->
+              <circle cx="256" cy="146" r="24" fill="none" stroke="#9e4722" stroke-width="1.2" opacity="0.38"/>
+              <circle cx="256" cy="146" r="46" fill="none" stroke="#9e4722" stroke-width="1" stroke-dasharray="4 6" opacity="0.32"/>
+              <circle cx="256" cy="146" r="74" fill="none" stroke="#173a27" stroke-width="0.9" opacity="0.14"/>
+              <!-- Minimalist compass rose (bottom-left) -->
+              <g transform="translate(56 430)" opacity="0.55">
+                <circle cx="0" cy="0" r="20" fill="none" stroke="#173a27" stroke-width="0.9"/>
+                <path d="M0 -18 L4 0 L0 18 L-4 0 Z" fill="#173a27"/>
+                <path d="M-18 0 L0 -3 L18 0 L0 3 Z" fill="#9e4722" opacity="0.7"/>
+                <text x="0" y="-24" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="8.5" font-weight="800" fill="#173a27">N</text>
+              </g>
+              <!-- Dynamic curved supply arcs drawn by extras.js -->
+              <g id="originRoutes"></g>
+              <g id="originPins"></g>
+            </svg>
+            <div class="map-legend">
+              <span><i class="lg-hq"></i>HQ &amp; Kitchen</span>
+              <span><i class="lg-ing"></i>Ingredient craft</span>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -905,7 +953,7 @@
   <div class="print-catalogue-sheet" id="printCatalogue" aria-hidden="true"></div>
 
   <script src="vana-ai.js?v=7"></script>
-  <script src="app.js?v=15"></script>
-  <script src="extras.js?v=15"></script>
+  <script src="app.js?v=16"></script>
+  <script src="extras.js?v=16"></script>
 </body>
 </html>
