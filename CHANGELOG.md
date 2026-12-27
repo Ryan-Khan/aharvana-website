@@ -1,0 +1,75 @@
+# Changelog
+
+All notable versions of the **AHARVANA** website redesign (`Ryan-Khan/aharvana-website`) are documented here chronologically and published as tagged **GitHub Releases**.
+
+Live site: https://ryan-khan.github.io/aharvana-website/  
+Fullscreen map demo: https://ryan-khan.github.io/aharvana-website/map-demo.html
+
+---
+
+## [v1.11.0] — 2026-12-27 (`299d312`)
+### Card-to-Fullscreen India → Tamil Nadu Zoom & Button-Only Vana
+- **3-Act Fullscreen Scroll-Zoom Atlas (`#origins`)** — Starts with the real open-source India map framed in a right-side rounded portal card, smoothly expands edge-to-edge (`100vw × 100vh`) as you scroll, dives exponentially into standalone Tamil Nadu (dissolving all other 34 states & UTs), reveals 37 real district borders, and fades in the 6 GPS-projected craft pins only once landed (`299d312`).
+- **Streamlined Taste Compass & Vana** — Removed the `"Or type a quick clue"` text box from `#compass`, removed Vana's free-text input (`#vanaForm`), and replaced it with a crisp 2×2 interactive quick-action button dock (`Plan my day`, `Compare laddus`, `How to order`, `Enquiry bag →`) (`3f1d287`).
+
+## [v1.10.0] — 2026-12-27 (`45fda87`)
+### Open-Source India TopoJSON Atlas, Standalone TN Dissolve & Map Demo
+- **Real Open-Source Cartography** — Replaced hand-drawn map shapes with official-boundary TopoJSON (`udit-001/india-maps-data`, **35 states & UTs**, **37 Tamil Nadu districts**, **no Sri Lanka**), locked pins to real GPS coordinates, and delayed pin/route reveal until zoom completes (`13d1459`).
+- **Standalone Tamil Nadu Dissolve** — Separated Tamil Nadu from neighboring states so all other 34 states smoothly fade away into coastal mist while Tamil Nadu stays elevated over an emerald halo (`90c2ba7`).
+- **Standalone Fullscreen Demo** — Added [`map-demo.html`](map-demo.html), a dedicated `100vw × 100vh` scroll-zoom demo with altitude telemetry and floating pin dock (`45fda87`).
+- **Cursor Polish** — Fixed inline opacity so the small center cursor dot disappears completely when the **`VIEW`** photo circle appears (`459cb4c`).
+
+## [v1.9.0] — 2026-12-27 (`32c9654`)
+### 808 KB WebP Optimization, Fast Preloads & Real Ingredient Cutouts
+- **WebP Conversion & Image Decode Retention** — Converted all 11 product/hero photos to crisp WebP (`8.2×` smaller) and decoded images in memory before lifting the preloader (`cc56daf`).
+- **16.8× Lighter Payload & Snappy Boot** — Right-sized WebPs to **808 KB total**, removed an unused 2.2 MB hero image, added high-priority `<link rel="preload">` tags for hero cutouts, and tuned preloader timings (`4a85bd4`).
+- **Photographic Ingredient Cutouts** — Replaced flat vector SVG floating icons around `#flavour-stage` with 8 real studio-lit photographic cutouts (millet flakes, almonds, curry leaves, broken laddu half; **39 KB total**) (`32c9654`).
+
+## [v1.8.0] — 2026-12-27 (`c5909cd`)
+### Organic Web Audio Soundscape, Branded Preloader & Craft Atlas
+- **Organic Web Audio UI Soundscape (`sounds.js`)** — Added synthesized tactile hover ticks, wood clicks, ceramic add chimes, drawer pops, bamboo tab detents, language bell swaps, Vana reply chimes, and a header mute toggle (`f18503e`).
+- **Branded Preloader Curtain (`loader.js`)** — Real-asset loader curtain showing the botanical emblem, rotating ring, progress bar, and percentage until images and fonts finish loading (`f45abc7`).
+- **Large Animated Craft Atlas** — Upgraded `#origins` into a larger animated Tamil Nadu editorial atlas with pulsing Villupuram radar rings, flowing route beads, and geographic context (`c5909cd`).
+
+## [v1.7.0] — 2026-12-27 (`1734538`)
+### Full Tamil Localization, Display Typography & Smooth Language Switch
+- **Flavour Stage Height Lock & Shadow Cleanup** — Locked dish heights so `03 | 03 Dates Laddu` never clips the bottom bar and stripped pale/grey baked studio contact shadow discs beneath dosa and laddu cutouts (`a8fab33`, `be05854`).
+- **End-to-End Tamil Mode** — Paired **Anek Tamil** (display), **Noto Serif Tamil** (editorial accents), and **Noto Sans Tamil** (body) to eliminate all tofu glyph boxes and translate the full site end-to-end (`517427f`, `e3c5aab`).
+- **Sliding Pill Language Toggle** — Added a spring-animated sliding pill knob and smooth crossfade/lift transition for `EN ↔ தமிழ்` (`1734538`).
+
+## [v1.6.0] — 2026-12-27 (`ea960d9`)
+### Starter Bundles, Bulk Builder, Origins Map, Print Catalogue & EN/Tamil Toggle
+- Added `extras.js` with curated **Starter Bundles** (`#bundles`), interactive **Gifting & Bulk Order Builder** (`#bulk`), initial **Tamil Nadu Origins Map** (`#origins`), 3-step **Prep Strip** inside Quick-Look modals, **Print / Save PDF Catalogue**, initial **`EN | தமிழ்` toggle**, and brand favicon (`ea960d9`).
+
+## [v1.5.0] — 2026-12-27 (`e348d03`)
+### Monochrome Slide Moods, Fanned Arc Menu & Falling Ingredients
+- **Monochrome Slide Themes & Closing Manifesto** — Added per-slide mood palettes (`peach`, `sage`, `ivory`) on `#flavour-stage`, full-bleed fanned portrait arc on `#craft-moments`, and the closing `#signoff` manifesto band (*"Eat clean. Stay steady. Feel rooted."*) (`a0d80d3`).
+- **Scroll-Linked Ingredient Motion** — Added falling/floating ingredient animations linked to scroll across the Millet, Dosa, and Laddu slides (`e348d03`).
+
+## [v1.4.0] — 2026-12-27 (`8259014`)
+### Fresh Studio Photography & Scroll-Locked Flavour Stage
+- Remastered product photos & hero cutouts for sharper visuals (`7a6b61e`).
+- **Scroll-Locked Slide Order** — Disabled desktop auto-advance timer so `#flavour-stage` never jumps ahead to `03 | 03 Dates Laddu` before scrolling in (`f9fd843`).
+- **8 Fresh Studio Photographs** — Generated brand-new hero cutouts (floating Multi-Millet Cereal, steaming Idli & Dosa, broken-half Curry Leaf Laddu) and 5 sunlit sandstone & linen product cards (`2f6404c`).
+- Cleaned pale cutout edges and lifted the left hero dish clear of the tagline (`8259014`).
+
+## [v1.3.0] — 2026-12-27 (`8b899fc`)
+### Global Circle Cursor, Upgraded WhatsApp Bag & Sticky Flavour Stage
+- Replaced native desktop pointer with a global custom circle cursor (`.cursor-follower` + click-shrink) and upgraded WhatsApp enquiry messages with `AHV-XXXX` reference ID, Indian date, order type, and preferred reply window (`ee7ae6c`).
+- Converted `#flavour-stage` into a sticky scroll-driven showcase with upgraded ambient aurora BG, circular `Pure Match` badge, and tabbed Ask Vana question picker (`dc9ca7c`).
+- Restored balanced container gutters inside `#flavour-stage` (`903108f`).
+- Slowed scroll-driven runways and lerps for calmer, silkier pacing (`8b899fc`).
+
+## [v1.2.0] — 2026-12-27 (`453f524`)
+### Sticky Scroll Gallery, Smooth Motion Engine & Vana v2
+- Polished motion engine, card UX, founder story quote, and craft timeline (`f38b323`).
+- Converted **Craft Moments** into a sticky vertical-to-horizontal scroll-driven dish gallery (`c0daf83`).
+- Unified transitions site-wide and upgraded **Vana** to v2 client-side reasoning with multi-turn context (`453f524`).
+
+## [v1.1.0] — 2026-12-26 (`685fcb9`)
+### Bespoke Hero Cutouts, Ambient BG & Pure Heritage Forest Identity
+- Upgraded hero and Flavour Stage with bespoke isolated studio cutouts, live ambient background, kinetic scroll motion, and pure **Heritage Forest** identity (`685fcb9`).
+
+## [v1.0.0] — 2026-12-26 (`5450003`)
+### Initial Release — AHARVANA Website Redesign
+- First complete responsive editorial storefront for **AHARVANA** (Villupuram, Tamil Nadu, FSSAI Lic. No. `22425374000354`), featuring official logo assets, downloadable business card, 7-product filterable catalogue, Taste Compass matcher, WhatsApp enquiry bag, Journey Passport, FAQ accordion, and initial Vana guide (`5450003`).

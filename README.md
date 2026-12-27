@@ -1,7 +1,11 @@
 # AHARVANA — Web Redesign (First Client Project)
 
 > **Wholesome food. Rooted in tradition.**  
-> A modern, interactive website redesign built for **AHARVANA**, a South Indian whole-foods brand based in **Villupuram, Tamil Nadu, India** (*FSSAI Lic. No. 22425374000354*).
+> A modern, interactive, zero-dependency website redesign built for **AHARVANA**, a South Indian whole-foods brand based in **Villupuram, Tamil Nadu, India** (*FSSAI Lic. No. 22425374000354*).
+
+- **Live Website (GitHub Pages):** https://ryan-khan.github.io/aharvana-website/
+- **Fullscreen Map Demo:** https://ryan-khan.github.io/aharvana-website/map-demo.html
+- **Full Version History:** [CHANGELOG.md](CHANGELOG.md) & [GitHub Releases](https://github.com/Ryan-Khan/aharvana-website/releases) (`v1.0.0` → `v1.11.0`)
 
 This is my **first client website project** — transforming a static enquiry brochure into an expressive, responsive, editorial storefront experience while keeping every product fact, brand mark, contact detail, and ordering workflow authentic to the business.
 
@@ -9,32 +13,30 @@ This is my **first client website project** — transforming a static enquiry br
 
 ## ✨ Highlights & Features
 
-- **Authentic Brand Identity**
-  - Uses AHARVANA's **original botanical tree emblem, serif wordmark, real product photography, and official downloadable business card**.
-  - Features founder **S. Hemamalini's** story, the 4 natural ingredient commitments, all 7 everyday wellbeing pillars, honest allergen/label notes, and Villupuram contact details.
+- **Authentic Brand Identity (Heritage Forest)**
+  - Uses AHARVANA's **original botanical tree emblem, serif wordmark, and official downloadable business card**.
+  - Warm cream, deep forest green, terracotta brown & antique gold palette anchored directly to the brand card.
+  - Features founder **S. Hemamalini's** story, 4 ingredient commitments, 7 everyday wellbeing pillars, honest allergen/label notes, and Villupuram contact details.
 
-- **Signature AHARVANA Identity (Heritage Forest)**
-  - Cohesive warm cream, deep forest green, terracotta brown & antique gold palette anchored directly to AHARVANA's brand card.
+- **60fps Scroll Choreography & Visual Craft (Zero Dependencies)**
+  - **Poster Hero** — Bespoke studio cutouts (Multi-Millet Cereal centerpiece, Curry Leaf & Almond Laddus left, crispy Dosa & fluffy Idli right) overlapping a bold **`PURE.`** wordmark with scroll parallax and rotating gold FSSAI stamp.
+  - **Scroll-Driven Flavour Stage** — Sticky monochrome mood themes (`peach`, `sage`, `ivory`), strictly scroll-locked progression, and 8 real studio-lit photographic floating ingredient cutouts (`39 KB` total).
+  - **Craft Moments Gallery** — Sticky vertical-to-horizontal fanned portrait arc with a curved golden horizon line.
+  - **Cinematic India → Tamil Nadu Atlas (`#origins` & `map-demo.html`)** — Built from real open-source TopoJSON (`udit-001/india-maps-data`, **35 states & UTs**, **37 Tamil Nadu districts**, **zero Sri Lanka**). Smoothly expands from a framed card to **`100vw × 100vh`**, dissolves all other 34 states away into coastal mist, reveals district borders, and locks 6 GPS-accurate interactive pins & animated supply routes only once landed.
+  - **Custom Circle Desktop Cursor**, kinetic scroll-velocity marquee, staggered `clip-path` reveals, top progress bar, circular back-to-top ring, and full `prefers-reduced-motion` support.
 
-- **Rich 60fps Scroll & Motion System (Zero Dependencies)**
-  - Full-bleed centered poster hero featuring **bespoke isolated studio food renders** (terracotta Multi-Millet Cereal centerpiece, Curry Leaf & Almond Laddus left edge, crispy Dosa & fluffy Idli right edge) overlapping a massive **`PURE.`** wordmark with scroll-exit parallax and spinning gold FSSAI stamp.
-  - Sticky top scroll-progress bar & bottom-left circular SVG *Back to top* ring.
-  - **Flavour Stage** — 3-slide mood switcher with horizontal ghost-word drift and 3D perspective spotlight.
-  - **Craft Moments** — draggable curved photo arc with live parabolic card geometry.
-  - **Kinetic Marquee Ribbon** that reacts to scroll velocity.
-  - Staggered curtain `clip-path` photo reveals, subtle 3D card tilt on desktop hover, orbital founder emblem ring, and custom desktop `VIEW` cursor.
-  - Full `@media (prefers-reduced-motion: reduce)` accessibility support.
+- **Bilingual `EN ↔ தமிழ்` Switch & Audio Polish**
+  - Complete end-to-end Tamil localization paired with **Anek Tamil** (display), **Noto Serif Tamil** (editorial accents), and **Noto Sans Tamil** (body) plus a spring sliding-pill toggle with crossfade/lift transitions.
+  - **Organic Web Audio Soundscape (`sounds.js`)** — Synthesized clicks, ceramic add chimes, bamboo tab detents, language bell swaps, and a mute toggle.
+  - **Snappy Branded Preloader (`loader.js`)** — Waits for critical fonts and decoded **808 KB** WebP assets before lifting the curtain.
 
-- **Interactive Discovery & Real WhatsApp Ordering**
-  - **Taste Compass** — 3-step product matcher plus keyword clue search.
-  - **Filterable Pantry Catalogue** — all 7 active staples + *More products coming soon*, sorting, global quick search, and spring-bounce circular **Quick-Look** modals.
-  - **WhatsApp Enquiry Bag** — multi-item quantity list, contact number selector (`+91 73959 93690` / `+91 93605 74386`), optional name/city/notes, live message preview, copy-to-clipboard, and one-click pre-filled `wa.me` launch (honestly reflecting live pricing & pack-weight confirmation instead of inventing fake prices).
-  - **Journey Passport** — optional `localStorage` milestone tracker with confetti celebrations.
-  - **FAQ Accordion** & **Mobile Sticky Call / WhatsApp / Bag bar**.
-
-- **Vana — On-Device Mini-AI Guide (`vana-ai.js`)**
-  - Runs 100% client-side with zero API keys, zero network requests, and instant offline replies.
-  - Includes **Levenshtein typo tolerance**, synonym expansion, weighted intent scoring, **multi-turn follow-up memory** (e.g. *"add 2 milet cereel"* → *"is it sweet?"*), inline clickable product cards (`View` / `+ Add`), and live site actions (add/remove/clear bag, open bag, filter sections).
+- **Guided Discovery & Real WhatsApp Ordering**
+  - **Taste Compass** — Clean 3-step visual matcher (no clutter text inputs).
+  - **Starter Bundles** (`#bundles`) & **Gifting / Bulk Order Builder** (`#bulk`) with live WhatsApp message preview.
+  - **Filterable Pantry Catalogue** — All 7 active staples + *More products coming soon*, sorting, global quick search, 3-step **Prep Strip**, Quick-Look modals, and **Print / Save PDF Catalogue**.
+  - **Ask Vana (Button-Guided Pantry Assistant)** — Tabbed question picker (`Popular`, `Products`, `Ordering`, `Ingredients`) + 2×2 interactive quick-action dock (`Plan my day`, `Compare laddus`, `How to order`, `Enquiry bag →`), multi-turn memory, inline product cards, and live bag actions.
+  - **Upgraded WhatsApp Enquiry Bag** — `AHV-XXXX` reference ID, Indian date, order type & callback time selectors, quantity list, contact number switcher (`+91 73959 93690` / `+91 93605 74386`), live message preview, copy-to-clipboard, and one-click `wa.me` launch.
+  - **Journey Passport** — Optional `localStorage` milestone tracker with confetti celebrations.
 
 ---
 
@@ -52,11 +54,16 @@ This is my **first client website project** — transforming a static enquiry br
 
 ```text
 aharvana-website/
-├── index.html          # Semantic layout, sections, modals, drawers & accessibility
-├── styles.css          # Dual-theme CSS tokens, responsive layout & 60fps keyframes
+├── index.html          # Semantic layout, sections, inline TopoJSON atlas, modals & drawers
+├── map-demo.html       # Standalone 100vw × 100vh India → Tamil Nadu scroll-zoom demo
+├── styles.css          # Theme tokens, bilingual typography, responsive layout & keyframes
 ├── app.js              # Scroll engine, Taste Compass, catalogue, WhatsApp bag & Passport
-├── vana-ai.js          # On-device fuzzy NLP guide with memory & live actions
-├── images/             # Official AHARVANA logo assets, business card & product photos
+├── extras.js           # Bundles, Bulk Builder, 3-act India→TN zoom map, PDF print & EN/Tamil toggle
+├── vana-ai.js          # Button-guided client-side pantry guide with multi-turn memory
+├── sounds.js           # Organic Web Audio UI soundscape with mute toggle
+├── loader.js           # Branded preloader with decoded WebP asset retention
+├── images/             # Official AHARVANA logo assets, business card, WebP photos & ingredient cutouts
+├── CHANGELOG.md        # Complete version-by-version release history (v1.0.0 → v1.11.0)
 ├── .gitignore
 └── README.md
 ```
@@ -73,15 +80,17 @@ cd aharvana-website
 python3 -m http.server 4173 --bind 127.0.0.1
 ```
 
-Then open `http://127.0.0.1:4173/` in your browser (or open `index.html` directly).
+Then open `http://127.0.0.1:4173/` (or `http://127.0.0.1:4173/map-demo.html` for the standalone map demo).
 
 ---
 
 ## 🛠️ Tech Stack
 
 - **HTML5**, **CSS3** (Custom Properties, Grid/Flexbox, `clip-path`, `backdrop-filter`, Keyframes)
-- **Vanilla JavaScript (ES6+)** (`requestAnimationFrame` scroll engine, `IntersectionObserver`, `localStorage`, fuzzy Levenshtein matcher)
-- **Typography**: Google Fonts — *Bricolage Grotesque*, *Fraunces* (italic display), *DM Sans*
+- **Vanilla JavaScript (ES6+)** (`requestAnimationFrame`, `IntersectionObserver`, `Web Audio API`, `localStorage`)
+- **Cartography**: Official-boundary India TopoJSON (`udit-001/india-maps-data`) compiled to inline SVG
+- **Typography**: Google Fonts — *Bricolage Grotesque*, *Fraunces*, *Playfair Display*, *DM Sans*, *Anek Tamil*, *Noto Serif Tamil*, *Noto Sans Tamil*
+- **Media**: Right-sized WebP photography (`808 KB` total) + extracted ingredient sprites (`39 KB` total)
 - **Zero frameworks / zero runtime dependencies**
 
 ---
