@@ -240,14 +240,70 @@ function contact(p, r, y = 0.012) {
   const o = new T.Mesh(new T.PlaneGeometry(r * 2, r * 2), new T.MeshBasicMaterial({ map: soft(), color: 0x000000, transparent: true, opacity: 0.52, depthWrite: false }));
   o.rotation.x = -Math.PI / 2; o.position.y = y; p.add(o); return o;
 }
+let wispTexCache;
+const wisp = () => wispTexCache || (wispTexCache = paint("#000", ["#000"], 0, 1, (g, w) => {
+  g.clearRect(0, 0, w, w);
+  // Multi-lobed asymmetric curling steam cloud (no hard oval dot look)
+  const blobs = [
+    [0.5, 0.52, 0.30, 0.42], [0.38, 0.42, 0.24, 0.30], [0.63, 0.46, 0.22, 0.28],
+    [0.46, 0.32, 0.21, 0.26], [0.58, 0.64, 0.20, 0.22], [0.34, 0.60, 0.19, 0.20],
+    [0.52, 0.24, 0.16, 0.18], [0.66, 0.34, 0.15, 0.16], [0.42, 0.70, 0.15, 0.14],
+    [0.28, 0.48, 0.15, 0.15], [0.72, 0.56, 0.14, 0.14], [0.48, 0.48, 0.36, 0.26]
+  ];
+  for (const [cx, cy, r, a] of blobs) {
+    const q = g.createRadialGradient(cx * w, cy * w, 0, cx * w, cy * w, r * w);
+    q.addColorStop(0, `rgba(255,250,242,${a})`);
+    q.addColorStop(0.5, `rgba(246,240,232,${a * 0.45})`);
+    q.addColorStop(1, "rgba(240,236,230,0)");
+    g.fillStyle = q;
+    g.fillRect(0, 0, w, w);
+  }
+}, 256));
+
 function steam(p, n, rad) {
-  const list = Array.from({ length: n }, () => { const o = new T.Sprite(new T.SpriteMaterial({ map: soft(), transparent: true, depthWrite: false })); p.add(o); return { o, a: rnd() * 6.28, r: Math.sqrt(rnd()) * rad, t: rnd() }; });
-  return (time, base, k) => list.forEach(q => {
-    const u = (time * 0.22 + q.t) % 1, sw = Math.sin(time * 1.4 + q.a + u * 6) * 0.35 * u;
-    q.o.position.set(Math.cos(q.a) * q.r + sw, base + u * 2.6, Math.sin(q.a) * q.r);
-    q.o.scale.set(0.2 + u * 0.7, 0.45 + u * 1.3, 1);
-    q.o.material.opacity = Math.sin(u * 3.14) * 0.22 * k;
+  const tex = wisp();
+  const list = Array.from({ length: n }, (_, i) => {
+    const tint = i % 3 === 0 ? 0xfffaf0 : i % 3 === 1 ? 0xf7f2ea : 0xebe8e2;
+    const mat = new T.SpriteMaterial({ map: tex, color: tint, transparent: true, opacity: 0, depthWrite: false });
+    const o = new T.Sprite(mat);
+    o.visible = false;
+    p.add(o);
+    return {
+      o,
+      a: rnd() * 6.283,
+      r: Math.sqrt(rnd()) * rad,
+      rim: i % 2 === 0,
+      t: rnd(),
+      spd: 0.22 + rnd() * 0.14,
+      spin: (rnd() < 0.5 ? -1 : 1) * (0.35 + rnd() * 0.55),
+      phase: rnd() * 6.283,
+      lift: 2.3 + rnd() * 1.45,
+      size: 0.8 + rnd() * 0.55
+    };
   });
+  return (time, base, k, ringMix = 0, spread = 1) => {
+    const active = k > 0.015;
+    list.forEach(q => {
+      q.o.visible = active;
+      if (!active) return;
+      const u = (time * q.spd + q.t) % 1;
+      const baseR = mix(q.r, q.rim ? rad * (0.86 + 0.18 * Math.sin(q.phase)) : q.r * 0.72, ringMix) * spread;
+      const out = u * (ringMix > 0.4 && q.rim ? 0.82 : 0.42);
+      const swX = Math.sin(time * 1.15 + q.phase + u * 5.2) * 0.42 * u + Math.cos(time * 0.65 + q.a) * 0.18 * u;
+      const swZ = Math.cos(time * 0.95 + q.phase + u * 4.4) * 0.32 * u;
+      const rNow = baseR + out;
+      q.o.position.set(
+        Math.cos(q.a) * rNow + swX,
+        base + Math.pow(u, 0.92) * q.lift,
+        Math.sin(q.a) * rNow + swZ
+      );
+      const sc = (0.48 + u * 1.95) * q.size;
+      q.o.scale.set(sc * (0.88 + 0.22 * u), sc * (1.06 + 0.18 * u), 1);
+      q.o.material.rotation = q.phase + time * q.spin + u * 0.9;
+      const env = Math.pow(Math.sin(u * Math.PI), 0.72);
+      q.o.material.opacity = env * Math.min(0.42, 0.32 * k);
+    });
+  };
 }
 function leafPlate(p, len, wid) {
   const tex = paint("#3f7a27", ["#2c611d", "#5d9a32", "#76ac3c"], 2500, 9, (g, w) => {
@@ -494,7 +550,7 @@ function crumbly(p, rad, amp, count, size) {
   add(new T.CylinderGeometry(2.1, 2, 0.16, 72), steel, idli, 0, 0.4);
   const cakes = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([x, z]) => add(lumpy(new T.SphereGeometry(0.72, 64, 40), 0.008, 7), crumb, idli, x * 0.85, 0.6, z * 0.85));
   const lid = add(new T.SphereGeometry(2.15, 64, 24, 0, 6.283, 0, 1.571), steel, idli); lid.scale.y = 0.6;
-  const puff = steam(S, 40, 1.6);
+  const puff = steam(S, mobile ? 42 : 64, 1.95);
 
   // Sambar & 2 chutneys — curved gracefully along right side of banana leaf
   const cups = group(S);
@@ -675,7 +731,15 @@ function crumbly(p, rad, amp, count, size) {
       c.scale.set(f, mix(0.18 + rise * 0.32, 0.5, feast ? 1 : serve), f);
     });
     lid.visible = shut > 0; lid.position.y = mix(6, 0.5, shut);
-    puff(now, 0.6, p < 0.24 ? cook * 0.9 : p > 0.39 && p < 0.52 ? 1 : 0);
+    // Rich contextual steam: ghee-dosa sizzle wisps -> steamer rim leaks -> lid-lift billow -> warm served wisps
+    const dosaSteam = p < 0.26 ? Math.max(gheeOn * 0.75 * (1 - E(p, 0.22, 0.26)), cook * 1.05 * (1 - E(p, 0.23, 0.26))) : 0;
+    const lidBillow = p >= 0.37 && p < 0.52 ? (0.85 + 0.55 * E(p, 0.455, 0.49)) * (1 - E(p, 0.505, 0.53)) : 0;
+    const leafSteam = served ? 0.42 * (1 - leave) : 0;
+    const steamK = Math.max(dosaSteam, lidBillow, leafSteam);
+    const steamBase = served ? 0.38 : lidBillow > 0 ? 0.56 : 0.58;
+    const ringMix = lidBillow > 0 ? (1 - E(p, 0.46, 0.50)) * 0.92 : 0;
+    const steamSpread = served ? 1.18 : lidBillow > 0 ? 1.04 : 0.85;
+    puff(now, steamBase, steamK, ringMix, steamSpread);
 
     // Sambar & chutneys — dainty proportional scale at feast
     cups.visible = served || feast;

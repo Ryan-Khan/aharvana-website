@@ -7,6 +7,12 @@ Fullscreen map demo: https://ryan-khan.github.io/aharvana-website/map-demo.html
 
 ---
 
+## [v1.21.1] — 2026-12-27
+### Realistic Multi-Lobed Swirling Kitchen Steam (`#kitchen-film`)
+- **Procedural Wispy Steam Texture (`bowl-scene.js`):** Replaced the flat radial dot sprite with a custom `256×256` multi-lobed asymmetric warm-ivory cloud texture (`wisp()`).
+- **Spinning, Curling, Sunlit Plumes:** Upgraded `steam()` to **`64` desktop / `42` mobile** rotating sprites tinted with subtle warm ivory/cream tones, dual-frequency S-curve drift, buoyant vertical expansion, and smooth opacity fade-in/out (`0.32`–`0.42` peak).
+- **Contextual Steam Physics:** Delicate wisps curl right off the sizzling ghee-dosa (`0.12–0.26`), steam **leaks outward around the closed idli steamer lid rim** (`ringMix: 0.92`), billows sharply upward as the lid lifts (`0.455–0.52`), and settles into gentle comforting trails on the freshly served banana leaf (`0.50–0.61`). Bumped `bowl-scene.js?v=11` and `sw.js` cache to `aharvana-pwa-v7`.
+
 ## [v1.21.0] — 2026-12-27
 ### Gundu Spoon Swirl, Ghee-Then-Golden-Brown Dosa Sequence, Dedicated SFX & Mute Button Removed
 - **Authentic South Indian Dosa Choreography (`bowl-scene.js`):**
