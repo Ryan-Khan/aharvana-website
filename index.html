@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="heritage">
+<html lang="en" data-theme="heritage" class="is-loading">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,9 +10,34 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anek+Tamil:wght@500;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,700;1,9..144,800&family=Noto+Sans+Tamil:wght@400;500;600;700;800&family=Noto+Serif+Tamil:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=19" />
+  <link rel="stylesheet" href="styles.css?v=20" />
+  <script src="loader.js?v=20"></script>
 </head>
 <body>
+  <!-- Real-asset branded preloader curtain -->
+  <div class="site-loader" id="siteLoader" role="status" aria-live="polite" aria-label="Loading AHARVANA">
+    <div class="loader-bg" aria-hidden="true">
+      <span class="ld-orb ld-orb-1"></span>
+      <span class="ld-orb ld-orb-2"></span>
+      <span class="ld-sheen"></span>
+    </div>
+    <div class="loader-core">
+      <div class="loader-emblem-wrap">
+        <span class="loader-ring" aria-hidden="true"></span>
+        <img src="images/logo-emblem.png" alt="AHARVANA" class="loader-emblem" />
+      </div>
+      <img src="images/logo-wordmark.png" alt="AHARVANA" class="loader-wordmark" />
+      <p class="loader-tagline">Pure ingredients. Timeless recipes.</p>
+      <div class="loader-track" aria-hidden="true">
+        <i class="loader-bar" id="loaderBar"></i>
+      </div>
+      <div class="loader-meta">
+        <span id="loaderStatus">Gathering whole grains &amp; herbs&hellip;</span>
+        <strong id="loaderPct">0%</strong>
+      </div>
+    </div>
+  </div>
+
   <!-- Subtle tactile print grain overlay -->
   <div class="grain-overlay" aria-hidden="true"></div>
 
