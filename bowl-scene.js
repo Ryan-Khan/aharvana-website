@@ -424,9 +424,96 @@ function crumbly(p, rad, amp, count, size) {
   ];
   const bits = [];
   kinds.forEach(([g, m, n]) => { for (let i = 0; i < n; i++) { const a = rnd() * 6.28, r = Math.sqrt(rnd()) * 1.02; bits.push({ o: add(g, m, S), x: Math.cos(a) * r, z: Math.sin(a) * r, h: (1 - r * r / 1.1) * rnd() * 0.3, t: rnd(), a: rnd() * 6 }); } });
-  const spoon = group(S), sw = TM(wood, 0.45);
-  add(ellip(0.28, 1.35, 0.35, 1, 0), sw, spoon, 0.6, 0.95);
-  add(new T.CylinderGeometry(0.06, 0.075, 2, 16), sw, spoon, 1.65, 1.35).rotation.z = -1.17;
+  // Sculpted one-piece artisan teak/mango-wood breakfast spoon (true concave bowl, arched neck, flared handle & lengthwise grain)
+  const spoonTex = paint("#8c552b", ["#633617", "#b67c4a", "#4e2810"], 600, 3, (g, w) => {
+    // Silky lengthwise wood grain fibers (zero bullseye rings, zero screw stripes)
+    for (let y = 0; y < w; y += 2) {
+      const wave = Math.sin(y / 26) * 6;
+      g.strokeStyle = rnd() < 0.55 ? `rgba(54,26,10,${0.12 + rnd() * 0.26})` : `rgba(218,162,102,${0.08 + rnd() * 0.16})`;
+      g.lineWidth = 0.8 + rnd() * 1.8;
+      g.beginPath();
+      for (let x = 0; x <= w; x += 24) g.lineTo(x, y + Math.sin(x / 110 + y / 40) * 5 + wave * 0.3);
+      g.stroke();
+    }
+  });
+  const sw = TM(spoonTex, 0.32, 0.005, { clearcoat: 0.42, clearcoatRoughness: 0.24 });
+  const spoon = group(S);
+  // 1. Hollowed concave teardrop spoon bowl (smooth parametric inner scoop + rounded outer belly)
+  const bowlLen = 0.84, segU = 28, segV = 28, bPos = [], bUv = [], bIdx = [];
+  const scoopHalfW = u => Math.max(0.004, 0.33 * Math.pow(Math.sin(Math.PI * u), 0.72) * (1.06 - 0.18 * u));
+  const scoopTipY = u => mix(0.09, 0.015, Math.sin(Math.PI * u * 0.65));
+  for (let i = 0; i <= segU; i++) {
+    const u = i / segU, x = (u - 0.5) * bowlLen, hw = scoopHalfW(u);
+    const depth = 0.115 * Math.pow(Math.sin(Math.PI * u), 0.8);
+    const thick = 0.026 + 0.01 * (1 - Math.abs(u - 0.5) * 2);
+    const baseY = scoopTipY(u);
+    for (let j = 0; j <= segV; j++) {
+      const th = (j / segV) * Math.PI * 2; // 0..PI = top concave inside, PI..2PI = rounded belly outside
+      const side = Math.cos(th); // -1..1 across width
+      const z = side * hw;
+      const bowlShape = Math.max(0, 1 - side * side);
+      const y = Math.sin(th) >= 0
+        ? baseY - depth * bowlShape * 0.85 + Math.sin(th) * thick * 0.35
+        : baseY - (depth + thick) * Math.sqrt(bowlShape);
+      bPos.push(x, y, z);
+      bUv.push(u, (side + 1) * 0.5);
+    }
+  }
+  const stride = segV + 1;
+  for (let i = 0; i < segU; i++) {
+    for (let j = 0; j < segV; j++) {
+      const a = i * stride + j, b = a + stride, c = b + 1, d = a + 1;
+      bIdx.push(a, c, b, a, d, c);
+    }
+  }
+  const sbGeo = new T.BufferGeometry();
+  sbGeo.setAttribute("position", new T.Float32BufferAttribute(bPos, 3));
+  sbGeo.setAttribute("uv", new T.Float32BufferAttribute(bUv, 2));
+  sbGeo.setIndex(bIdx);
+  sbGeo.computeVertexNormals();
+  const scoopMesh = add(sbGeo, sw, spoon, 0.54, 0.83, 0);
+  scoopMesh.rotation.z = 0.24;
+
+  // 2. Smooth arched neck & gently flared ergonomic paddle handle (clears terracotta rim at r=1.42, y=1.06!)
+  const hCurve = new T.CatmullRomCurve3([
+    new T.Vector3(0.88, 0.90, 0),
+    new T.Vector3(1.16, 1.04, 0),
+    new T.Vector3(1.42, 1.15, 0), // clears bowl rim crest (1.06) cleanly with +0.09 gap!
+    new T.Vector3(1.96, 1.40, 0),
+    new T.Vector3(2.60, 1.72, 0)
+  ]);
+  const hSegs = 40, hSides = 18, hPos = [], hUv = [], hIdx = [];
+  for (let i = 0; i <= hSegs; i++) {
+    const t = i / hSegs, pt = hCurve.getPointAt(t), tan = hCurve.getTangentAt(t);
+    // Smooth flare from pinched neck -> rounded ergonomic paddle -> soft closed tip
+    const tipCap = t > 0.92 ? Math.sqrt(Math.max(0.02, 1 - Math.pow((t - 0.92) / 0.08, 2))) : 1;
+    const hw = mix(0.062, 0.118, ease(span(t, 0.12, 0.86))) * tipCap;
+    const hh = mix(0.030, 0.024, ease(span(t, 0.08, 0.78))) * tipCap;
+    // Exact XY-plane normal prevents any Frenet twist along the handle
+    const up = new T.Vector3(-tan.y, tan.x, 0).normalize();
+    const side = new T.Vector3(0, 0, 1);
+    for (let j = 0; j <= hSides; j++) {
+      const th = (j / hSides) * Math.PI * 2;
+      const vx = pt.x + up.x * Math.sin(th) * hh;
+      const vy = pt.y + up.y * Math.sin(th) * hh;
+      const vz = pt.z + side.z * Math.cos(th) * hw;
+      hPos.push(vx, vy, vz);
+      hUv.push(t, (Math.cos(th) + 1) * 0.5);
+    }
+  }
+  const hStride = hSides + 1;
+  for (let i = 0; i < hSegs; i++) {
+    for (let j = 0; j < hSides; j++) {
+      const a = i * hStride + j, b = a + hStride, c = b + 1, d = a + 1;
+      hIdx.push(a, b, c, a, c, d);
+    }
+  }
+  const shGeo = new T.BufferGeometry();
+  shGeo.setAttribute("position", new T.Float32BufferAttribute(hPos, 3));
+  shGeo.setAttribute("uv", new T.Float32BufferAttribute(hUv, 2));
+  shGeo.setIndex(hIdx);
+  shGeo.computeVertexNormals();
+  add(shGeo, sw, spoon, 0, 0, 0);
 
   let lastStream = 0, lastNorm = 0;
   function frame(p) {
@@ -459,7 +546,10 @@ function crumbly(p, rad, amp, count, size) {
       q.o.position.set(q.x, mix(5, lv + 0.05 + q.h - sink * 0.06, f * f) + Math.sin(now * 2 + q.a) * 0.008 * f, q.z);
       q.o.rotation.set((1 - f) * 4 + Math.sin(q.a) * 0.35, q.a, (1 - f) * 3 + Math.cos(q.a * 2) * 0.35);
     });
-    spoon.visible = p > 0.88; spoon.position.y = mix(3, 0, E(p, 0.88, 0.96));
+    const spIn = E(p, 0.88, 0.96);
+    spoon.visible = p > 0.88;
+    spoon.position.y = mix(2.8, 0, spIn);
+    spoon.rotation.z = (1 - spIn) * -0.18;
     keys([[0, -0.8, 0.25, 11, 1.2], [0.22, 0.4, 0.3, 7, 0.7], [0.45, 0.1, 0.35, 9, 1.4], [0.6, -0.2, 0.6, 6.5, 0.8], [0.8, 0.3, 0.85, 5.6, 0.7], [1, -0.3, 0.7, 6.4, 0.7]], p);
   }
   film(sec, stage, R, S, cam, frame, TITLES1, [[1, 0.3, 0]], 1, "100% இயற்கையானது · சர்க்கரை இல்லை");

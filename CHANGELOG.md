@@ -7,6 +7,12 @@ Fullscreen map demo: https://ryan-khan.github.io/aharvana-website/map-demo.html
 
 ---
 
+## [v1.22.1] — 2026-12-28
+### Sculpted Artisan Wooden Spoon (`#bowl-film`)
+- **Concave Hand-Carved Scoop (`bowl-scene.js`):** Replaced the flat concentric-ring disc & dowel rod with a custom parametric **teardrop concave spoon bowl** (`sbGeo`, hollowed inside, rounded belly underneath, solid rim thickness).
+- **Arched Neck & Flared Paddle Handle (`shGeo`):** Lofted a continuous flattened-oval handle along a graceful `CatmullRomCurve3` clearing the terracotta bowl rim cleanly (`r = 1.42, y = 1.15` vs rim crest `1.06` — zero clipping!) and flaring into a rounded ergonomic handle tail.
+- **Lengthwise Honey-Teak Grain (`spoonTex`):** Replaced the bullseye/screw texture wrap with longitudinal fine wood fibers and satin hand-oiled `clearcoat: 0.42` sheen, plus a gentle tilt settle when the spoon enters (`0.88–0.96`). Bumped `bowl-scene.js?v=13` and `sw.js` cache to `aharvana-pwa-v10`.
+
 ## [v1.22.0] — 2026-12-28
 ### Completed All Remaining 3 Editorial Studio Photos (WebP)
 - **Generated & Matched the Entire Pantry Shoot (`images/`):**
