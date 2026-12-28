@@ -7,6 +7,11 @@ Fullscreen map demo: https://ryan-khan.github.io/aharvana-website/map-demo.html
 
 ---
 
+## [v1.21.2] — 2026-12-28
+### Fixed Dosa Spreading Ladle & Ghee Spoon Clash (`#kitchen-film`)
+- **Zero Utensil Overlap (`bowl-scene.js`):** Separated the **gundu karandi** (`0.008–0.124`, exits cleanly **right**), added a clean breathing gap (`0.124–0.130`), then brought the **brass ghee spoon** in from the **opposite left side** (`0.130–0.200`, drizzles `0.136–0.184` at `y = 1.78` so the stream kisses the dosa cleanly). Golden-brown toast (`0.165–0.222`) and spatula fold (`0.222–0.262`) follow with zero overlap.
+- Synced `TITLES2` chapter timestamps and bumped `bowl-scene.js?v=12` + `sw.js` cache to `aharvana-pwa-v8`.
+
 ## [v1.21.1] — 2026-12-27
 ### Realistic Multi-Lobed Swirling Kitchen Steam (`#kitchen-film`)
 - **Procedural Wispy Steam Texture (`bowl-scene.js`):** Replaced the flat radial dot sprite with a custom `256×256` multi-lobed asymmetric warm-ivory cloud texture (`wisp()`).

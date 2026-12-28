@@ -176,10 +176,10 @@ const TITLES1 = [
 ];
 const TITLES2 = [
   [0, "Poured", "01 / 13 · Hot Cast Iron", "Lentil batter meets a", "hot tawa.", "#f2e4d3", 1, "batterPour", ["ஊற்றுதல்", "01 / 13 · சூடான இரும்புக் கல்", "பருப்பு மாவு சூடான கல்லில்", "விழுகிறது."]],
-  [0.048, "Spread", "02 / 13 · Gundu Karandi", "Swirled round and round,", "thin and even.", "#f0e2b8", 1, "ladleSwirl", ["பரப்புதல்", "02 / 13 · குண்டு கரண்டி", "வட்டம் வட்டமாக மெல்லிதாகப்", "பரவுகிறது."]],
-  [0.125, "Ghee", "03 / 13 · Golden Drizzle", "Warm melted ghee hits the", "hot dosa.", "#f3dec0", 1, "gheeSizzle", ["நெய்", "03 / 13 · பொன்னிற நெய்", "சூடான நெய் தோசையில்", "சிறுசிறுவென."]],
-  [0.165, "Golden", "04 / 13 · Toasted Lace", "Turning crisp, deep", "golden-brown.", "#edd0b0", 1, "dosaToast", ["பொன்னிறம்", "04 / 13 · மொறுமொறுப்பு", "நெய்யுடன் பொன்னிறமாக", "வறுபடுகிறது."]],
-  [0.215, "Folded", "05 / 13 · Rice-Free Dosa", "Crisp golden edges, cleanly", "folded.", "#f0d9c6", 1, "fold", ["மடிப்பு", "05 / 13 · அரிசி இல்லா தோசை", "மொறுமொறுப்பான ஓரங்கள்,", "அழகிய மடிப்பு."]],
+  [0.046, "Spread", "02 / 13 · Gundu Karandi", "Swirled round and round,", "thin and even.", "#f0e2b8", 1, "ladleSwirl", ["பரப்புதல்", "02 / 13 · குண்டு கரண்டி", "வட்டம் வட்டமாக மெல்லிதாகப்", "பரவுகிறது."]],
+  [0.130, "Ghee", "03 / 13 · Golden Drizzle", "Warm melted ghee hits the", "hot dosa.", "#f3dec0", 1, "gheeSizzle", ["நெய்", "03 / 13 · பொன்னிற நெய்", "சூடான நெய் தோசையில்", "சிறுசிறுவென."]],
+  [0.172, "Golden", "04 / 13 · Toasted Lace", "Turning crisp, deep", "golden-brown.", "#edd0b0", 1, "dosaToast", ["பொன்னிறம்", "04 / 13 · மொறுமொறுப்பு", "நெய்யுடன் பொன்னிறமாக", "வறுபடுகிறது."]],
+  [0.222, "Folded", "05 / 13 · Rice-Free Dosa", "Crisp golden edges, cleanly", "folded.", "#f0d9c6", 1, "fold", ["மடிப்பு", "05 / 13 · அரிசி இல்லா தோசை", "மொறுமொறுப்பான ஓரங்கள்,", "அழகிய மடிப்பு."]],
   [0.27, "Filled", "06 / 13 · Steamer Moulds", "Fresh batter scooped into", "the idlis.", "#eee3cd", 1, "lidClink", ["நிரப்புதல்", "06 / 13 · இட்லி தட்டுகள்", "இட்லி குழிகளில் புதிய", "மாவு."]],
   [0.37, "Steamed", "07 / 13 · Warm Steam", "Lid on, rising soft and", "fluffy.", "#e8eddc", 1, "steamer", ["ஆவி", "07 / 13 · சூடான நீராவி", "மூடி மூடி, மென்மையாக", "வேகிறது."]],
   [0.50, "Served", "08 / 13 · Banana Leaf", "Dosa & idli together on", "the leaf.", "#e2ead2", 1, "leafServe", ["பரிமாறல்", "08 / 13 · வாழை இலை", "தோசையும் இட்லியும் ஒரே", "இலையில்."]],
@@ -622,19 +622,23 @@ function crumbly(p, rad, amp, count, size) {
     });
 
     // Dosa tawa lifts smoothly left off the shared stove
-    const gone = E(p, 0.26, 0.295);
-    tawa.visible = p < 0.295;
+    const gone = E(p, 0.262, 0.296);
+    tawa.visible = p < 0.296;
     tawa.position.set(-gone * 10, Math.sin(gone * Math.PI) * 0.5, 0);
-    // Authentic South Indian sequence: Pour -> Gundu Spoon Swirl -> Ghee Drizzle -> Deep Golden-Brown Toast -> Spatula Fold
-    const pour = span(p, 0.008, 0.048);
-    const spread = E(p, 0.048, 0.122);
-    const gheeOn = span(p, 0.122, 0.175);
-    const gheeOut = E(p, 0.175, 0.198);
-    // Browning happens AFTER the melted ghee hits the hot dosa!
-    const cook = E(p, 0.15, 0.215);
-    const fold = E(p, 0.215, 0.258) * 3.05;
+    // Cleanly separated utensils — ZERO overlap:
+    // Pour (0.008–0.046) -> Spread (0.046–0.106) -> Ladle exit right (0.106–0.124)
+    // -> Pause (0.124–0.130) -> Ghee spoon enters left (0.130–0.146), drizzles (0.136–0.184), exits left (0.184–0.200)
+    // -> Golden-brown toast (0.165–0.222) -> Spatula fold (0.222–0.262) -> Swap (0.262–0.296)
+    const pour = span(p, 0.008, 0.046);
+    const spread = E(p, 0.046, 0.106);
+    const gIn = E(p, 0.130, 0.146);
+    const gheeOn = span(p, 0.136, 0.184);
+    const gheeOut = E(p, 0.184, 0.200);
+    // Browning happens strictly AFTER the melted ghee starts sizzling on the hot dosa!
+    const cook = E(p, 0.165, 0.222);
+    const fold = E(p, 0.222, 0.262) * 3.05;
     const rad = mix(0.62 * pour, 2.1, spread);
-    dosa.visible = p < 0.295 || served || feast;
+    dosa.visible = p < 0.296 || served || feast;
     if (dosa.visible) {
       for (let i = 0; i < DP.count; i++) {
         const x0 = base[i * 3], z0 = base[i * 3 + 2], w = rad * (1 + 0.02 * Math.sin(Math.atan2(z0, x0) * 9));
@@ -644,40 +648,44 @@ function crumbly(p, rad, amp, count, size) {
       DP.needsUpdate = true; dg.computeVertexNormals();
       raw.visible = pour > 0; skin.visible = cook > 0; skin.material.opacity = cook;
 
-      // Gundu karandi (round ladle) pours batter center, then spirals round-and-round pressing down to spread it
-      const ladleOut = E(p, 0.122, 0.145);
-      const ladleShow = p < 0.145 && !served && !feast;
+      // Gundu karandi (round ladle): pours batter, swirls outward pressing down, then exits cleanly RIGHT before 0.124
+      const ladleOut = E(p, 0.106, 0.124);
+      const ladleShow = p < 0.124 && !served && !feast;
       ladle.visible = ladleShow;
       batterStream.visible = ladleShow && pour > 0 && pour < 0.96;
       if (ladleShow) {
-        const sp = span(p, 0.048, 0.122);
+        const sp = span(p, 0.046, 0.106);
         const ang = sp * 22;
         const sr = sp * 1.72;
-        const pressY = mix(1.78, 0.88, E(p, 0.042, 0.056));
+        const pressY = mix(1.78, 0.88, E(p, 0.040, 0.054));
         ladle.position.set(
-          tawa.position.x + Math.cos(ang) * sr + ladleOut * 6.5,
-          pressY + ladleOut * 2.8,
+          tawa.position.x + Math.cos(ang) * sr + ladleOut * 7.0,
+          pressY + ladleOut * 3.0,
           Math.sin(ang) * sr
         );
         ladle.rotation.z = pour > 0 && pour < 1 ? 0.48 : 0.05;
         ladle.rotation.y = sp * 3;
       }
 
-      // Flat steel spatula folds the crispy golden-brown dosa cleanly in half
+      // Flat steel spatula folds the crispy golden-brown dosa cleanly in half (strictly after ghee spoon leaves at 0.200)
       spatula.visible = !served && !feast && fold > 0.05 && fold < 2.98;
       if (spatula.visible) {
         spatula.position.set(Math.cos(fold) * rad * 0.82, Math.sin(fold) * rad * 0.82 - 0.02, 0);
         spatula.rotation.z = fold < 1.57 ? fold * 0.58 : (3.14 - fold) * 0.58;
       }
 
-      // Glistening golden ghee drizzle right as the dosa cooks, triggering the deep golden-brown toast
-      const gheePour = gheeOn > 0 && gheeOut < 1 && !served && !feast;
+      // Glistening golden ghee spoon enters cleanly from LEFT (opposite side) after ladle has fully exited
+      const gheePour = p >= 0.130 && p < 0.200 && !served && !feast;
       gheeSpoon.visible = gheePour;
-      gheeStream.visible = gheePour && gheeOn > 0.08 && gheeOn < 0.92;
+      gheeStream.visible = gheePour && gheeOn > 0.06 && gheeOn < 0.94 && gIn > 0.85;
       if (gheePour) {
-        const ang = gheeOn * 14, rr = 0.25 + gheeOn * 1.25;
-        const gIn = E(p, 0.122, 0.14), gLift = gheeOut * 2.6;
-        gheeSpoon.position.set(tawa.position.x + Math.cos(ang) * rr + (1 - gIn) * 4 + gheeOut * 5, 1.85 - gIn * 0.15 + gLift, Math.sin(ang) * rr);
+        const ang = gheeOn * 14, rr = 0.25 + gheeOn * 1.2;
+        const gLift = gheeOut * 2.8;
+        gheeSpoon.position.set(
+          tawa.position.x + Math.cos(ang) * rr - (1 - gIn) * 5.2 - gheeOut * 5.5,
+          1.78 + (1 - gIn) * 0.65 + gLift,
+          Math.sin(ang) * rr
+        );
         gheeSpoon.rotation.z = 0.44 * gIn * (1 - gheeOut);
       }
       gheeSheen.visible = gheeOn > 0 && fold < 2.2;
