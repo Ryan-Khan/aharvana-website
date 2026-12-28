@@ -7,6 +7,36 @@ Fullscreen map demo: https://ryan-khan.github.io/aharvana-website/map-demo.html
 
 ---
 
+## [v1.27.0] — 2026-12-28
+### Polished `v1.26.0` Release — Smooth Micro-Transitions, Restored Sound Toggle, Upgraded Achievement Toast & SEO
+- **Fixed Broken Global Animations (`styles.css`):** Replaced the blanket `*, *::before, *::after { animation-duration: .01ms !important }` rule (which killed modal springs, Vana glass overlay, drawer slides & loader feedback) with targeted hiding of loud decorative elements while preserving calm, purposeful UI micro-transitions and full `prefers-reduced-motion` support.
+- **Restored Working Sound Toggle (`index.html`, `sounds.js`):** Kept audio calmly **OFF by default** on first visit while restoring the header `#soundToggle` button + `localStorage` persistence so visitors can actually toggle cooking & UI sounds ON/OFF anytime (previously permanently silenced with no toggle!).
+- **Upgraded Dark Block-Game Achievement Popup (`styles.css`, `app.js`):** Consolidated duplicate `.ach` CSS blocks into one crisp dark block-game popup with a sharper **pixel millet-and-dates bowl + warm steam wisps** icon, repositioned cleanly **below the sticky header** (`top: 92px` desktop / `74px` mobile — zero overlap with Bag button!), added **click-to-dismiss**, **full Tamil localization** (`சாதனை திறக்கப்பட்டது!` + Tamil milestone names), subtle `badge` chime when unmuted, and removed dead `confettiBurst()` call.
+- **Modal Image & SEO Polish (`index.html`):** Switched `#pmImg` inside the hidden Quick-Look modal back to `loading="eager"` (zero blank flash on open), added `readyState === "complete"` guard to the deferred 3D loader, added complete Twitter/OG tags (`og:site_name`, `og:image:alt`, `twitter:title`, `twitter:description`, `twitter:image`, `robots`), and enriched verified `LocalBusiness` JSON-LD (`description`, `servesCuisine`, `founder`). Bumped cache-busters (`styles.css?v=57`, `app.js?v=52`, `sounds.js?v=23`, `sw.js` `aharvana-pwa-v15`).
+
+## [v1.26.0] — 2026-12-28
+- Darker block-game achievement popup with pixel food bowl icon.
+
+---
+
+## [v1.25.0] — 2026-12-28
+- Block-style "Achievement unlocked!" popup for Journey Passport milestones.
+
+---
+
+## [v1.24.0] — 2026-12-28
+- Calmer green and off-white palette; removed orbs, grain, marquee, stamps, confetti and custom cursor; no looping animation; sounds off by default.
+
+---
+
+## [v1.23.0] — 2026-12-28
+### Speed, readability, sharing and accessibility
+- 3D scripts load after the page; below-hero images lazy-load.
+- Raised tiny text to 11px, added skip link.
+- Added Open Graph, canonical and LocalBusiness data. `sw.js` cache v11.
+
+---
+
 ## [v1.22.1] — 2026-12-28
 ### Sculpted Artisan Wooden Spoon (`#bowl-film`)
 - **Concave Hand-Carved Scoop (`bowl-scene.js`):** Replaced the flat concentric-ring disc & dowel rod with a custom parametric **teardrop concave spoon bowl** (`sbGeo`, hollowed inside, rounded belly underneath, solid rim thickness).

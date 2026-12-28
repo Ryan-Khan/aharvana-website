@@ -5,8 +5,9 @@
    ============================================================ */
 (() => {
   const STORE_KEY = "aharvana-sound-v1";
-  let muted = false;
-  try { localStorage.removeItem(STORE_KEY); } catch {}
+  // Off by default for calm first visit; persisted once user toggles #soundToggle
+  let muted = true;
+  try { muted = localStorage.getItem(STORE_KEY) !== "on"; } catch {}
 
   let ctx = null;
   let lastHoverAt = 0;
@@ -351,6 +352,21 @@
   }
 
   function init() {
+    const btn = document.getElementById("soundToggle");
+    if (btn) {
+      updateMuteBtn();
+      btn.addEventListener("click", e => {
+        e.stopPropagation();
+        muted = !muted;
+        try { localStorage.setItem(STORE_KEY, muted ? "off" : "on"); } catch {}
+        updateMuteBtn();
+        if (!muted) {
+          ensureCtx();
+          play("badge");
+        }
+      });
+    }
+
     // Unlock audio context gently on first user pointerdown/keydown
     const unlock = () => {
       ensureCtx();

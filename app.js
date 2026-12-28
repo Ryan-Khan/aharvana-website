@@ -297,6 +297,37 @@ function confettiBurst(x = window.innerWidth / 2, y = window.innerHeight * 0.45)
   }
 }
 
+let achNext = 0;
+const TA_BADGE_TITLES = {
+  "Compass explorer": "சுவை வழிகாட்டி",
+  "Pantry browser": "பொருட்கள் பார்வையாளர்",
+  "Story reader": "கதை வாசகர்",
+  "Enquiry builder": "ஆர்டர் தயாரிப்பாளர்"
+};
+function achievement(title) {
+  const wait = Math.max(0, achNext - Date.now());
+  achNext = Date.now() + wait + 3700;
+  setTimeout(() => {
+    const isTa = document.documentElement.classList.contains("lang-ta");
+    const el = document.createElement("div");
+    el.className = "ach";
+    el.setAttribute("role", "status");
+    el.setAttribute("aria-live", "polite");
+    el.title = isTa ? "மூட கிளிக் செய்க" : "Click to dismiss";
+    el.innerHTML = '<span class="ach-icon" aria-hidden="true"></span><span><b></b><span class="ach-sub"></span></span>';
+    el.querySelector("b").textContent = isTa ? "சாதனை திறக்கப்பட்டது!" : "Achievement unlocked!";
+    el.querySelector(".ach-sub").textContent = (isTa && TA_BADGE_TITLES[title]) || title;
+    const dismiss = () => {
+      if (el.classList.contains("is-dismissing")) return;
+      el.classList.add("is-dismissing");
+      setTimeout(() => el.remove(), 230);
+    };
+    el.addEventListener("click", dismiss);
+    document.body.appendChild(el);
+    setTimeout(dismiss, 3450);
+  }, wait);
+}
+
 function unlockBadge(id) {
   if (unlocked.includes(id)) return;
   unlocked.push(id);
@@ -305,8 +336,7 @@ function unlockBadge(id) {
   updateBadgeUI();
   const b = BADGES.find(x => x.id === id);
   if (b) {
-    toast(`Milestone unlocked: ${b.title}`);
-    confettiBurst();
+    achievement(b.title);
   }
 }
 

@@ -19,11 +19,27 @@
   <link rel="preload" as="image" href="images/hero-bowl-cutout.webp?v=23" fetchpriority="high" />
   <link rel="preload" as="image" href="images/hero-laddu-cutout.webp?v=23" fetchpriority="high" />
   <link rel="preload" as="image" href="images/hero-dosa-cutout.webp?v=23" fetchpriority="high" />
-  <link rel="stylesheet" href="styles.css?v=52" />
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=57" />
   <link rel="stylesheet" href="bowl-scene.css?v=7" />
   <script src="loader.js?v=45"></script>
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://ryan-khan.github.io/aharvana-website/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="AHARVANA" />
+  <meta property="og:title" content="AHARVANA — Wholesome Food. Rooted in Tradition." />
+  <meta property="og:description" content="South Indian millets, traditional laddus, and pantry staples from Villupuram, Tamil Nadu. 100% all-natural, no refined sugar." />
+  <meta property="og:url" content="https://ryan-khan.github.io/aharvana-website/" />
+  <meta property="og:image" content="https://ryan-khan.github.io/aharvana-website/images/brand-card.webp" />
+  <meta property="og:image:alt" content="AHARVANA — Wholesome South Indian whole foods" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="AHARVANA — Wholesome Food. Rooted in Tradition." />
+  <meta name="twitter:description" content="South Indian millets, traditional laddus, and pantry staples from Villupuram, Tamil Nadu." />
+  <meta name="twitter:image" content="https://ryan-khan.github.io/aharvana-website/images/brand-card.webp" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","name":"AHARVANA","description":"Small-batch South Indian whole foods, millets, traditional laddus, and pantry staples from Villupuram, Tamil Nadu.","servesCuisine":"South Indian","founder":{"@type":"Person","name":"S. Hemamalini"},"url":"https://ryan-khan.github.io/aharvana-website/","image":"https://ryan-khan.github.io/aharvana-website/images/brand-card.webp","telephone":["+917395993690","+919360574386"],"address":{"@type":"PostalAddress","streetAddress":"No. 33, Pillaiyar Koil Street, Thirunandhipuram","addressLocality":"Villupuram","addressRegion":"Tamil Nadu","postalCode":"605651","addressCountry":"IN"}}</script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <!-- Real-asset branded preloader curtain -->
   <div class="site-loader" id="siteLoader" role="status" aria-live="polite" aria-label="Loading AHARVANA">
     <div class="loader-bg" aria-hidden="true">
@@ -88,6 +104,10 @@
           <span class="lang-opt active" data-lang="en">EN</span>
           <span class="lang-opt" data-lang="ta">&#2980;&#2990;&#3007;&#2996;&#3021;</span>
         </button>
+        <button type="button" class="icon-btn sound-toggle is-muted" id="soundToggle" aria-label="Unmute site sounds" aria-pressed="false" title="Unmute subtle sounds">
+          <svg class="snd-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></svg>
+          <svg class="snd-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg>
+        </button>
         <button type="button" class="icon-btn" id="searchBtn" aria-label="Search products" title="Search">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
         </button>
@@ -119,7 +139,7 @@
     <div class="scroll-line" id="scrollLine" aria-hidden="true"></div>
   </header>
 
-  <main>
+  <main id="main" tabindex="-1">
     <!-- 1. Full-Bleed Centered Poster Hero -->
     <section class="poster-hero" id="home">
       <!-- Live ambient background: drifting warm orbs, slow rotating orbital rings & floating golden motes -->
@@ -280,7 +300,7 @@
               <div class="stage-halo" aria-hidden="true"></div>
               <div class="stage-ingredients" id="stageIngredients" aria-hidden="true"></div>
               <button type="button" class="stage-cutout-wrap" id="stagePhotoWrap" data-cursor="photo" aria-label="View featured dish details">
-                <img id="stageImg" src="images/hero-bowl-cutout.webp?v=23" alt="Multi-Millet Cereal" />
+                <img loading="lazy" decoding="async" id="stageImg" src="images/hero-bowl-cutout.webp?v=23" alt="Multi-Millet Cereal" />
               </button>
             </div>
           </div>
@@ -289,15 +309,15 @@
             <button type="button" class="circle-btn" id="stagePrev" aria-label="Previous featured dish">&larr;</button>
             <div class="stage-thumb-tabs" role="tablist" aria-label="Featured dishes">
               <button type="button" class="stage-thumb active" role="tab" aria-selected="true" data-slide="0">
-                <img src="images/hero-bowl-cutout.webp?v=23" alt="" /><span>Millet</span>
+                <img loading="lazy" decoding="async" src="images/hero-bowl-cutout.webp?v=23" alt="" /><span>Millet</span>
                 <i class="stage-tab-meter"></i>
               </button>
               <button type="button" class="stage-thumb" role="tab" aria-selected="false" data-slide="1">
-                <img src="images/hero-dosa-cutout.webp?v=23" alt="" /><span>Idli &amp; Dosa</span>
+                <img loading="lazy" decoding="async" src="images/hero-dosa-cutout.webp?v=23" alt="" /><span>Idli &amp; Dosa</span>
                 <i class="stage-tab-meter"></i>
               </button>
               <button type="button" class="stage-thumb" role="tab" aria-selected="false" data-slide="2">
-                <img src="images/hero-laddu-cutout.webp?v=23" alt="" /><span>Dates Laddu</span>
+                <img loading="lazy" decoding="async" src="images/hero-laddu-cutout.webp?v=23" alt="" /><span>Dates Laddu</span>
                 <i class="stage-tab-meter"></i>
               </button>
             </div>
@@ -909,7 +929,7 @@
         <div class="footer-brand">
           <div class="footer-logo-row">
             <span class="footer-emblem-disc"><img src="images/logo-emblem.webp?v=45" alt="AHARVANA emblem" loading="lazy" decoding="async" /></span>
-            <img src="images/logo-wordmark-light.png" alt="AHARVANA" class="footer-wordmark-img" />
+            <img loading="lazy" decoding="async" src="images/logo-wordmark-light.png" alt="AHARVANA" class="footer-wordmark-img" />
           </div>
           <p>Pure ingredients. Timeless recipes. Thoughtfully made South Indian whole foods from Villupuram, Tamil Nadu.</p>
           <div class="footer-chips">
@@ -997,7 +1017,7 @@
   <div class="modal" id="productModal" role="dialog" aria-modal="true" aria-labelledby="pmTitle" hidden>
     <button type="button" class="modal-close" data-close-modal aria-label="Close">&times;</button>
     <div class="pm-grid">
-      <div class="pm-photo"><img id="pmImg" src="" alt="" /></div>
+      <div class="pm-photo"><img loading="eager" decoding="async" id="pmImg" src="" alt="" /></div>
       <div class="pm-body">
         <div class="eyebrow"><span class="eyebrow-dot"></span><span id="pmCat"></span></div>
         <h3 id="pmTitle"></h3>
@@ -1101,11 +1121,17 @@
   <!-- Print-only branded catalogue sheet -->
   <div class="print-catalogue-sheet" id="printCatalogue" aria-hidden="true"></div>
 
-  <script src="three.min.js?v=128"></script>
   <script src="vana-ai.js?v=7"></script>
-  <script src="app.js?v=50"></script>
+  <script src="app.js?v=52"></script>
   <script src="extras.js?v=51"></script>
-  <script src="sounds.js?v=21"></script>
-  <script src="bowl-scene.js?v=13"></script>
+  <script src="sounds.js?v=23"></script>
+  <script>
+    const load3D = () => ["three.min.js?v=128", "bowl-scene.js?v=13"].forEach(src => {
+      const el = document.createElement("script");
+      el.src = src; el.async = false; document.body.appendChild(el);
+    });
+    if (document.readyState === "complete") load3D();
+    else addEventListener("load", load3D, { once: true });
+  </script>
 </body>
 </html>
