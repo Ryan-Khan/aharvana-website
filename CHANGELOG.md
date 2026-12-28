@@ -7,6 +7,14 @@ Fullscreen map demo: https://ryan-khan.github.io/aharvana-website/map-demo.html
 
 ---
 
+## [v1.22.0] — 2026-12-28
+### Completed All Remaining 3 Editorial Studio Photos (WebP)
+- **Generated & Matched the Entire Pantry Shoot (`images/`):**
+  - `sprouted-toor-dal.webp` (`800×600`, `94 KB`): Matte terracotta bowl of plump golden sprouted toor dal with fresh pale sprouts, scattered dry lentils, and earthy red Semman clay soil mound on textured beige handloom linen.
+  - `moringa-sea-salt.webp` (`800×600`, `96 KB`): Matte terracotta bowl of coarse sparkling sea salt crystals infused with bright dried green moringa & kuppaimeni leaf powder, fresh moringa sprig, serrated kuppaimeni leaf, and pure crystal salt pile.
+  - `pantry-assortment.webp` (`800×600`, `131 KB`): Overhead 3/4 arrangement of 5 terracotta & carved dark wood bowls filled with golden millet, red ragi, green whole moong, yellow toor dal, glossy dates, toasted almonds, and dried millet/wheat stalks.
+- Bumped image cache-busters to `?v=24` (`app.js?v=50`) and `sw.js` cache to `aharvana-pwa-v9`.
+
 ## [v1.21.2] — 2026-12-28
 ### Fixed Dosa Spreading Ladle & Ghee Spoon Clash (`#kitchen-film`)
 - **Zero Utensil Overlap (`bowl-scene.js`):** Separated the **gundu karandi** (`0.008–0.124`, exits cleanly **right**), added a clean breathing gap (`0.124–0.130`), then brought the **brass ghee spoon** in from the **opposite left side** (`0.130–0.200`, drizzles `0.136–0.184` at `y = 1.78` so the stream kisses the dosa cleanly). Golden-brown toast (`0.165–0.222`) and spatula fold (`0.222–0.262`) follow with zero overlap.

@@ -108,7 +108,7 @@ const PRODUCTS = [
     badge: "Semman processed",
     prep: "Everyday cooking",
     prepMins: 20,
-    image: "images/sprouted-toor-dal.webp?v=23",
+    image: "images/sprouted-toor-dal.webp?v=24",
     shortDesc: "Naturally sprouted toor dal using traditional Semman processing.",
     desc: "Toor dal prepared with natural sprouting and traditional red-soil (Semman) processing, preserving familiar culinary traditions.",
     bullets: [
@@ -126,7 +126,7 @@ const PRODUCTS = [
     badge: "Herbal infusion",
     prep: "Pinch & serve",
     prepMins: 0,
-    image: "images/moringa-sea-salt.webp?v=23",
+    image: "images/moringa-sea-salt.webp?v=24",
     shortDesc: "Sea salt infused with moringa and kuppaimeni extracts.",
     desc: "A herbal sea salt combining the distinctive botanical flavours of moringa and kuppaimeni with sea salt.",
     bullets: [
@@ -182,8 +182,8 @@ const MOMENTS = [
   { id: "curry-almond-laddu", step: "03", title: "Naturally sweetened", text: "Curry leaves, almonds, and flax seeds held together with dates.", img: "images/curry-almond-laddu.webp?v=23" },
   { id: "sesame-almond-laddu", step: "04", title: "Nutty golden warmth", text: "Sesame seeds and almonds bringing traditional plant protein to snack time.", img: "images/sesame-almond-laddu.webp?v=23" },
   { id: "groundnut-chutney-premix", step: "05", title: "Chutney in seconds", text: "Roasted groundnut chutney premix — just add water and serve warm.", img: "images/groundnut-chutney-premix.webp?v=23" },
-  { id: "sprouted-toor-dal", step: "06", title: "Semman heritage craft", text: "Naturally sprouted toor dal prepared with traditional red-soil processing.", img: "images/sprouted-toor-dal.webp?v=23" },
-  { id: "moringa-sea-salt", step: "07", title: "Herbal botanicals", text: "Sea salt infused with moringa and kuppaimeni leaf extracts.", img: "images/moringa-sea-salt.webp?v=23" }
+  { id: "sprouted-toor-dal", step: "06", title: "Semman heritage craft", text: "Naturally sprouted toor dal prepared with traditional red-soil processing.", img: "images/sprouted-toor-dal.webp?v=24" },
+  { id: "moringa-sea-salt", step: "07", title: "Herbal botanicals", text: "Sea salt infused with moringa and kuppaimeni leaf extracts.", img: "images/moringa-sea-salt.webp?v=24" }
 ];
 
 const FAQS = [
@@ -544,7 +544,7 @@ function renderProducts() {
   `;
   }).join("") + (activeFilter === "all" ? `
     <article class="coming-soon-card" style="padding:0;overflow:hidden;border-style:solid;justify-content:flex-start;">
-      <img src="images/pantry-assortment.webp?v=23" alt="Whole grains, pulses, nuts and dates assortment" style="width:100%;aspect-ratio:4/3;object-fit:cover;" decoding="sync" />
+      <img src="images/pantry-assortment.webp?v=24" alt="Whole grains, pulses, nuts and dates assortment" style="width:100%;aspect-ratio:4/3;object-fit:cover;" decoding="sync" />
       <div style="padding:18px 18px 20px;display:flex;flex-direction:column;align-items:center;flex:1;">
         <span>In the kitchen</span>
         <h3>More products coming soon</h3>
