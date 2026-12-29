@@ -447,10 +447,10 @@
   }
 
   function renderOriginsMap() {
-    const pinsG = document.getElementById("originPins");
+    const pinsWrap = document.getElementById("originPins");
     const routesG = document.getElementById("originRoutes");
     const pillsEl = document.getElementById("originPills");
-    if (!pinsG || !pillsEl) return;
+    if (!pinsWrap || !pillsEl) return;
     const hq = ORIGINS[0];
 
     const card = document.getElementById("originDetailCard");
@@ -466,9 +466,8 @@
           card.classList.remove("swapping");
         }, 160);
       }
-      pinsG.querySelectorAll(".tn-pin").forEach(g => g.classList.toggle("active", g.dataset.oid === o.id));
+      pinsWrap.querySelectorAll(".tn-pin-btn").forEach(b => b.classList.toggle("active", b.dataset.oid === o.id));
       routesG?.querySelectorAll(".tn-route").forEach(r => r.classList.toggle("active", o.isHq || r.dataset.oid === o.id));
-      routesG?.querySelectorAll(".tn-bead").forEach(b => b.classList.toggle("active", o.isHq || b.dataset.oid === o.id));
       pillsEl.querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.oid === o.id));
     };
 
@@ -478,51 +477,33 @@
       ORIGINS.filter(o => !o.isHq).forEach((o, idx) => {
         const mx = (o.x + hq.x) / 2 + (idx % 2 === 0 ? -4.5 : 5);
         const my = (o.y + hq.y) / 2 - 4.5;
-        const dPath = `M${o.x} ${o.y} Q${mx.toFixed(2)} ${my.toFixed(2)} ${hq.x} ${hq.y}`;
         const p = document.createElementNS(NS, "path");
         p.setAttribute("class", "tn-route active");
         p.dataset.oid = o.id;
-        p.setAttribute("d", dPath);
+        p.setAttribute("d", `M${o.x} ${o.y} Q${mx.toFixed(2)} ${my.toFixed(2)} ${hq.x} ${hq.y}`);
         routesG.appendChild(p);
-
-        const bead = document.createElementNS(NS, "circle");
-        bead.setAttribute("class", "tn-bead active");
-        bead.setAttribute("r", "0.75");
-        bead.dataset.oid = o.id;
-        const anim = document.createElementNS(NS, "animateMotion");
-        anim.setAttribute("dur", `${(3.2 + idx * 0.4).toFixed(2)}s`);
-        anim.setAttribute("repeatCount", "indefinite");
-        anim.setAttribute("path", dPath);
-        bead.appendChild(anim);
-        routesG.appendChild(bead);
       });
     }
 
-    pinsG.innerHTML = "";
+    // Crisp unscaled HTML buttons (zero SMIL animateMotion, zero SVG text blur!)
+    const pinEls = [];
+    pinsWrap.innerHTML = "";
     ORIGINS.forEach(o => {
-      const g = document.createElementNS(NS, "g");
-      g.setAttribute("class", `tn-pin${o.isHq ? " is-hq active" : ""}`);
-      g.dataset.oid = o.id;
-      g.setAttribute("tabindex", "0");
-      g.setAttribute("role", "button");
-      g.setAttribute("aria-label", o.title);
-      const isRight = o.align === "start";
-      g.innerHTML = `
-        <circle class="pin-dot" cx="${o.x}" cy="${o.y}" r="${o.isHq ? 1.85 : 1.35}"/>
-        <text class="pin-label" x="${o.x + (isRight ? 2.6 : -2.6)}" y="${o.y + 0.9}" text-anchor="${isRight ? "start" : "end"}" font-size="2.9" stroke-width="1.15">${o.label}</text>
-      `;
-      g.addEventListener("click", () => selectOrigin(o.id));
-      g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectOrigin(o.id); } });
-      pinsG.appendChild(g);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `tn-pin-btn${o.isHq ? " is-hq active" : ""}${o.align === "end" ? " align-end" : ""}`;
+      btn.dataset.oid = o.id;
+      btn.setAttribute("aria-label", o.title);
+      btn.innerHTML = `<span class="pin-dot-el"></span><span class="pin-lbl-el">${o.label}</span>`;
+      btn.addEventListener("click", () => selectOrigin(o.id));
+      pinsWrap.appendChild(btn);
+      pinEls.push({ el: btn, o });
     });
 
     pillsEl.innerHTML = ORIGINS.map(o => `<button type="button" data-oid="${o.id}" class="${o.isHq ? "active" : ""}">${o.label}</button>`).join("");
     pillsEl.querySelectorAll("button").forEach(b => b.addEventListener("click", () => selectOrigin(b.dataset.oid)));
 
-    // 3-Act Cinematic Scroll Zoom:
-    //   0.00 -> 0.28 : Right-side framed India card smoothly EXPANDS to fill 100vw x 100vh!
-    //   0.28 -> 0.82 : Fullscreen India exponentially ZOOMS into standalone Tamil Nadu (34 states dissolve!)
-    //   0.82 -> 1.00 : Landed on Tamil Nadu -> 6 GPS pins, radar, routes & floating detail card appear!
+    // 3-Act Pure-GPU Scroll Zoom on baked WebP atlas layers (0 SVG path tessellation, 0 animateMotion, 0 border-radius repaints!)
     const section = document.getElementById("origins");
     const portal = document.getElementById("atlasPortal");
     const portalFrame = document.getElementById("atlasPortalFrame");
@@ -530,10 +511,10 @@
     const dockFloat = document.getElementById("originsDockFloat");
     const hudBar = document.getElementById("atlasHudBar");
     const compassEl = document.querySelector(".atlas-compass");
-    const svg = document.getElementById("indiaAtlasSvg");
+    const stage = document.getElementById("indiaAtlasStage");
     const otherStates = document.getElementById("otherStatesGroup");
+    const tnBase = document.getElementById("tnSpotlightPath");
     const tnHalo = document.getElementById("tnSpotlightHalo");
-    const graticule = document.getElementById("indiaGraticule");
     const labels = document.getElementById("indiaLabels");
     const districts = document.getElementById("tnDistricts");
     const liveLayer = document.getElementById("tnLiveLayer");
@@ -546,13 +527,16 @@
 
     const TN_CX = 232.35, TN_CY = 459.5, TN_W = 62.4, TN_H = 84.91;
     let isPhone = window.innerWidth <= 960;
+    let vw = Math.max(1, window.innerWidth);
+    let stableVh = Math.max(1, window.innerHeight);
+    let portalW = vw, portalH = stableVh;
     let vbCard = [0, 0, 600, 540];
     let vbFull = [0, 0, 600, 540];
     let vbTN = [171, 405, 122, 110];
 
     const computeBoxes = () => {
-      const vw = window.innerWidth;
-      const vh = Math.max(1, stableVh || window.innerHeight);
+      vw = Math.max(1, window.innerWidth);
+      const vh = stableVh;
       isPhone = vw <= 960;
       const ar = vw / vh;
       if (isPhone) {
@@ -585,26 +569,41 @@
         const ew = eh * ar;
         vbTN = [TN_CX - ew * 0.08 - ew / 2, TN_CY + (0.5 - safeCenterFrac) * eh - eh / 2, ew, eh];
       }
-      // Keep SVG viewBox fixed ONCE (zero per-frame CPU path re-tessellation on iOS Safari!)
-      if (svg) {
-        svg.setAttribute("viewBox", "0 0 600 540");
-        svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
-      }
     };
-    let stableVh = Math.max(1, window.innerHeight);
-    let lastExpand = -1, lastAlt = "", lastCoord = "", lastTag = "", lastStIdx = -1, lastLiveInteractive = null, lastHudVis = null;
+
+    let lastExpand = -1, lastAlt = "", lastCoord = "", lastTag = "", lastStIdx = -1;
+    let lastLiveInteractive = null, lastHudVis = null, lastPortalFull = null;
     let mapTop = 0, mapTravel = 1, mapRunning = false, lastAppliedZ = -1;
-    let lastIndiaOp = -1, lastRestOp = -1, lastHaloOp = -1, lastGratOp = -1, lastDistOp = -1, lastLiveOp = -1;
+    let lastIndiaOp = -1, lastRestOp = -1, lastHaloOp = -1, lastDistOp = -1, lastLiveOp = -1;
+
     const measureMap = () => {
       if (!section) return;
       const sr = section.getBoundingClientRect();
       mapTop = window.scrollY + sr.top;
       mapTravel = Math.max(1, sr.height - stableVh);
+      if (portal) {
+        portalW = portal.clientWidth || vw;
+        portalH = portal.clientHeight || stableVh;
+      }
     };
+
+    const projectPins = (cx, cy, s, portW, portH) => {
+      const halfW = portW * 0.5, halfH = portH * 0.5;
+      for (let i = 0; i < pinEls.length; i++) {
+        const { el, o } = pinEls[i];
+        const sx = halfW + (o.x - cx) * s;
+        const sy = halfH + (o.y - cy) * s;
+        const dotOffset = o.isHq ? 7 : 5.5;
+        const tx = o.align === "end" ? `calc(${sx.toFixed(1)}px - 100% + ${dotOffset}px)` : `${(sx - dotOffset).toFixed(1)}px`;
+        el.style.transform = `translate3d(${tx}, calc(${sy.toFixed(1)}px - 50%), 0)`;
+      }
+    };
+
     computeBoxes();
     measureMap();
+
     window.addEventListener("resize", () => {
-      if (Math.abs(window.innerHeight - stableVh) > 140) stableVh = window.innerHeight;
+      if (Math.abs(window.innerHeight - stableVh) > 140) stableVh = Math.max(1, window.innerHeight);
       computeBoxes(); measureMap(); lastExpand = -1; lastAppliedZ = -1; applyZoom(smoothZ);
     }, { passive: true });
     window.addEventListener("orientationchange", () => setTimeout(() => {
@@ -626,9 +625,11 @@
       return [cx - w / 2, cy - h / 2, w, h];
     };
 
-    const setOp = (el, val, prev) => {
+    const setLayer = (el, val, prev) => {
       if (!el || Math.abs(val - prev) < 0.004) return prev;
       el.style.opacity = val.toFixed(3);
+      const vis = val > 0.006 ? "visible" : "hidden";
+      if (el.style.visibility !== vis) el.style.visibility = vis;
       return val;
     };
 
@@ -636,14 +637,18 @@
       const tExpand = easeIO(clamp(p / 0.28));
       const tDive = easeIO(clamp((p - 0.28) / 0.54));
 
-      // 1) Apple-style pure GPU portal reveal (ZERO fullscreen clip-path mask repaints!)
+      // 1) Pure GPU transform reveal (NO per-frame border-radius re-masking!)
       if (Math.abs(tExpand - lastExpand) > 0.0005) {
         lastExpand = tExpand;
         if (portal) {
-          const ps = isPhone ? (0.88 + 0.12 * tExpand) : (0.94 + 0.06 * tExpand);
-          const py = isPhone ? (10 * (1 - tExpand)) : 0;
-          portal.style.transform = `translate3d(0, ${py.toFixed(1)}%, 0) scale(${ps.toFixed(4)})`;
-          portal.style.borderRadius = `${((isPhone ? 24 : 28) * (1 - tExpand)).toFixed(1)}px`;
+          const ps = isPhone ? (0.9 + 0.1 * tExpand) : (0.94 + 0.06 * tExpand);
+          const py = isPhone ? (8 * (1 - tExpand)) : 0;
+          portal.style.transform = `translate3d(0, ${py.toFixed(2)}%, 0) scale(${ps.toFixed(4)})`;
+          const isFull = tExpand >= 0.985;
+          if (isFull !== lastPortalFull) {
+            lastPortalFull = isFull;
+            portal.classList.toggle("is-full", isFull);
+          }
         }
         if (portalFrame) {
           portalFrame.style.opacity = Math.max(0, 1 - tExpand * 1.45).toFixed(3);
@@ -664,40 +669,61 @@
         if (compassEl) compassEl.classList.toggle("is-zoomed", hv);
       }
 
-      // 2) Pure GPU translate3d + scale camera zoom on FIXED viewBox (120 FPS buttery on iPhone!)
+      // 2) Pure GPU translate3d + scale directly on each flat quad (5x native TN size = RAZOR-SHARP zoom!)
       const vb = p <= 0.28 ? lerpBox(vbCard, vbFull, tExpand, false) : lerpBox(vbFull, vbTN, tDive, true);
-      if (svg) {
-        const vw = window.innerWidth || 390;
-        const vh = stableVh || window.innerHeight || 844;
-        const baseScale = Math.min(vw / 600, vh / 540);
-        const targetScale = Math.min(vw / vb[2], vh / vb[3]);
-        const s = Math.max(0.4, Math.min(9.0, targetScale / Math.max(0.0001, baseScale)));
-        const cx = vb[0] + vb[2] / 2;
-        const cy = vb[1] + vb[3] / 2;
-        const tx = (300 - cx) * baseScale * s;
-        const ty = (270 - cy) * baseScale * s;
-        svg.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${s.toFixed(4)})`;
-      }
+      const vh = stableVh;
+      const s = Math.max(0.25, Math.min(8.5, Math.min(vw / vb[2], vh / vb[3])));
+      const cx = vb[0] + vb[2] / 2;
+      const cy = vb[1] + vb[3] / 2;
+      const inTf = `translate3d(${((300 - cx) * s).toFixed(1)}px, ${((270 - cy) * s).toFixed(1)}px, 0) scale(${s.toFixed(4)})`;
+      const tnTf = `translate3d(${((233 - cx) * s).toFixed(1)}px, ${((460 - cy) * s).toFixed(1)}px, 0) scale(${(s * 0.2).toFixed(4)})`;
+      const haloTf = `translate3d(${((232.35 - cx) * s).toFixed(1)}px, ${((459.5 - cy) * s).toFixed(1)}px, 0) scale(${(s * 0.23).toFixed(4)})`;
 
-      // 3) Smooth layered dissolves (only mutate DOM when value visibly changes!)
-      lastIndiaOp = setOp(labels, Math.max(0, 1 - tDive * 3.4), lastIndiaOp);
-      lastRestOp = setOp(otherStates, Math.max(0, 1 - clamp((tDive - 0.14) / 0.54)), lastRestOp);
-      lastHaloOp = setOp(tnHalo, clamp((tDive - 0.34) / 0.44), lastHaloOp);
-      lastGratOp = setOp(graticule, 0.085 - 0.04 * tDive, lastGratOp);
-      lastDistOp = setOp(districts, clamp((tDive - 0.36) / 0.42) * 0.76, lastDistOp);
-      const liveOp = clamp((tDive - 0.87) / 0.12);
-      lastLiveOp = setOp(liveLayer, liveOp, lastLiveOp);
+      // 3) Smooth layered dissolves with visibility culling (hidden quads skipped by GPU!)
+      lastIndiaOp = setLayer(labels, Math.max(0, 1 - tDive * 3.4), lastIndiaOp);
+      if (labels && lastIndiaOp > 0.006) labels.style.transform = inTf;
+
+      lastRestOp = setLayer(otherStates, Math.max(0, 1 - clamp((tDive - 0.14) / 0.54)), lastRestOp);
+      if (otherStates && lastRestOp > 0.006) otherStates.style.transform = inTf;
+
+      if (tnBase) tnBase.style.transform = tnTf;
+
+      lastHaloOp = setLayer(tnHalo, clamp((tDive - 0.34) / 0.44), lastHaloOp);
+      if (tnHalo && lastHaloOp > 0.006) tnHalo.style.transform = haloTf;
+
+      lastDistOp = setLayer(districts, clamp((tDive - 0.36) / 0.42) * 0.85, lastDistOp);
+      if (districts && lastDistOp > 0.006) districts.style.transform = tnTf;
+
+      const liveOp = clamp((tDive - 0.86) / 0.13);
+      lastLiveOp = setLayer(liveLayer, liveOp, lastLiveOp);
+      if (liveLayer && liveOp > 0.006) liveLayer.style.transform = tnTf;
+      if (pinsWrap) {
+        if (liveOp > 0.006) {
+          pinsWrap.style.opacity = liveOp.toFixed(3);
+          if (pinsWrap.style.visibility !== "visible") {
+            pinsWrap.style.visibility = "visible";
+            if (portal) {
+              portalW = portal.clientWidth || vw;
+              portalH = portal.clientHeight || stableVh;
+            }
+          }
+          projectPins(cx, cy, s, portalW, portalH);
+        } else if (pinsWrap.style.visibility !== "hidden") {
+          pinsWrap.style.opacity = "0";
+          pinsWrap.style.visibility = "hidden";
+        }
+      }
       const li = liveOp > 0.65;
       if (li !== lastLiveInteractive) {
         lastLiveInteractive = li;
-        if (liveLayer) {
-          liveLayer.classList.toggle("is-interactive", li);
-          liveLayer.style.pointerEvents = li ? "auto" : "none";
+        if (pinsWrap) {
+          pinsWrap.classList.toggle("is-interactive", li);
+          pinsWrap.style.pointerEvents = li ? "auto" : "none";
         }
         if (dockFloat) dockFloat.classList.toggle("visible", li);
       }
 
-      // 4) Telemetry HUD & stage pills (only touch DOM when values change!)
+      // 4) Telemetry HUD & stage pills
       if (zoomBar) zoomBar.style.transform = `scaleX(${Math.max(0.06, p).toFixed(4)})`;
       const altTxt = `ALT ${Math.round(2400 * Math.pow(95 / 2400, tDive)).toLocaleString()} KM`;
       if (altText && altTxt !== lastAlt) { lastAlt = altTxt; altText.textContent = altTxt; }
@@ -717,13 +743,22 @@
 
     if (reduced) {
       if (portal) portal.style.transform = "none";
-      if (svg) svg.style.transform = "translate3d(0, 0, 0) scale(1)";
-      if (otherStates) otherStates.style.opacity = "0";
-      if (labels) labels.style.opacity = "0";
-      if (districts) districts.style.opacity = "0.74";
-      if (tnHalo) tnHalo.style.opacity = "1";
-      if (liveLayer) { liveLayer.style.opacity = "1"; liveLayer.style.pointerEvents = "auto"; }
-    } else if (section && svg) {
+      const pr = portal?.getBoundingClientRect();
+      const pw = pr?.width || 360, ph = pr?.height || 360;
+      const rs = Math.min(pw / 82, ph / 106);
+      const tnTf = `translate3d(${((233 - TN_CX) * rs).toFixed(1)}px, ${((460 - TN_CY) * rs).toFixed(1)}px, 0) scale(${(rs * 0.2).toFixed(4)})`;
+      if (tnBase) tnBase.style.transform = tnTf;
+      if (otherStates) { otherStates.style.opacity = "0"; otherStates.style.visibility = "hidden"; }
+      if (labels) { labels.style.opacity = "0"; labels.style.visibility = "hidden"; }
+      if (districts) { districts.style.opacity = "0.82"; districts.style.visibility = "visible"; districts.style.transform = tnTf; }
+      if (tnHalo) { tnHalo.style.opacity = "1"; tnHalo.style.visibility = "visible"; tnHalo.style.transform = `translate3d(0, 0, 0) scale(${(rs * 0.23).toFixed(4)})`; }
+      if (liveLayer) { liveLayer.style.opacity = "1"; liveLayer.style.visibility = "visible"; liveLayer.style.transform = tnTf; }
+      if (pinsWrap) {
+        pinsWrap.style.opacity = "1"; pinsWrap.style.visibility = "visible";
+        pinsWrap.style.pointerEvents = "auto"; pinsWrap.classList.add("is-interactive");
+        projectPins(TN_CX, TN_CY, rs, pw, ph);
+      }
+    } else if (section && stage) {
       applyZoom(0);
       lastAppliedZ = 0;
       let mapPrev = performance.now();
@@ -731,16 +766,17 @@
         const cur = now || performance.now();
         const dt = Math.min(0.05, Math.max(0.001, (cur - mapPrev) * 0.001));
         mapPrev = cur;
-        // Cached scroll math (zero getBoundingClientRect reflow during scroll!)
         const target = clamp((window.scrollY - mapTop) / mapTravel, 0, 1);
-        const k = 1 - Math.exp(-dt * 9.8);
+        // Snappier thumb-glued smoothing on phones so iOS momentum scroll never feels sluggish!
+        const speed = isPhone ? 15.0 : 10.5;
+        const k = 1 - Math.exp(-dt * speed);
         smoothZ += (target - smoothZ) * k;
-        if (Math.abs(target - smoothZ) < 0.0004) smoothZ = target;
-        if (Math.abs(smoothZ - lastAppliedZ) > 0.00018) {
+        if (Math.abs(target - smoothZ) < 0.0005) smoothZ = target;
+        if (Math.abs(smoothZ - lastAppliedZ) > 0.0002) {
           lastAppliedZ = smoothZ;
           applyZoom(smoothZ);
         }
-        if (Math.abs(smoothZ - target) > 0.0002) {
+        if (Math.abs(smoothZ - target) > 0.0003) {
           requestAnimationFrame(tickMap);
         } else {
           mapRunning = false;

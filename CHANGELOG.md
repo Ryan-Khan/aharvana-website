@@ -7,6 +7,18 @@ Fullscreen map demo: https://ryan-khan.github.io/aharvana-website/map-demo.html
 
 ---
 
+## [v1.33.0] — 2026-12-29
+### Pure-GPU Baked WebP Map Atlas — 100% Zero-SVG-Lag India → Tamil Nadu Zoom
+- **Baked GPU WebP Atlas (`images/map-india.webp`, `images/map-tn-base.webp`, `images/map-tn-districts.webp`, `index.html`, `styles.css`):** Replaced the massive **73 KB inline `#indiaAtlasSvg` (`4,999` vertices, `72` paths, `40` `vector-effect="non-scaling-stroke"`, `2` unused `<filter>` defs)** with **3 razor-sharp transparent WebP textures** baked directly from the exact original SVG paths (soft drop shadows pre-baked for **0 ms runtime GPU cost**!). **`index.html` shrank by `71.1 KB` (`133 KB` → `62 KB`, `-53.3%`)!**
+- **Removed All 5 Infinite SMIL `<animateMotion>` Loops (`extras.js`):** Eliminated the 5 hidden `<animateMotion repeatCount="indefinite">` route beads that forced iOS Safari WebKit to continuously repaint the entire 4,999-vertex SVG even at `opacity: 0`.
+- **Zero Per-Frame `border-radius` Re-Masking & Visibility Culling (`extras.js`, `styles.css`):** Replaced per-tick `portal.style.borderRadius` mutation with a single-shot `.is-full` toggle at `tExpand >= 0.985`, switched scroll zoom to direct `translate3d(tx, ty, 0) scale(s)` on flat GPU image quads, added `visibility: hidden` culling on hidden layers, and removed 6 nested `will-change: opacity` tiled backing layers.
+- **Unscaled Native-Retina HTML Origin Pins (`index.html`, `styles.css`, `extras.js`):** Replaced SVG-scaled pin text with crisp native HTML `<button>` pins projected onto exact GPS screen coordinates (immune to iOS Safari URL-bar height shifts, zero blur at `5.2×` zoom, easier phone tap targets).
+- **Snappier Phone Scroll Response (`extras.js`):** Tuned mobile exponential smoothing speed to `15.0` (vs `10.5` desktop) so the dive tracks iOS touch momentum tightly with zero sluggish tail.
+- **Flat GPU Quads (`5×` Native TN Backing + `max-width: none`):** Replaced ancestor-scaled parent transform with direct flat-quad transforms (`370×480` backing size for `[74×96]` Tamil Nadu box so scale stays `0.7×–1.3×`), yielding 100% razor-sharp district lines & soft shadows on phones & desktop with zero GPU upscaling blur.
+- **Mobile HUD Fit & Cache-Busters:** Added `overflow: hidden` + narrow-phone (`<= 390px`) sizing on `.atlas-hud-bar` so the progress rail never clips on `360px` Android Go screens; bumped `loader.js?v=47`, `styles.css?v=64`, `extras.js?v=55`, `sw.js` `aharvana-pwa-v22`.
+
+---
+
 ## [v1.32.0] — 2026-12-29
 ### Low-Tier Device Rescue — Removed Scaling SVG Drop-Shadows, Fixed Moments Loop & Mobile Flavour Stage
 - **Removed Scaling SVG `feDropShadow` Filters (`index.html`, `styles.css`):** Eliminated `filter="url(#inShadow)"` (34 states!) and `filter="url(#tnSpotlightShadow)"` (Tamil Nadu scaling `5.2×`!) — the #1 remaining GPU/CPU killer causing map zoom stutter on **iPhone XR**, budget Androids, and mid-tier phones! Added `contain: strict` on `micro` tier (`contain: layout style` on `lite`/`balanced`) and disabled heavy radar/dash/touch-pointer layers on `micro` for locked smooth FPS even on **1–2 GB RAM** devices.

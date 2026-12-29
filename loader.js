@@ -31,7 +31,10 @@
     "images/ing-almond-3.webp?v=24",
     "images/ing-leaf-1.webp?v=24",
     "images/ing-leaf-2.webp?v=24",
-    "images/ing-laddu-half.webp?v=24"
+    "images/ing-laddu-half.webp?v=24",
+    "images/map-india.webp?v=1",
+    "images/map-tn-base.webp?v=1",
+    "images/map-tn-districts.webp?v=1"
   ];
 
   const cache = (window.__aharvanaPreloaded = []);

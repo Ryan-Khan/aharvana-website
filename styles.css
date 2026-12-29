@@ -1771,34 +1771,137 @@ html.lang-switching #bagFabText {
   background: radial-gradient(ellipse at 50% 48%, #f0f5ef 0%, #dce7df 66%, #cedcd3 100%);
   transform-origin: 50% 50%;
   transform: translate3d(0, 0, 0) scale(0.94);
-  border-radius: 28px;
+  border-radius: 26px;
   will-change: transform;
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
 }
+.atlas-portal.is-full { border-radius: 0 !important; }
 .atlas-portal-frame {
   position: absolute; inset: 0; pointer-events: none; z-index: 4;
-  border-radius: 28px;
+  border-radius: 26px;
   box-shadow: inset 0 0 0 1.5px rgba(23, 58, 39, 0.16);
-  transition: opacity 0.25s linear;
 }
 .atlas-portal-vignette {
-  position: absolute; inset: 0; pointer-events: none;
+  position: absolute; inset: 0; pointer-events: none; z-index: 3;
   background: radial-gradient(ellipse at center, transparent 58%, rgba(23, 58, 39, 0.1) 100%);
 }
-.tn-map-svg {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  display: block; user-select: none;
+/* Pure CSS cartographic grid (0 SVG lines, 0 repaints!) */
+.atlas-grid-bg {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0.45;
+  background-image:
+    linear-gradient(to right, rgba(23, 58, 39, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(23, 58, 39, 0.06) 1px, transparent 1px);
+  background-size: 84px 84px;
+}
+/* Flat GPU-composited atlas layers (5x native TN backing size -> razor-sharp Retina zoom at 120 FPS!) */
+.atlas-stage {
+  position: absolute; inset: 0;
+  user-select: none; -webkit-user-select: none;
+  pointer-events: none;
+}
+.atlas-stage img {
+  position: absolute; display: block; pointer-events: none;
+  max-width: none; max-height: none;
+  -webkit-user-drag: none; user-select: none;
   transform-origin: 50% 50%;
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
   will-change: transform;
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
 }
-/* Zero CSS opacity transition on scroll-driven layers so GPU scroll never lags or fights JS! */
-.india-labels, .other-states-group, #tnSpotlightHalo, #indiaGraticule, .tn-districts, .tn-live-layer {
-  will-change: opacity;
+.atlas-layer-india {
+  left: 50%; top: 50%; width: 600px; height: 540px;
+  margin: -270px 0 0 -300px;
 }
-.tn-live-layer.is-interactive { pointer-events: auto !important; }
+.tn-spotlight-halo {
+  position: absolute; left: 50%; top: 50%; width: 520px; height: 520px;
+  margin: -260px 0 0 -260px;
+  border-radius: 50%; pointer-events: none; opacity: 0;
+  transform-origin: 50% 50%;
+  background: radial-gradient(circle, rgba(184, 217, 163, 0.46) 0%, rgba(214, 227, 218, 0.12) 64%, rgba(214, 227, 218, 0) 100%);
+}
+/* 5x native intrinsic size (370x480 for [74x96] box -> 0.7x-1.3x scale on phone & desktop = ZERO blur!) */
+.tn-layer-base, .tn-layer-dist {
+  left: 50%; top: 50%; width: 370px; height: 480px;
+  margin: -240px 0 0 -185px;
+}
+.tn-layer-dist { opacity: 0; }
+.india-labels {
+  position: absolute; left: 50%; top: 50%; width: 600px; height: 540px;
+  margin: -270px 0 0 -300px; pointer-events: none; transform-origin: 50% 50%;
+}
+.in-lbl {
+  position: absolute; transform: translate(-50%, -50%);
+  font-family: Fraunces, Georgia, serif; color: #173a27; white-space: nowrap;
+}
+.in-lbl-india { left: 243.1px; top: 263px; font-size: 22px; font-weight: 800; letter-spacing: 8px; opacity: 0.22; }
+.in-lbl-sea { font-size: 8.5px; font-weight: 700; letter-spacing: 2.3px; opacity: 0.28; }
+.in-lbl-bob { left: 382.8px; top: 400px; }
+.in-lbl-as { left: 98.9px; top: 400px; }
+.in-hq-dot {
+  position: absolute; left: 250.64px; top: 442.35px; width: 10px; height: 10px;
+  margin: -5px 0 0 -5px; border-radius: 50%;
+  background: #9e4722; border: 1.8px solid #fffdf7;
+  box-shadow: 0 2px 6px rgba(158, 71, 34, 0.35);
+}
+.in-hq-stem {
+  position: absolute; left: 254.6px; top: 443.2px; width: 57px; height: 1.3px;
+  background: #9e4722; transform-origin: 0 50%; transform: rotate(8.8deg);
+}
+.in-hq-badge {
+  position: absolute; left: 310px; top: 439px; width: 124px; height: 25px;
+  border-radius: 99px; background: #173a27; color: #fffdf7;
+  display: flex; align-items: center; justify-content: center;
+  font-family: Fraunces, Georgia, serif; font-size: 9.5px; font-weight: 700;
+  white-space: nowrap;
+}
+.tn-live-layer {
+  position: absolute; left: 50%; top: 50%; width: 370px; height: 480px;
+  margin: -240px 0 0 -185px; pointer-events: none; transform-origin: 50% 50%;
+}
+.tn-routes-svg {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  overflow: visible; pointer-events: none;
+}
+/* Crisp unscaled screen-space HTML pins (100% Retina sharp text & easy taps on phones!) */
+.origin-pins-html {
+  position: absolute; inset: 0; z-index: 6; pointer-events: none;
+}
+.origin-pins-html.is-interactive .tn-pin-btn { pointer-events: auto; }
+.tn-pin-btn {
+  position: absolute; left: 0; top: 0;
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 0; border: 0; background: none; cursor: pointer; outline: none;
+  white-space: nowrap; font-family: var(--display); font-weight: 800;
+  font-size: 12px; line-height: 1; color: var(--primary);
+  pointer-events: none;
+  transform-origin: center center;
+}
+.tn-pin-btn .pin-dot-el {
+  width: 11px; height: 11px; border-radius: 50%; flex: none;
+  background: var(--primary); border: 2px solid #fffdf7;
+  box-shadow: 0 2px 6px rgba(23, 58, 39, 0.28);
+  transition: background 0.22s ease, transform 0.22s var(--ease-spring);
+}
+.tn-pin-btn.is-hq .pin-dot-el { width: 14px; height: 14px; background: #9e4722; }
+.tn-pin-btn.active .pin-dot-el { background: #9e4722; transform: scale(1.18); }
+.tn-pin-btn .pin-lbl-el {
+  padding: 3px 7px; border-radius: 99px;
+  background: rgba(255, 253, 247, 0.9);
+  border: 1px solid rgba(23, 58, 39, 0.14);
+  box-shadow: 0 3px 10px rgba(23, 58, 39, 0.1);
+  transition: color 0.22s ease, background 0.22s ease, border-color 0.22s ease;
+}
+.tn-pin-btn.active .pin-lbl-el {
+  color: #fffdf7; background: #9e4722; border-color: #9e4722;
+}
+.tn-pin-btn.align-end { flex-direction: row-reverse; }
+.tn-pin-btn.is-hq::before {
+  content: ""; position: absolute; width: 16px; height: 16px; border-radius: 50%;
+  left: -1px; top: 50%; margin-top: -8px;
+  border: 1.5px solid #9e4722; background: rgba(158, 71, 34, 0.16);
+  pointer-events: none;
+  animation: radar-ping 3.0s ease-out infinite;
+}
 
 /* Floating top-center telemetry pill */
 .atlas-hud-bar {
@@ -1882,11 +1985,10 @@ html.lang-switching #bagFabText {
   100% { transform: scale(2.8); opacity: 0; }
 }
 .tn-route {
-  fill: none; stroke: #173a27; stroke-width: 1.5; stroke-dasharray: 4 6; opacity: 0.24;
-  vector-effect: non-scaling-stroke;
-  transition: stroke 0.3s var(--ease-lux), opacity 0.3s var(--ease-lux), stroke-width 0.3s var(--ease-lux);
+  fill: none; stroke: #173a27; stroke-width: 0.42; stroke-dasharray: 1.2 1.6; opacity: 0.28;
+  transition: stroke 0.28s var(--ease-lux), opacity 0.28s var(--ease-lux), stroke-width 0.28s var(--ease-lux);
 }
-.tn-route.active { stroke: #9e4722; stroke-width: 2.3; opacity: 0.95; animation: route-dash 14s linear infinite; }
+.tn-route.active { stroke: #9e4722; stroke-width: 0.62; opacity: 0.92; }
 .tn-bead { fill: #9e4722; opacity: 0; transition: opacity 0.25s ease; }
 .tn-bead.active { opacity: 1; }
 @keyframes route-dash { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -120; } }
@@ -1903,10 +2005,12 @@ html.lang-switching #bagFabText {
     width: 100%; height: 100svh; height: 100dvh; min-height: 0;
     overflow: hidden; background: var(--cream);
   }
-  .atlas-portal { transform: translate3d(0, 10%, 0) scale(0.88); border-radius: 24px; }
-  .atlas-portal-frame { border-radius: 24px; }
-  /* Pause SVG stroke-dash/radar repaints while zooming on phones so scroll stays locked 60/120 FPS */
-  .hq-radar-1, .hq-radar-2 { animation: none; opacity: 0.35; }
+  .atlas-portal { transform: translate3d(0, 8%, 0) scale(0.9); border-radius: 22px; }
+  .atlas-portal-frame { border-radius: 22px; }
+  /* Zero ambient pulsing on phones while zoomed so scroll stays locked 60/120 FPS */
+  .tn-pin-btn.is-hq::before { animation: none; opacity: 0.4; transform: scale(1.6); }
+  .tn-pin-btn { font-size: 11px; gap: 4px; }
+  .tn-pin-btn .pin-lbl-el { padding: 2px 6px; }
   .tn-route.active { animation: none; }
   .origins-intro-float {
     left: 18px; right: 18px; top: calc(max(12px, env(safe-area-inset-top)) + 68px);
@@ -1919,9 +2023,9 @@ html.lang-switching #bagFabText {
   .origins-scroll-hint { font-size: 11px; }
   .atlas-hud-bar {
     top: calc(max(10px, env(safe-area-inset-top)) + 74px);
-    font-size: 11px; padding: 6px 12px; gap: 6px; max-width: calc(100vw - 24px);
+    font-size: 11px; padding: 6px 12px; gap: 6px; max-width: calc(100vw - 24px); overflow: hidden;
   }
-  .atlas-hud-bar .map-zoom-rail { width: 38px; flex: none; }
+  .atlas-hud-bar .map-zoom-rail { width: 32px; flex: none; }
   .atlas-hud-bar #mapCoords, .atlas-hud-bar span:nth-of-type(5) { display: none; }
   .atlas-compass {
     display: block; width: 34px; height: 34px;
@@ -1940,6 +2044,11 @@ html.lang-switching #bagFabText {
   .origin-pills { gap: 5px; }
   .origin-pills button { padding: 5px 9px; font-size: 11px; }
 }
+@media (max-width: 390px) {
+  .atlas-hud-bar { font-size: 10px; padding: 6px 11px; gap: 5px; letter-spacing: 0.04em; }
+  .atlas-hud-bar .map-zoom-rail { width: 24px; }
+}
+/* Reduced motion fallback */
 @media (prefers-reduced-motion: reduce) {
   .origins-section { height: auto; padding: 48px 0 60px; }
   .origins-sticky { position: static; height: auto; min-height: 0; overflow: visible; display: flex; flex-direction: column; gap: 18px; padding: 0 18px; }
@@ -1947,10 +2056,10 @@ html.lang-switching #bagFabText {
   .origins-scroll-hint, .atlas-hud-bar, .atlas-compass, .atlas-portal-frame { display: none; }
   .atlas-portal { position: relative; width: 100%; aspect-ratio: 4 / 4; border-radius: 22px; clip-path: none !important; border: 1px solid var(--line); }
   .origins-dock-float { position: static; opacity: 1 !important; transform: none !important; pointer-events: auto !important; max-width: none; width: 100%; }
-  .tn-live-layer { opacity: 1 !important; pointer-events: auto !important; }
-  .tn-districts { opacity: 0.72 !important; }
-  .other-states-group, .india-labels { opacity: 0 !important; }
-  #tnSpotlightHalo { opacity: 1 !important; }
+  .tn-live-layer, .origin-pins-html { opacity: 1 !important; visibility: visible !important; pointer-events: auto !important; }
+  .tn-districts { opacity: 0.8 !important; visibility: visible !important; }
+  .other-states-group, .india-labels { opacity: 0 !important; visibility: hidden !important; }
+  #tnSpotlightHalo { opacity: 1 !important; visibility: visible !important; }
 }
 
 /* 10c. Gifting & Bulk Order Builder */
@@ -2897,16 +3006,16 @@ html[data-tier="micro"] .loader-emblem { animation: none !important; }
 html[data-tier="micro"] .touch-pointer,
 html[data-tier="micro"] .touch-ripple { display: none !important; }
 html[data-tier="micro"] .atlas-portal,
-html[data-tier="micro"] .tn-map-svg,
+html[data-tier="micro"] .atlas-stage img,
 html[data-tier="micro"] .india-labels,
 html[data-tier="micro"] .other-states-group,
 html[data-tier="micro"] #tnSpotlightHalo,
-html[data-tier="micro"] #indiaGraticule,
 html[data-tier="micro"] .tn-districts,
 html[data-tier="micro"] .tn-live-layer { will-change: auto; }
-html[data-tier="micro"] #indiaAtlasSvg { contain: strict; }
-html[data-tier="lite"] #indiaAtlasSvg,
-html[data-tier="balanced"] #indiaAtlasSvg { contain: layout style; }
+html[data-tier="micro"] .tn-pin-btn.is-hq::before { animation: none !important; }
+html[data-tier="micro"] #indiaAtlasStage { contain: strict; }
+html[data-tier="lite"] #indiaAtlasStage,
+html[data-tier="balanced"] #indiaAtlasStage { contain: layout size style; }
 
 /* Ultra-budget micro tier (1–2 GB RAM / old GPUs / Data Saver): crisp zero-blur glass + fast GPU transforms */
 html[data-tier="micro"] #vanaDrawer,
