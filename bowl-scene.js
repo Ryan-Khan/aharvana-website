@@ -108,16 +108,22 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end, taMetaRight) {
     if (shown >= 0) fill(shown);
   });
 
-  function size() {
+  let lastW = 0, lastH = 0, lastA = -1, lastS = -1;
+  function size(force = false) {
     const w = Math.max(1, stage.clientWidth);
     const h = Math.max(1, stage.clientHeight);
-    R.setPixelRatio(Math.min(devicePixelRatio || 1, w < 820 ? 1.5 : 2));
+    // Ignore tiny iOS Safari address-bar height bounces during vertical scroll so WebGL never flashes/jumps
+    if (!force && lastW > 0 && Math.abs(w - lastW) <= 1 && Math.abs(h - lastH) < 140) return;
+    lastW = w; lastH = h;
+    R.setPixelRatio(Math.min(devicePixelRatio || 1, w < 820 ? 1.75 : 2));
     R.setSize(w, h, false);
     cam.aspect = w / h;
     cam.updateProjectionMatrix();
+    lastS = -1; lastA = -1;
   }
-  addEventListener("resize", size, { passive: true });
-  size();
+  addEventListener("resize", () => size(false), { passive: true });
+  addEventListener("orientationchange", () => setTimeout(() => size(true), 120), { passive: true });
+  size(true);
   // Initial frame so canvas is never blank on anchor jumps
   frame(0);
   R.render(S, cam);
@@ -133,25 +139,34 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end, taMetaRight) {
     prevNow = cur;
     const b = sec.getBoundingClientRect();
     if (b.bottom < 0 || b.top > innerHeight) return;
-    const goal = Math.max(0, Math.min(1, -b.top / Math.max(1, b.height - stage.clientHeight)));
-    const kS = calm ? 1 : 1 - Math.exp(-dt * 6.5);
+    const goal = Math.max(0, Math.min(1, -b.top / Math.max(1, b.height - lastH)));
+    const kS = calm ? 1 : 1 - Math.exp(-dt * 8.2);
     s += (goal - s) * kS;
     if (Math.abs(goal - s) < 0.00025) s = goal;
     const [p, slide] = map(s);
     if (slide >= 0 && slide !== shown) { shown = slide; fill(slide); }
-    const kA = calm ? 1 : 1 - Math.exp(-dt * 5.8);
-    a += ((slide >= 0 ? 1 : 0) - a) * kA;
-    if (Math.abs((slide >= 0 ? 1 : 0) - a) < 0.001) a = slide >= 0 ? 1 : 0;
-    const w = stage.clientWidth, h = stage.clientHeight, wide = w > 820;
-    cam.zoom = wide ? 0.88 - 0.22 * a : 1 - 0.15 * a;
-    cam.setViewOffset(w, h, wide ? -w * 0.24 * a : 0, wide ? 0 : h * 0.22 * a, w, h);
-    card.style.opacity = a.toFixed(3);
-    card.style.visibility = a > 0.05 ? "visible" : "hidden";
-    card.style.transform = `translate3d(0, ${((1 - a) * 36).toFixed(1)}px, 0)`;
-    const invA = (1 - a).toFixed(3);
-    big.style.opacity = invA;
-    if (capWrap) capWrap.style.opacity = invA;
-    if (metaBar) metaBar.style.opacity = (0.56 * (1 - a)).toFixed(3);
+    const aGoal = slide >= 0 ? 1 : 0;
+    const kA = calm ? 1 : 1 - Math.exp(-dt * 7.4);
+    a += (aGoal - a) * kA;
+    if (Math.abs(aGoal - a) < 0.001) a = aGoal;
+    const w = lastW || stage.clientWidth, h = lastH || stage.clientHeight, wide = w > 820;
+    if (Math.abs(a - lastA) > 0.0004 || Math.abs(s - lastS) > 0.0002) {
+      cam.zoom = wide ? 0.88 - 0.22 * a : 1 - 0.15 * a;
+      if (a > 0.0005 || lastA > 0.0005) {
+        cam.setViewOffset(w, h, wide ? -w * 0.24 * a : 0, wide ? 0 : h * 0.22 * a, w, h);
+      } else {
+        cam.updateProjectionMatrix();
+      }
+      card.style.opacity = a.toFixed(3);
+      card.style.visibility = a > 0.05 ? "visible" : "hidden";
+      card.style.transform = `translate3d(0, ${((1 - a) * 32).toFixed(1)}px, 0)`;
+      const invA = (1 - a).toFixed(3);
+      big.style.opacity = invA;
+      if (capWrap) capWrap.style.opacity = invA;
+      if (metaBar) metaBar.style.opacity = (0.56 * (1 - a)).toFixed(3);
+      lastA = a;
+      lastS = s;
+    }
     if (rail && Math.abs(s - lastBar) > 0.002) {
       lastBar = s;
       rail.style.transform = `scaleX(${Math.max(0.02, s).toFixed(4)})`;
@@ -525,19 +540,19 @@ function crumbly(p, rad, amp, count, size) {
     const lv = mix(0.3, 0.76, E(p, 0.48, 0.6)); milk.visible = p > 0.48; milk.position.y = lv;
     const rad = lv < 0.5 ? mix(0.8, 1.08, (lv - 0.3) / 0.2) : mix(1.08, 1.25, (lv - 0.5) / 0.26); milk.scale.set(rad, rad, 1);
     const head = span(p, 0.47, 0.5), tail = span(p, 0.58, 0.61), pour = head > 0 && tail < 1;
-    if (milk.visible && nowMs - lastNorm > 32) {
+    if (milk.visible && nowMs - lastNorm > (innerWidth < 820 ? 52 : 32)) {
       lastNorm = nowMs;
       const P = milk.geometry.attributes.position;
       for (let i = 0; i < P.count; i++) { const d = Math.hypot(P.getX(i), P.getY(i)); P.setZ(i, Math.sin(d * 24 - now * 11) * (1 - d) * (pour ? 0.045 : 0.006)); }
       P.needsUpdate = true; milk.geometry.computeVertexNormals();
     }
     stream.visible = pour;
-    if (pour && nowMs - lastStream > 34) {
+    if (pour && nowMs - lastStream > (innerWidth < 820 ? 56 : 34)) {
       lastStream = nowMs;
       jug.updateMatrixWorld();
       const a = jug.localToWorld(new T.Vector3(-0.62, 0.8, 0)), c = new T.QuadraticBezierCurve3(a, new T.Vector3(0.1, a.y, 0), new T.Vector3(0, lv, 0));
       const pts = Array.from({ length: 16 }, (_, i) => c.getPoint(mix(tail, head, i / 15)).add(new T.Vector3(Math.sin(i - now * 18) * 0.008, 0, 0)));
-      stream.geometry.dispose(); stream.geometry = new T.TubeGeometry(new T.CatmullRomCurve3(pts), 28, 0.065, 10);
+      stream.geometry.dispose(); stream.geometry = new T.TubeGeometry(new T.CatmullRomCurve3(pts), innerWidth < 820 ? 20 : 28, 0.065, innerWidth < 820 ? 8 : 10);
     }
     bits.forEach(q => {
       const at = 0.66 + q.t * 0.16, f = span(p, at - 0.06, at), sink = E(p, at, at + 0.1);

@@ -774,7 +774,7 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
   position: relative; overflow: hidden;
   display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px;
   border-radius: 99px; background: color-mix(in srgb, var(--paper) 78%, transparent);
-  backdrop-filter: blur(8px); border: 1.5px solid var(--line);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1.5px solid var(--line);
   font-size: 12px; font-weight: 700; color: var(--brand-ink);
   transition: transform 0.25s var(--ease-spring), background 0.26s var(--ease-lux), border-color 0.26s var(--ease-lux), color 0.26s var(--ease-lux);
 }
@@ -963,7 +963,7 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
   display: grid; place-items: center; font-size: 14px; font-weight: 700;
   color: #fffdf7; background: rgba(255, 253, 247, 0.18);
   border: 1px solid rgba(255, 253, 247, 0.42);
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   transition: transform 0.28s var(--ease-spring), background 0.25s var(--ease-lux);
 }
 .moment-card:hover .moment-arrow, .moment-card.is-active .moment-arrow {
@@ -1840,7 +1840,7 @@ html.lang-switching #bagFabText {
 .origins-dock-float.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
 .origin-detail-card {
   margin: 0 0 10px; padding: 18px 20px; border-radius: 22px;
-  background: rgba(255, 253, 247, 0.94); backdrop-filter: blur(8px);
+  background: rgba(255, 253, 247, 0.94); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   border: 1px solid rgba(23, 58, 39, 0.14);
   box-shadow: 0 20px 48px rgba(23, 58, 39, 0.14);
   transition: opacity 0.24s var(--ease-lux), transform 0.28s var(--ease-lux);
@@ -2059,7 +2059,7 @@ html.lang-switching #bagFabText {
 /* Modals & Drawers — silky enter animations */
 .backdrop {
   position: fixed; inset: 0; z-index: 120;
-  background: rgba(18, 28, 20, 0.52); backdrop-filter: blur(6px);
+  background: rgba(18, 28, 20, 0.52); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
   animation: backdrop-in 0.28s var(--ease-lux) both;
 }
 @keyframes backdrop-in { from { opacity: 0; } to { opacity: 1; } }
@@ -2069,7 +2069,7 @@ html.lang-switching #bagFabText {
   transform: translate(-50%, -50%); width: min(860px, calc(100% - 28px));
   max-height: calc(100svh - 36px); overflow-y: auto;
   background: color-mix(in srgb, var(--paper) 98%, transparent);
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   border-radius: 30px; border: 1px solid var(--line);
   box-shadow: 0 36px 100px rgba(20, 32, 22, 0.3);
   padding: 28px; animation: modal-spring 0.34s cubic-bezier(.22,1.25,.36,1);
@@ -2200,7 +2200,7 @@ body.vana-open .backdrop {
 }
 #vanaDrawer .vana-msg.bot {
   background: rgba(232, 237, 220, 0.84);
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
 }
 #vanaDrawer .vana-card {
   background: rgba(255, 253, 247, 0.82);
@@ -2621,10 +2621,11 @@ body.vana-open .backdrop {
     top: auto; bottom: 0; left: 0; right: 0; transform: translateY(0);
     width: 100vw; max-width: none; max-height: calc(100dvh - 36px);
     border-radius: 24px 24px 0 0; padding: 22px 18px max(20px, env(safe-area-inset-bottom));
-    animation: mobile-sheet-up 0.3s var(--ease-lux) both;
+    animation: mobile-sheet-up 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain;
   }
   .bundle-modal { padding: 0 !important; max-height: calc(100dvh - 44px); }
-  @keyframes mobile-sheet-up { from { transform: translateY(36px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  @keyframes mobile-sheet-up { from { transform: translate3d(0, 48px, 0) scale(0.985); opacity: 0; } to { transform: translate3d(0, 0, 0) scale(1); opacity: 1; } }
   .pm-photo-circle { max-width: 210px; }
   .pm-grid { gap: 16px; }
   .vana-act-btn { min-height: 44px; font-size: 12.5px; }
@@ -2729,8 +2730,16 @@ body.vana-open .backdrop {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
   .reveal { opacity: 1; transform: none; }
+  /* Keep gentle non-vestibular fades crisp on iPhone Reduce Motion / Low Power Mode */
+  .modal, .backdrop, .drawer, #vanaDrawer, .toast, .btn, .product-card, .moment-card, .stage-thumb, .origin-detail-card {
+    transition: opacity 0.2s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease !important;
+  }
 }
 
 h1, h2 { font-weight: 900; }
@@ -2762,6 +2771,82 @@ main:focus { outline: none; }
   body input, body textarea { cursor: text !important; }
 }
 .reveal, [class*="reveal"] { transition-duration: 0.34s !important; }
+
+/* iPhone / iOS Safari silky animation & tactile spring feedback layer */
+html { -webkit-text-size-adjust: 100%; }
+a, button, summary, [role="button"], .product-card, .moment-card, .stage-thumb, .bundle-card, .origin-pills button, .compass-opts button, .faq-q {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.drawer-body, .modal, .search-results, .filter-pills {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+}
+.stage-sticky, .moments-sticky, .origin-detail-card, .origins-dock-float, .install-popup, .toast, .mobile-bar, .nav {
+  -webkit-transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.touch-pointer {
+  display: block !important;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.touch-ripple {
+  will-change: transform, opacity;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+/* Tactile native-iOS press bounce across every interactive card & button */
+.btn, .pill-btn, .stage-thumb, .icon-btn, .mobile-menu-btn, .vana-fab, .top-btn,
+.mobile-bar a, .mobile-bar button, .compass-opts button, .origin-pills button, .lang-opt, .faq-q {
+  transition: transform 0.22s cubic-bezier(0.22, 1.35, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.22s ease, opacity 0.18s ease;
+}
+.btn:active, .pill-btn:active, .stage-thumb:active, .icon-btn:active, .mobile-menu-btn:active,
+.vana-fab:active, .top-btn:active, .mobile-bar a:active, .mobile-bar button:active,
+.compass-opts button:active, .origin-pills button:active, .lang-opt:active {
+  transform: scale(0.955);
+}
+.product-card:active, .bundle-card:active, .moment-card:active {
+  transform: scale(0.982) translate3d(0, 1px, 0);
+}
+.product-card.card-in {
+  transition: opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger, 0ms),
+              transform 0.42s cubic-bezier(0.22, 1.25, 0.36, 1) var(--stagger, 0ms),
+              box-shadow 0.26s ease;
+}
+@media (hover: none) and (pointer: coarse) {
+  .product-card.card-in .product-photo img,
+  .moment-card img {
+    transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .product-card.card-in:active .product-photo img,
+  .moment-card:active img { transform: scale(1.04); }
+  .drawer {
+    animation: ios-drawer-in 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes ios-drawer-in {
+    from { transform: translate3d(100%, 0, 0); }
+    to { transform: translate3d(0, 0, 0); }
+  }
+  .stage-cutout-wrap img {
+    will-change: transform, opacity;
+    transition: transform 0.46s cubic-bezier(0.22, 1.2, 0.36, 1), opacity 0.32s ease;
+  }
+  .stage-copy > * {
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+  }
+  .mobile-bar {
+    background: color-mix(in srgb, var(--story-bg) 92%, transparent);
+    backdrop-filter: blur(18px) saturate(1.4);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  }
+  .ach {
+    will-change: transform, opacity;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+}
 
 /* Single clean dark block-game Achievement toast (positioned cleanly BELOW sticky header, zero overlap) */
 .ach {

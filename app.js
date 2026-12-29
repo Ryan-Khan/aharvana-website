@@ -1463,7 +1463,7 @@ function initMotion() {
         revObs.unobserve(en.target);
       }
     });
-  }, { threshold: 0.12 });
+  }, { threshold: 0.06, rootMargin: "0px 0px -20px 0px" });
   $$(".reveal").forEach(el => revObs.observe(el));
 
   const storyObs = new IntersectionObserver(entries => {
@@ -1558,10 +1558,14 @@ function initMotion() {
 
     let tpHideTimer = null;
     let tx = -100, ty = -100, fx = -100, fy = -100;
-    let tpRunning = false;
-    const tpLoop = () => {
-      fx += (tx - fx) * 0.28;
-      fy += (ty - fy) * 0.28;
+    let tpRunning = false, tpPrev = performance.now();
+    const tpLoop = now => {
+      const cur = now || performance.now();
+      const dt = Math.min(0.05, Math.max(0.001, (cur - tpPrev) * 0.001));
+      tpPrev = cur;
+      const k = 1 - Math.exp(-dt * 18);
+      fx += (tx - fx) * k;
+      fy += (ty - fy) * k;
       tp.style.transform = `translate3d(${fx.toFixed(1)}px, ${fy.toFixed(1)}px, 0)`;
       if (tp.classList.contains("active") || Math.abs(tx - fx) > 0.4 || Math.abs(ty - fy) > 0.4) {
         requestAnimationFrame(tpLoop);
@@ -1570,7 +1574,7 @@ function initMotion() {
       }
     };
     const ensureLoop = () => {
-      if (!tpRunning) { tpRunning = true; requestAnimationFrame(tpLoop); }
+      if (!tpRunning) { tpRunning = true; tpPrev = performance.now(); requestAnimationFrame(tpLoop); }
     };
     const spawnRipple = (x, y, isAction) => {
       const r = document.createElement("span");

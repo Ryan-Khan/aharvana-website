@@ -7,6 +7,14 @@ Fullscreen map demo: https://ryan-khan.github.io/aharvana-website/map-demo.html
 
 ---
 
+## [v1.27.1] — 2026-12-29
+### iPhone & iOS Safari Animation Polish — ProMotion 120 Hz, Tactile Spring Physics & Stable 3D Scroll
+- **Fixed iOS Safari 3D Scroll Jump & GC Stutter (`bowl-scene.js`, `bowl-scene.css`):** Guarded WebGL resize against Safari's collapsing address bar (`< 140px` height bounce ignored), kept crisp mobile DPR (`1.75` max), switched scroll/card smoothing to snappy dt-independent exponential curves (`8.2` / `7.4` for 60 Hz & 120 Hz ProMotion iPhones), guarded `setViewOffset()` rebuilds when idle, throttled mobile milk-pour normal/tube rebuilds (`52–56 ms`) to cut WebKit GC stutter, and added GPU layer compositing (`translateZ(0)`, `backface-visibility: hidden`) on `.f-stage`, canvas, and cards.
+- **Silky ProMotion Map Zoom & Touch Pointer (`extras.js`, `app.js`):** Upgraded India → Tamil Nadu map scroll zoom (`1 - Math.exp(-dt * 11)`) and live mobile touch pointer (`1 - Math.exp(-dt * 18)`) to dt-independent smoothing with stable viewport height locking (`stableVh`). Lowered `.reveal` `IntersectionObserver` threshold (`0.12` → `0.06`, `rootMargin: -20px`) so tall mobile cards never stall invisible.
+- **Native-App iPhone Micro-Animations & Frosted Glass (`styles.css`):** Added missing `-webkit-backdrop-filter` prefixes across 6 glass components, `-webkit-tap-highlight-color: transparent` + `touch-action: manipulation`, smooth `-webkit-overflow-scrolling: touch` + `overscroll-behavior-y: contain` on sheets/drawers, spring press `:active` scale feedback on buttons/cards/tabs/bottom bar, silky cubic-bezier drawer/modal bottom-sheet entrances, and gentle `0.2s` non-vestibular fades under iOS Reduce Motion / Low Power Mode instead of harsh snaps. Bumped asset versions (`styles.css?v=58`, `bowl-scene.css?v=8`, `app.js?v=53`, `extras.js?v=52`, `bowl-scene.js?v=14`, `sw.js` `aharvana-pwa-v16`).
+
+---
+
 ## [v1.27.0] — 2026-12-28
 ### Polished `v1.26.0` Release — Smooth Micro-Transitions, Restored Sound Toggle, Upgraded Achievement Toast & SEO
 - **Fixed Broken Global Animations (`styles.css`):** Replaced the blanket `*, *::before, *::after { animation-duration: .01ms !important }` rule (which killed modal springs, Vana glass overlay, drawer slides & loader feedback) with targeted hiding of loud decorative elements while preserving calm, purposeful UI micro-transitions and full `prefers-reduced-motion` support.

@@ -710,11 +710,16 @@
     } else if (section && svg) {
       applyZoom(0);
       lastAppliedZ = 0;
-      const tickMap = () => {
+      let mapPrev = performance.now(), stableVh = window.innerHeight;
+      const tickMap = now => {
+        const cur = now || performance.now();
+        const dt = Math.min(0.05, Math.max(0.001, (cur - mapPrev) * 0.001));
+        mapPrev = cur;
         const sr = section.getBoundingClientRect();
-        const travel = Math.max(1, sr.height - window.innerHeight);
+        const travel = Math.max(1, sr.height - stableVh);
         const target = clamp(-sr.top / travel, 0, 1);
-        smoothZ += (target - smoothZ) * 0.16;
+        const k = 1 - Math.exp(-dt * 11);
+        smoothZ += (target - smoothZ) * k;
         if (Math.abs(target - smoothZ) < 0.0005) smoothZ = target;
         if (Math.abs(smoothZ - lastAppliedZ) > 0.0002) {
           lastAppliedZ = smoothZ;
@@ -729,12 +734,17 @@
       const wakeMap = () => {
         if (!mapRunning) {
           mapRunning = true;
+          mapPrev = performance.now();
           requestAnimationFrame(tickMap);
         }
       };
       window.addEventListener("scroll", wakeMap, { passive: true });
-      window.addEventListener("resize", () => { measureMap(); wakeMap(); }, { passive: true });
-      window.addEventListener("load", () => { measureMap(); wakeMap(); }, { once: true });
+      window.addEventListener("resize", () => {
+        if (Math.abs(window.innerHeight - stableVh) > 140) stableVh = window.innerHeight;
+        measureMap(); wakeMap();
+      }, { passive: true });
+      window.addEventListener("orientationchange", () => setTimeout(() => { stableVh = window.innerHeight; measureMap(); wakeMap(); }, 120), { passive: true });
+      window.addEventListener("load", () => { stableVh = window.innerHeight; measureMap(); wakeMap(); }, { once: true });
       wakeMap();
     }
   }

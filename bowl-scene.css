@@ -35,11 +35,18 @@
   height: 100vh; height: 100svh; height: 100dvh;
   overflow: hidden;
   touch-action: pan-y;
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
 }
 .f-stage canvas {
   position: absolute; inset: 0;
   display: block; width: 100%; height: 100%;
   pointer-events: none;
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+  will-change: contents;
 }
 
 /* Subtle top poster corner metadata matching hero .poster-top-meta */
@@ -288,6 +295,11 @@
     left: 4vw; right: 4vw; width: auto; top: auto;
     bottom: calc(68px + env(safe-area-inset-bottom));
     max-height: 54%; padding: 18px; border-radius: 24px;
+    -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain;
+    -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  }
+  .f-big, .f-cap-wrap, .f-meta-bar {
+    -webkit-backface-visibility: hidden; backface-visibility: hidden;
   }
   .f-card h2, .f-card .f-kicker { display: none; }
   .f-card h3 { font-size: 1.48rem; margin-bottom: 8px; }
