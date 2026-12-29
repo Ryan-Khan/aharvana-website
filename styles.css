@@ -2367,14 +2367,22 @@ body.vana-open .backdrop {
 .reveal.in-view { opacity: 1; transform: translateY(0) scale(1); }
 
 .product-card {
-  opacity: 0; transform: translateY(30px) scale(0.97);
-  transition: opacity 0.6s cubic-bezier(.22,1,.36,1) var(--stagger, 0ms), transform 0.62s cubic-bezier(.22,1,.36,1) var(--stagger, 0ms), box-shadow 0.24s ease;
-  will-change: transform;
+  opacity: 0; transform: translate3d(0, 26px, 0) scale(0.975);
+  transition: opacity 0.54s cubic-bezier(.22,1,.36,1) var(--stagger, 0ms), transform 0.56s cubic-bezier(.22,1,.36,1) var(--stagger, 0ms), box-shadow 0.24s ease;
 }
-.product-card.card-in { opacity: 1; transform: translateY(0) scale(1); }
+.product-card.card-in { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 .product-card.card-in:hover { box-shadow: var(--shadow-lg); }
-.product-card .product-photo { clip-path: inset(12% 0 0 0 round 0); transition: clip-path 0.8s cubic-bezier(.22,1,.36,1) var(--stagger, 0ms); }
-.product-card.card-in .product-photo { clip-path: inset(0 0 0 0 round 0); }
+/* GPU-only photo reveal (replaces slow clip-path software paint on iPhone XR / iOS WebKit!) */
+.product-card .product-photo { overflow: hidden; }
+.product-card .product-photo img {
+  opacity: 0.92;
+  transform: scale(1.06) translate3d(0, 8px, 0);
+  transition: transform 0.68s cubic-bezier(.22,1,.36,1) var(--stagger, 0ms), opacity 0.5s ease var(--stagger, 0ms);
+}
+.product-card.card-in .product-photo img {
+  opacity: 1;
+  transform: scale(1) translate3d(0, 0, 0);
+}
 
 .marquee-track-outer { will-change: transform; transition: transform 0.12s linear; }
 .hero-stamp, .hero-sat-top, .hero-sat-bottom, .hero-giant-word, .stage-ghost, .moment-card, .promo-banner, .promo-stamp { will-change: transform; }
@@ -2846,6 +2854,54 @@ a, button, summary, [role="button"], .product-card, .moment-card, .stage-thumb, 
     -webkit-backface-visibility: hidden;
     backface-visibility: hidden;
   }
+}
+
+/* Tier-adaptive iPhone XR / A12 / 3 GB RAM tuning (driven by device-profile.js) */
+html[data-tier="lite"] #vanaDrawer {
+  backdrop-filter: blur(var(--blur-glass, 8px)) saturate(1.2);
+  -webkit-backdrop-filter: blur(var(--blur-glass, 8px)) saturate(1.2);
+  background: rgba(255, 253, 247, 0.88);
+}
+html[data-tier="lite"] .mobile-bar,
+html[data-tier="lite"] .nav,
+html[data-tier="lite"] .modal,
+html[data-tier="lite"] .stage-thumb,
+html[data-tier="lite"] .moment-arrow,
+html[data-tier="lite"] .origin-detail-card,
+html[data-tier="lite"] #vanaDrawer .vana-msg.bot {
+  backdrop-filter: blur(var(--blur-ui, 6px));
+  -webkit-backdrop-filter: blur(var(--blur-ui, 6px));
+}
+html[data-tier="lite"] .hero-stamp,
+html[data-tier="lite"] .hero-sat-top,
+html[data-tier="lite"] .hero-sat-bottom,
+html[data-tier="lite"] .hero-giant-word,
+html[data-tier="lite"] .stage-ghost,
+html[data-tier="lite"] .promo-stamp,
+html[data-tier="lite"] .marquee-track-outer {
+  will-change: auto;
+}
+html[data-tier="lite"] .product-card {
+  box-shadow: 0 4px 16px rgba(20, 40, 28, 0.08);
+}
+html[data-tier="lite"] .reveal {
+  transform: translate3d(0, 20px, 0);
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms),
+              transform 0.44s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms);
+}
+html[data-tier="lite"] .reveal.in-view { transform: translate3d(0, 0, 0); }
+html[data-device="iphone-xr"] .poster-hero,
+html[data-device="iphone-compact"] .poster-hero {
+  min-height: calc(var(--stable-vh, 100svh) - 60px);
+}
+html[data-ios="1"] .drawer,
+html[data-ios="1"] .modal,
+html[data-ios="1"] .ach {
+  -webkit-font-smoothing: antialiased;
+}
+html[data-ios="1"] .moment-card {
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
 }
 
 /* Single clean dark block-game Achievement toast (positioned cleanly BELOW sticky header, zero overlap) */

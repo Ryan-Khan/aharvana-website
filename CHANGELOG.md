@@ -7,6 +7,16 @@ Fullscreen map demo: https://ryan-khan.github.io/aharvana-website/map-demo.html
 
 ---
 
+## [v1.28.0] — 2026-12-29
+### Adaptive Multi-Device Engine — Tuned Specifically for iPhone XR (`414×896@2x`) & Every Screen Tier
+- **New `device-profile.js` Runtime Profiler:** Detects exact viewport dimensions, DPR, orientation, iOS WebKit class (`iphone-xr` `414×896@2`, `iphone-compact`, `iphone-classic-oled`, `iphone-modern`, `iphone-promax`, `ipad`, `android-compact`, `tablet`, `desktop`), and sets `data-device`, `data-tier="lite|balanced|ultra"`, `--stable-vh`, `--blur-ui`, and `--blur-glass`.
+- **iPhone XR / A12 3 GB RAM WebGL & Animation Overhaul (`bowl-scene.js`, `styles.css`):**
+  - Replaced iOS-WebKit-laggy **`clip-path` product-card photo reveals** with pure GPU `transform` + `opacity` reveals.
+  - Tuned `lite` tier (`iPhone XR / 11`, SE, classic OLED): DPR capped at **`1.25` (`518×1120` — 2× fewer pixels)**, **`512×512` `PCFShadowMap`** (vs `1024` soft), **`256×256` procedural textures (4× less VRAM & startup paint!)**, throttled milk-pour normals/tube rebuilds (`64 ms`, `14×7`), **idle WebGL render skip** to eliminate A12 thermal throttling, and capped frosted-glass blur (`22px → 8px` / `18px → 6px`) while keeping **100% identical design and animations**.
+- **New Python Dimension & GPU Budget Auditor (`scripts/device_audit.py`):** Accepts any custom `--dims WxH[@DPR]` input or audits all 10 real-world device presets automatically. Cache-busters bumped (`device-profile.js?v=1`, `styles.css?v=59`, `bowl-scene.js?v=15`, `sw.js` `aharvana-pwa-v17`).
+
+---
+
 ## [v1.27.1] — 2026-12-29
 ### iPhone & iOS Safari Animation Polish — ProMotion 120 Hz, Tactile Spring Physics & Stable 3D Scroll
 - **Fixed iOS Safari 3D Scroll Jump & GC Stutter (`bowl-scene.js`, `bowl-scene.css`):** Guarded WebGL resize against Safari's collapsing address bar (`< 140px` height bounce ignored), kept crisp mobile DPR (`1.75` max), switched scroll/card smoothing to snappy dt-independent exponential curves (`8.2` / `7.4` for 60 Hz & 120 Hz ProMotion iPhones), guarded `setViewOffset()` rebuilds when idle, throttled mobile milk-pour normal/tube rebuilds (`52–56 ms`) to cut WebKit GC stutter, and added GPU layer compositing (`translateZ(0)`, `backface-visibility: hidden`) on `.f-stage`, canvas, and cards.

@@ -4,6 +4,20 @@
    Film 2: #kitchen-film (Shared beveled stove, dosa, idli, crumbly 3D-instanced laddus & feast)
    ========================================================== */
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const getDev = () => window.AharvanaDevice || {
+  tier: innerWidth < 460 ? "lite" : innerWidth < 820 ? "balanced" : "ultra",
+  dprCap: innerWidth < 820 ? 1.35 : 2,
+  shadowSize: innerWidth < 460 ? 512 : innerWidth < 820 ? 1024 : 2048,
+  texSize: innerWidth < 460 ? 256 : innerWidth < 820 ? 384 : 512,
+  milkMs: innerWidth < 460 ? 64 : innerWidth < 820 ? 46 : 32,
+  tubeSeg: innerWidth < 460 ? 14 : innerWidth < 820 ? 20 : 28,
+  tubeRad: innerWidth < 460 ? 7 : innerWidth < 820 ? 8 : 10,
+  antialias: innerWidth >= 460,
+  softShadow: innerWidth >= 460,
+  scrollEase: innerWidth < 460 ? 9.5 : 8.2,
+};
+const DEV = getDev();
+const TEX_SIZE = DEV.texSize || 384;
 
 function film(sec, stage, R, S, cam, frame, titles, holds, end, taMetaRight) {
   const q = c => stage.querySelector(c);
@@ -108,14 +122,15 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end, taMetaRight) {
     if (shown >= 0) fill(shown);
   });
 
-  let lastW = 0, lastH = 0, lastA = -1, lastS = -1;
+  let lastW = 0, lastH = 0, lastA = -1, lastS = -1, idleTick = 0;
   function size(force = false) {
+    const d = getDev();
     const w = Math.max(1, stage.clientWidth);
     const h = Math.max(1, stage.clientHeight);
     // Ignore tiny iOS Safari address-bar height bounces during vertical scroll so WebGL never flashes/jumps
     if (!force && lastW > 0 && Math.abs(w - lastW) <= 1 && Math.abs(h - lastH) < 140) return;
     lastW = w; lastH = h;
-    R.setPixelRatio(Math.min(devicePixelRatio || 1, w < 820 ? 1.75 : 2));
+    R.setPixelRatio(Math.min(devicePixelRatio || 1, d.dprCap || (w < 820 ? 1.35 : 2)));
     R.setSize(w, h, false);
     cam.aspect = w / h;
     cam.updateProjectionMatrix();
@@ -140,17 +155,21 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end, taMetaRight) {
     const b = sec.getBoundingClientRect();
     if (b.bottom < 0 || b.top > innerHeight) return;
     const goal = Math.max(0, Math.min(1, -b.top / Math.max(1, b.height - lastH)));
-    const kS = calm ? 1 : 1 - Math.exp(-dt * 8.2);
+    const easeRate = getDev().scrollEase || 8.2;
+    const kS = calm ? 1 : 1 - Math.exp(-dt * easeRate);
     s += (goal - s) * kS;
     if (Math.abs(goal - s) < 0.00025) s = goal;
     const [p, slide] = map(s);
     if (slide >= 0 && slide !== shown) { shown = slide; fill(slide); }
     const aGoal = slide >= 0 ? 1 : 0;
-    const kA = calm ? 1 : 1 - Math.exp(-dt * 7.4);
+    const kA = calm ? 1 : 1 - Math.exp(-dt * (easeRate - 0.8));
     a += (aGoal - a) * kA;
     if (Math.abs(aGoal - a) < 0.001) a = aGoal;
+    const moved = Math.abs(a - lastA) > 0.0004 || Math.abs(s - lastS) > 0.0002;
+    // Skip redundant WebGL draws while resting still on lite iOS devices (prevents A12 thermal throttle!)
+    if (!moved && getDev().tier === "lite" && ++idleTick % 3 !== 0) return;
     const w = lastW || stage.clientWidth, h = lastH || stage.clientHeight, wide = w > 820;
-    if (Math.abs(a - lastA) > 0.0004 || Math.abs(s - lastS) > 0.0002) {
+    if (moved) {
       cam.zoom = wide ? 0.88 - 0.22 * a : 1 - 0.15 * a;
       if (a > 0.0005 || lastA > 0.0005) {
         cam.setViewOffset(w, h, wide ? -w * 0.24 * a : 0, wide ? 0 : h * 0.22 * a, w, h);
@@ -218,7 +237,7 @@ const E = (p, a, b) => ease(span(p, a, b)), mix = (a, b, t) => a + (b - a) * t;
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const any = a => a[(rnd() * a.length) | 0];
 
-function paint(base, tones, n, size, extra, w = 512) {
+function paint(base, tones, n, size, extra, w = TEX_SIZE) {
   const c = document.createElement("canvas"); c.width = c.height = w;
   const g = c.getContext("2d"); g.fillStyle = base; g.fillRect(0, 0, w, w);
   for (let i = 0; i < n; i++) {
@@ -342,15 +361,17 @@ function studio(id, fallbackStage = false) {
   const stage = sec.firstElementChild;
   let R;
   try {
-    R = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+    const d = getDev();
+    R = new T.WebGLRenderer({ antialias: d.antialias !== false, alpha: true, powerPreference: "high-performance" });
   } catch {
     sec.hidden = true;
     if (fallbackStage) { const fs = document.getElementById("flavour-stage"); if (fs) fs.hidden = false; }
     return null;
   }
-  R.setPixelRatio(Math.min(devicePixelRatio || 1, innerWidth < 820 ? 1.5 : 2));
+  const d = getDev();
+  R.setPixelRatio(Math.min(devicePixelRatio || 1, d.dprCap || (innerWidth < 820 ? 1.5 : 2)));
   R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.06;
-  R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+  R.shadowMap.enabled = true; R.shadowMap.type = d.softShadow === false ? T.PCFShadowMap : T.PCFSoftShadowMap;
   R.domElement.addEventListener("webglcontextlost", e => e.preventDefault(), false);
   stage.prepend(R.domElement);
 
@@ -362,7 +383,7 @@ function studio(id, fallbackStage = false) {
   S.environment = new T.PMREMGenerator(R).fromScene(env, 0.03).texture;
   S.add(new T.HemisphereLight(0xfff1e0, 0x6a4a30, 0.28));
   const sun = new T.DirectionalLight(col(0xffdfb8), 2.05); sun.position.set(-6, 8, 3); sun.castShadow = true;
-  const sm = innerWidth < 820 ? 1024 : 2048;
+  const sm = d.shadowSize || (innerWidth < 820 ? 1024 : 2048);
   sun.shadow.mapSize.set(sm, sm); sun.shadow.bias = -0.0002; sun.shadow.normalBias = 0.025;
   Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7 }); S.add(sun);
   const rim = new T.DirectionalLight(col(0xffb870), 0.85); rim.position.set(5, 3, -6); S.add(rim);
@@ -540,19 +561,20 @@ function crumbly(p, rad, amp, count, size) {
     const lv = mix(0.3, 0.76, E(p, 0.48, 0.6)); milk.visible = p > 0.48; milk.position.y = lv;
     const rad = lv < 0.5 ? mix(0.8, 1.08, (lv - 0.3) / 0.2) : mix(1.08, 1.25, (lv - 0.5) / 0.26); milk.scale.set(rad, rad, 1);
     const head = span(p, 0.47, 0.5), tail = span(p, 0.58, 0.61), pour = head > 0 && tail < 1;
-    if (milk.visible && nowMs - lastNorm > (innerWidth < 820 ? 52 : 32)) {
+    const milkMs = getDev().milkMs || (innerWidth < 820 ? 52 : 32);
+    if (milk.visible && nowMs - lastNorm > milkMs) {
       lastNorm = nowMs;
       const P = milk.geometry.attributes.position;
       for (let i = 0; i < P.count; i++) { const d = Math.hypot(P.getX(i), P.getY(i)); P.setZ(i, Math.sin(d * 24 - now * 11) * (1 - d) * (pour ? 0.045 : 0.006)); }
       P.needsUpdate = true; milk.geometry.computeVertexNormals();
     }
     stream.visible = pour;
-    if (pour && nowMs - lastStream > (innerWidth < 820 ? 56 : 34)) {
+    if (pour && nowMs - lastStream > milkMs) {
       lastStream = nowMs;
       jug.updateMatrixWorld();
       const a = jug.localToWorld(new T.Vector3(-0.62, 0.8, 0)), c = new T.QuadraticBezierCurve3(a, new T.Vector3(0.1, a.y, 0), new T.Vector3(0, lv, 0));
       const pts = Array.from({ length: 16 }, (_, i) => c.getPoint(mix(tail, head, i / 15)).add(new T.Vector3(Math.sin(i - now * 18) * 0.008, 0, 0)));
-      stream.geometry.dispose(); stream.geometry = new T.TubeGeometry(new T.CatmullRomCurve3(pts), innerWidth < 820 ? 20 : 28, 0.065, innerWidth < 820 ? 8 : 10);
+      stream.geometry.dispose(); stream.geometry = new T.TubeGeometry(new T.CatmullRomCurve3(pts), getDev().tubeSeg || 20, 0.065, getDev().tubeRad || 8);
     }
     bits.forEach(q => {
       const at = 0.66 + q.t * 0.16, f = span(p, at - 0.06, at), sink = E(p, at, at + 0.1);
