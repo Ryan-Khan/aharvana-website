@@ -801,14 +801,18 @@ function renderMoments() {
 
   measureMoments();
   applyArc(0);
+  let momPrev = performance.now();
   momentsCtrl = {
     measure: measureMoments,
     tick: (sy) => {
       if (!isDesktopSticky()) return false;
       const vh = window.innerHeight;
-      if (sy + vh < cachedTopAbs - 260 || sy > cachedTopAbs + cachedTravel + vh + 260) return false;
+      if (sy + vh < cachedTopAbs - 260 || sy > cachedTopAbs + cachedTravel + vh + 260) { momPrev = performance.now(); return false; }
+      const now = performance.now();
+      const dt = Math.min(0.05, Math.max(0.001, (now - momPrev) * 0.001));
+      momPrev = now;
       const targetPct = Math.min(1, Math.max(0, (sy - cachedTopAbs) / cachedTravel));
-      smoothPct += (targetPct - smoothPct) * 0.14;
+      smoothPct += (targetPct - smoothPct) * (1 - Math.exp(-dt * 9.6));
       if (Math.abs(targetPct - smoothPct) < 0.0008) {
         if (smoothPct === targetPct) return false;
         smoothPct = targetPct;

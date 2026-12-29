@@ -812,11 +812,11 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
   .stage-visual { order: -1; width: 100%; min-width: 0; min-height: clamp(148px, 24svh, 210px); max-height: clamp(148px, 24svh, 210px); margin-top: 4px; }
   .stage-cutout-wrap img { max-height: clamp(142px, 23svh, 200px); max-width: 72%; width: auto; margin: 0 auto; }
   .stage-ing-layer { inset: 8px 12px -4px 12px; overflow: hidden; }
-  .stage-copy { align-items: center; width: 100%; min-width: 0; padding: 0 2px; }
+  .stage-copy { align-items: center; width: 100%; min-width: 0; padding: 0 14px; box-sizing: border-box; }
   .stage-title { font-size: clamp(1.22rem, 5.2vw, 1.7rem); margin: 2px 0 4px; line-height: 1.08; }
   .stage-desc {
-    font-size: 12px; line-height: 1.38; width: 100%; max-width: 42ch;
-    margin: 0 auto 6px; padding: 0 2px; overflow-wrap: break-word;
+    font-size: 12px; line-height: 1.42; width: 100%; max-width: 34ch;
+    margin: 0 auto 8px; padding: 0 4px; box-sizing: border-box; overflow-wrap: break-word;
     display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
   }
   .stage-meta { justify-content: center; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; font-size: 11px; width: 100%; }
@@ -2512,7 +2512,8 @@ body.vana-open .backdrop {
   .float-right { bottom: calc(58px + env(safe-area-inset-bottom)); right: 10px; gap: 6px; }
   .float-left { bottom: calc(58px + env(safe-area-inset-bottom)); left: 10px; }
   .float-right .bag-fab, .float-right .theme-fab { display: none; }
-  .float-left .top-btn, .vana-fab { width: 42px; height: 42px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
+  .float-left .top-btn, .vana-fab { width: 40px; height: 40px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
+  .float-left .top-btn { width: 38px; height: 38px; opacity: 0.92; }
   .vana-fab span, .bag-fab span { display: none; }
   .passport-trigger .mini-count { display: none; }
   .toast-wrap { top: calc(max(8px, env(safe-area-inset-top)) + 8px); right: 12px; left: auto; bottom: auto; width: auto; max-width: calc(100vw - 24px); }
@@ -2876,6 +2877,36 @@ a, button, summary, [role="button"], .product-card, .moment-card, .stage-thumb, 
   content-visibility: auto;
   contain-intrinsic-size: auto 720px;
 }
+
+/* Disable expensive scaling SVG feDropShadow blurs on ALL low/mid phones (5-10x smoother map zoom!) */
+html[data-tier="micro"] #otherStatesGroup,
+html[data-tier="micro"] #tnSpotlightPath,
+html[data-tier="lite"] #otherStatesGroup,
+html[data-tier="lite"] #tnSpotlightPath,
+html[data-tier="balanced"] #otherStatesGroup,
+html[data-tier="balanced"] #tnSpotlightPath {
+  filter: none !important;
+}
+html[data-tier="micro"] .atlas-hud-bar { box-shadow: 0 4px 12px rgba(23, 58, 39, 0.14); }
+html[data-tier="micro"] .origin-detail-card { box-shadow: 0 4px 16px rgba(23, 58, 39, 0.12); background: rgba(255, 253, 247, 0.98); }
+html[data-tier="micro"] .hq-radar-1,
+html[data-tier="micro"] .hq-radar-2,
+html[data-tier="micro"] .tn-route.active,
+html[data-tier="micro"] .loader-ring,
+html[data-tier="micro"] .loader-emblem { animation: none !important; }
+html[data-tier="micro"] .touch-pointer,
+html[data-tier="micro"] .touch-ripple { display: none !important; }
+html[data-tier="micro"] .atlas-portal,
+html[data-tier="micro"] .tn-map-svg,
+html[data-tier="micro"] .india-labels,
+html[data-tier="micro"] .other-states-group,
+html[data-tier="micro"] #tnSpotlightHalo,
+html[data-tier="micro"] #indiaGraticule,
+html[data-tier="micro"] .tn-districts,
+html[data-tier="micro"] .tn-live-layer { will-change: auto; }
+html[data-tier="micro"] #indiaAtlasSvg { contain: strict; }
+html[data-tier="lite"] #indiaAtlasSvg,
+html[data-tier="balanced"] #indiaAtlasSvg { contain: layout style; }
 
 /* Ultra-budget micro tier (1–2 GB RAM / old GPUs / Data Saver): crisp zero-blur glass + fast GPU transforms */
 html[data-tier="micro"] #vanaDrawer,

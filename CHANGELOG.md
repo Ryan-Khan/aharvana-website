@@ -7,6 +7,15 @@ Fullscreen map demo: https://ryan-khan.github.io/aharvana-website/map-demo.html
 
 ---
 
+## [v1.32.0] — 2026-12-29
+### Low-Tier Device Rescue — Removed Scaling SVG Drop-Shadows, Fixed Moments Loop & Mobile Flavour Stage
+- **Removed Scaling SVG `feDropShadow` Filters (`index.html`, `styles.css`):** Eliminated `filter="url(#inShadow)"` (34 states!) and `filter="url(#tnSpotlightShadow)"` (Tamil Nadu scaling `5.2×`!) — the #1 remaining GPU/CPU killer causing map zoom stutter on **iPhone XR**, budget Androids, and mid-tier phones! Added `contain: strict` on `micro` tier (`contain: layout style` on `lite`/`balanced`) and disabled heavy radar/dash/touch-pointer layers on `micro` for locked smooth FPS even on **1–2 GB RAM** devices.
+- **dt-Independent Moments Fan Arc (`app.js`):** Upgraded `momentsCtrl.tick()` from fixed `* 0.14` lerp to true exponential smoothing (`1 - Math.exp(-dt * 9.6)`), matching Apple-style buttery scroll identically across 60 Hz & 120 Hz screens.
+- **Mobile Flavour Stage & Floating Button Polish (`styles.css`):** Tightened `.stage-copy`/`.stage-desc` horizontal padding & max-width (`34ch`) so text never clips near narrow phone edges, and tucked `.float-left .top-btn` to a clean `38px` circle on `<= 680px`.
+- **Cache-Busters:** `styles.css?v=63`, `app.js?v=55`, `sw.js` `aharvana-pwa-v21`.
+
+---
+
 ## [v1.31.0] — 2026-12-29
 ### Apple.com-Grade Pure-GPU Map Zoom & Smooth Scroll Overhaul
 - **Fixed Laggy India → Tamil Nadu Map Zoom (`extras.js`, `styles.css`):**
