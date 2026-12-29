@@ -1290,17 +1290,23 @@ function initMotion() {
   };
   measureLayout();
 
-  const renderFrame = () => {
+  let rfPrev = performance.now();
+  const renderFrame = now => {
+    const cur = now || performance.now();
+    const dt = Math.min(0.05, Math.max(0.001, (cur - rfPrev) * 0.001));
+    rfPrev = cur;
+    const kS = 1 - Math.exp(-dt * 9.6);
+    const kV = 1 - Math.exp(-dt * 14.0);
     const sy = window.scrollY;
-    smoothY += (sy - smoothY) * 0.14;
+    smoothY += (sy - smoothY) * kS;
     if (Math.abs(sy - smoothY) < 0.25) smoothY = sy;
-    heroMx += (targetHeroMx - heroMx) * 0.14;
+    heroMx += (targetHeroMx - heroMx) * kS;
     if (Math.abs(targetHeroMx - heroMx) < 0.002) heroMx = targetHeroMx;
-    heroMy += (targetHeroMy - heroMy) * 0.14;
+    heroMy += (targetHeroMy - heroMy) * kS;
     if (Math.abs(targetHeroMy - heroMy) < 0.002) heroMy = targetHeroMy;
     const delta = sy - lastY;
     lastY = sy;
-    vel += (delta - vel) * 0.22;
+    vel += (delta - vel) * kV;
     if (Math.abs(vel) < 0.06 && delta === 0) vel = 0;
 
     const pct = Math.min(1, Math.max(0, sy / L.max));
@@ -1440,6 +1446,7 @@ function initMotion() {
     if (!loopRunning) {
       measureLayout();
       loopRunning = true;
+      rfPrev = performance.now();
       requestAnimationFrame(renderFrame);
     }
   };

@@ -552,58 +552,65 @@
 
     const computeBoxes = () => {
       const vw = window.innerWidth;
-      const vh = Math.max(1, window.innerHeight);
+      const vh = Math.max(1, stableVh || window.innerHeight);
       isPhone = vw <= 960;
       const ar = vw / vh;
       if (isPhone) {
-        // Fullscreen India box sized boldly edge-to-edge on phones (mirrors desktop web feel!)
         const fw = Math.max(500, 480 * ar), fh = fw / ar;
         vbFull = [300 - fw / 2, 266 - fh / 2, fw, fh];
-        // Card-phase box: centers India cleanly & boldly inside bottom inset(39% 5% 13% 5%)!
-        const cardTop = vh * 0.39, cardBot = vh * 0.13;
+        const cardTop = vh * 0.34, cardBot = vh * 0.08;
         const cardCenterFrac = (cardTop + (vh - cardTop - cardBot) / 2) / vh;
-        const ch = (520 / 0.52), cw = ch * ar;
+        const ch = (520 / 0.56), cw = ch * ar;
         const safeCw = Math.max(cw, 540);
         const safeCh = safeCw / ar;
         vbCard = [300 - safeCw / 2, 268 + (0.5 - cardCenterFrac) * safeCh - safeCh / 2, safeCw, safeCh];
-        // Zoomed Tamil Nadu: fit 100% of TN (Tiruvallur -> Kanyakumari + pins) inside open window!
         const topPx = vw <= 680 ? 116 : 142;
-        const botPx = vw <= 680 ? 352 : 280;
-        const availFrac = Math.max(0.30, (vh - topPx - botPx) / vh);
+        const botPx = vw <= 680 ? 340 : 270;
+        const availFrac = Math.max(0.32, (vh - topPx - botPx) / vh);
         const eh = Math.max((TN_H * 1.18) / availFrac, (TN_W * 1.85) / ar);
         const ew = eh * ar;
         const safeCenterFrac = (topPx + (vh - topPx - botPx) / 2) / vh;
         vbTN = [TN_CX - ew / 2, TN_CY + (0.5 - safeCenterFrac) * eh - eh / 2, ew, eh];
       } else {
-        // Fullscreen India box filling 100vw x 100vh cleanly between top bar & bottom edge
         const topPx = 128, botPx = 34;
         const availFrac = Math.max(0.65, (vh - topPx - botPx) / vh);
         const fh = Math.max((506 * 1.12) / availFrac, 620 / ar);
         const fw = fh * ar;
         const safeCenterFrac = (topPx + (vh - topPx - botPx) / 2) / vh;
         vbFull = [300 - fw / 2, 270 + (0.5 - safeCenterFrac) * fh - fh / 2, fw, fh];
-        // Card-phase box: shifts India RIGHT so it sits dead-center inside inset(12% 5% 11% 45%)!
         const ch = 760, cw = ch * ar;
         const shiftRight = cw * 0.20;
         vbCard = [300 - shiftRight - cw / 2, 272 - ch / 2, cw, ch];
-        // Zoomed Tamil Nadu: 100% visible between top telemetry pill & bottom edge, right of dock card!
         const eh = Math.max((TN_H * 1.18) / availFrac, (TN_W * 2.1) / ar);
         const ew = eh * ar;
         vbTN = [TN_CX - ew * 0.08 - ew / 2, TN_CY + (0.5 - safeCenterFrac) * eh - eh / 2, ew, eh];
       }
+      // Keep SVG viewBox fixed ONCE (zero per-frame CPU path re-tessellation on iOS Safari!)
+      if (svg) {
+        svg.setAttribute("viewBox", "0 0 600 540");
+        svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+      }
     };
+    let stableVh = Math.max(1, window.innerHeight);
     let lastExpand = -1, lastAlt = "", lastCoord = "", lastTag = "", lastStIdx = -1, lastLiveInteractive = null, lastHudVis = null;
     let mapTop = 0, mapTravel = 1, mapRunning = false, lastAppliedZ = -1;
+    let lastIndiaOp = -1, lastRestOp = -1, lastHaloOp = -1, lastGratOp = -1, lastDistOp = -1, lastLiveOp = -1;
     const measureMap = () => {
       if (!section) return;
       const sr = section.getBoundingClientRect();
       mapTop = window.scrollY + sr.top;
-      mapTravel = Math.max(1, sr.height - window.innerHeight);
+      mapTravel = Math.max(1, sr.height - stableVh);
     };
     computeBoxes();
     measureMap();
-    window.addEventListener("resize", () => { computeBoxes(); measureMap(); lastExpand = -1; lastAppliedZ = -1; applyZoom(smoothZ); }, { passive: true });
-    window.visualViewport?.addEventListener("resize", () => { computeBoxes(); measureMap(); lastExpand = -1; lastAppliedZ = -1; applyZoom(smoothZ); }, { passive: true });
+    window.addEventListener("resize", () => {
+      if (Math.abs(window.innerHeight - stableVh) > 140) stableVh = window.innerHeight;
+      computeBoxes(); measureMap(); lastExpand = -1; lastAppliedZ = -1; applyZoom(smoothZ);
+    }, { passive: true });
+    window.addEventListener("orientationchange", () => setTimeout(() => {
+      stableVh = Math.max(1, window.innerHeight);
+      computeBoxes(); measureMap(); lastExpand = -1; lastAppliedZ = -1; applyZoom(smoothZ);
+    }, 140), { passive: true });
 
     const easeIO = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -619,30 +626,34 @@
       return [cx - w / 2, cy - h / 2, w, h];
     };
 
+    const setOp = (el, val, prev) => {
+      if (!el || Math.abs(val - prev) < 0.004) return prev;
+      el.style.opacity = val.toFixed(3);
+      return val;
+    };
+
     const applyZoom = p => {
       const tExpand = easeIO(clamp(p / 0.28));
       const tDive = easeIO(clamp((p - 0.28) / 0.54));
 
-      // 1) Expand the map portal from framed card -> full 100vw x 100dvh (only repaint clip-path when changing!)
+      // 1) Apple-style pure GPU portal reveal (ZERO fullscreen clip-path mask repaints!)
       if (Math.abs(tExpand - lastExpand) > 0.0005) {
         lastExpand = tExpand;
-        const top = (isPhone ? 39 : 12) * (1 - tExpand);
-        const right = 5 * (1 - tExpand);
-        const bottom = (isPhone ? 13 : 11) * (1 - tExpand);
-        const left = (isPhone ? 5 : 45) * (1 - tExpand);
-        const rad = (isPhone ? 22 : 28) * (1 - tExpand);
-        const clipStr = tExpand >= 0.999 ? "none" : `inset(${top.toFixed(2)}% ${right.toFixed(2)}% ${bottom.toFixed(2)}% ${left.toFixed(2)}% round ${rad.toFixed(1)}px)`;
-        if (portal) portal.style.clipPath = clipStr;
+        if (portal) {
+          const ps = isPhone ? (0.88 + 0.12 * tExpand) : (0.94 + 0.06 * tExpand);
+          const py = isPhone ? (10 * (1 - tExpand)) : 0;
+          portal.style.transform = `translate3d(0, ${py.toFixed(1)}%, 0) scale(${ps.toFixed(4)})`;
+          portal.style.borderRadius = `${((isPhone ? 24 : 28) * (1 - tExpand)).toFixed(1)}px`;
+        }
         if (portalFrame) {
-          portalFrame.style.clipPath = clipStr;
-          portalFrame.style.opacity = Math.max(0, 1 - tExpand * 1.4).toFixed(3);
+          portalFrame.style.opacity = Math.max(0, 1 - tExpand * 1.45).toFixed(3);
         }
         if (introFloat) {
-          const io = Math.max(0, 1 - tExpand * 1.55);
+          const io = Math.max(0, 1 - tExpand * 1.6);
           introFloat.style.opacity = io.toFixed(3);
           introFloat.style.transform = isPhone
-            ? `translate3d(0, ${(-28 * tExpand).toFixed(1)}px, 0)`
-            : `translate3d(${(-42 * tExpand).toFixed(1)}px, -48%, 0)`;
+            ? `translate3d(0, ${(-26 * tExpand).toFixed(1)}px, 0)`
+            : `translate3d(${(-40 * tExpand).toFixed(1)}px, -48%, 0)`;
           introFloat.style.pointerEvents = io > 0.2 ? "auto" : "none";
         }
       }
@@ -653,24 +664,29 @@
         if (compassEl) compassEl.classList.toggle("is-zoomed", hv);
       }
 
-      // 2) Smooth camera: framed India -> fullscreen India -> exponential dive to Tamil Nadu!
+      // 2) Pure GPU translate3d + scale camera zoom on FIXED viewBox (120 FPS buttery on iPhone!)
       const vb = p <= 0.28 ? lerpBox(vbCard, vbFull, tExpand, false) : lerpBox(vbFull, vbTN, tDive, true);
-      svg?.setAttribute("viewBox", `${vb[0].toFixed(2)} ${vb[1].toFixed(2)} ${vb[2].toFixed(2)} ${vb[3].toFixed(2)}`);
+      if (svg) {
+        const vw = window.innerWidth || 390;
+        const vh = stableVh || window.innerHeight || 844;
+        const baseScale = Math.min(vw / 600, vh / 540);
+        const targetScale = Math.min(vw / vb[2], vh / vb[3]);
+        const s = Math.max(0.4, Math.min(9.0, targetScale / Math.max(0.0001, baseScale)));
+        const cx = vb[0] + vb[2] / 2;
+        const cy = vb[1] + vb[3] / 2;
+        const tx = (300 - cx) * baseScale * s;
+        const ty = (270 - cy) * baseScale * s;
+        svg.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${s.toFixed(4)})`;
+      }
 
-      // 3) Layered dissolves: India labels fade -> other 34 states dissolve -> 37 TN districts emerge -> pins appear!
-      const indiaOp = Math.max(0, 1 - tDive * 3.4);
-      const restOp = Math.max(0, 1 - clamp((tDive - 0.14) / 0.54));
-      const haloOp = clamp((tDive - 0.34) / 0.44);
-      const gratOp = 0.085 - 0.04 * tDive;
-      const distOp = clamp((tDive - 0.36) / 0.42) * 0.76;
+      // 3) Smooth layered dissolves (only mutate DOM when value visibly changes!)
+      lastIndiaOp = setOp(labels, Math.max(0, 1 - tDive * 3.4), lastIndiaOp);
+      lastRestOp = setOp(otherStates, Math.max(0, 1 - clamp((tDive - 0.14) / 0.54)), lastRestOp);
+      lastHaloOp = setOp(tnHalo, clamp((tDive - 0.34) / 0.44), lastHaloOp);
+      lastGratOp = setOp(graticule, 0.085 - 0.04 * tDive, lastGratOp);
+      lastDistOp = setOp(districts, clamp((tDive - 0.36) / 0.42) * 0.76, lastDistOp);
       const liveOp = clamp((tDive - 0.87) / 0.12);
-
-      if (labels) labels.style.opacity = indiaOp.toFixed(3);
-      if (otherStates) otherStates.style.opacity = restOp.toFixed(3);
-      if (tnHalo) tnHalo.style.opacity = haloOp.toFixed(3);
-      if (graticule) graticule.style.opacity = gratOp.toFixed(3);
-      if (districts) districts.style.opacity = distOp.toFixed(3);
-      if (liveLayer) liveLayer.style.opacity = liveOp.toFixed(3);
+      lastLiveOp = setOp(liveLayer, liveOp, lastLiveOp);
       const li = liveOp > 0.65;
       if (li !== lastLiveInteractive) {
         lastLiveInteractive = li;
@@ -700,8 +716,8 @@
     };
 
     if (reduced) {
-      if (portal) portal.style.clipPath = "none";
-      svg?.setAttribute("viewBox", `${(TN_CX - 46).toFixed(2)} ${(TN_CY - 48).toFixed(2)} 92 96`);
+      if (portal) portal.style.transform = "none";
+      if (svg) svg.style.transform = "translate3d(0, 0, 0) scale(1)";
       if (otherStates) otherStates.style.opacity = "0";
       if (labels) labels.style.opacity = "0";
       if (districts) districts.style.opacity = "0.74";
@@ -710,22 +726,21 @@
     } else if (section && svg) {
       applyZoom(0);
       lastAppliedZ = 0;
-      let mapPrev = performance.now(), stableVh = window.innerHeight;
+      let mapPrev = performance.now();
       const tickMap = now => {
         const cur = now || performance.now();
         const dt = Math.min(0.05, Math.max(0.001, (cur - mapPrev) * 0.001));
         mapPrev = cur;
-        const sr = section.getBoundingClientRect();
-        const travel = Math.max(1, sr.height - stableVh);
-        const target = clamp(-sr.top / travel, 0, 1);
-        const k = 1 - Math.exp(-dt * 11);
+        // Cached scroll math (zero getBoundingClientRect reflow during scroll!)
+        const target = clamp((window.scrollY - mapTop) / mapTravel, 0, 1);
+        const k = 1 - Math.exp(-dt * 9.8);
         smoothZ += (target - smoothZ) * k;
-        if (Math.abs(target - smoothZ) < 0.0005) smoothZ = target;
-        if (Math.abs(smoothZ - lastAppliedZ) > 0.0002) {
+        if (Math.abs(target - smoothZ) < 0.0004) smoothZ = target;
+        if (Math.abs(smoothZ - lastAppliedZ) > 0.00018) {
           lastAppliedZ = smoothZ;
           applyZoom(smoothZ);
         }
-        if (smoothZ !== target) {
+        if (Math.abs(smoothZ - target) > 0.0002) {
           requestAnimationFrame(tickMap);
         } else {
           mapRunning = false;
@@ -739,12 +754,7 @@
         }
       };
       window.addEventListener("scroll", wakeMap, { passive: true });
-      window.addEventListener("resize", () => {
-        if (Math.abs(window.innerHeight - stableVh) > 140) stableVh = window.innerHeight;
-        measureMap(); wakeMap();
-      }, { passive: true });
-      window.addEventListener("orientationchange", () => setTimeout(() => { stableVh = window.innerHeight; measureMap(); wakeMap(); }, 120), { passive: true });
-      window.addEventListener("load", () => { stableVh = window.innerHeight; measureMap(); wakeMap(); }, { once: true });
+      window.addEventListener("load", () => { stableVh = Math.max(1, window.innerHeight); computeBoxes(); measureMap(); wakeMap(); }, { once: true });
       wakeMap();
     }
   }

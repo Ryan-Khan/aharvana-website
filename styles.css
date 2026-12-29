@@ -1767,24 +1767,36 @@ html.lang-switching #bagFabText {
 }
 .atlas-portal {
   position: absolute; inset: 0; width: 100%; height: 100%;
+  overflow: hidden;
   background: radial-gradient(ellipse at 50% 48%, #f0f5ef 0%, #dce7df 66%, #cedcd3 100%);
-  clip-path: inset(12% 5% 11% 45% round 28px);
-  will-change: clip-path;
+  transform-origin: 50% 50%;
+  transform: translate3d(0, 0, 0) scale(0.94);
+  border-radius: 28px;
+  will-change: transform;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
 }
 .atlas-portal-frame {
   position: absolute; inset: 0; pointer-events: none; z-index: 4;
   border-radius: 28px;
   box-shadow: inset 0 0 0 1.5px rgba(23, 58, 39, 0.16);
-  clip-path: inset(12% 5% 11% 45% round 28px);
-  transition: opacity 0.2s linear;
+  transition: opacity 0.25s linear;
 }
 .atlas-portal-vignette {
   position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(ellipse at center, transparent 58%, rgba(23, 58, 39, 0.1) 100%);
 }
-.tn-map-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; }
+.tn-map-svg {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  display: block; user-select: none;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+/* Zero CSS opacity transition on scroll-driven layers so GPU scroll never lags or fights JS! */
 .india-labels, .other-states-group, #tnSpotlightHalo, #indiaGraticule, .tn-districts, .tn-live-layer {
-  transition: opacity 0.12s linear;
+  will-change: opacity;
 }
 .tn-live-layer.is-interactive { pointer-events: auto !important; }
 
@@ -1891,8 +1903,11 @@ html.lang-switching #bagFabText {
     width: 100%; height: 100svh; height: 100dvh; min-height: 0;
     overflow: hidden; background: var(--cream);
   }
-  .atlas-portal { clip-path: inset(39% 5% 13% 5% round 22px); }
-  .atlas-portal-frame { border-radius: 22px; clip-path: inset(39% 5% 13% 5% round 22px); }
+  .atlas-portal { transform: translate3d(0, 10%, 0) scale(0.88); border-radius: 24px; }
+  .atlas-portal-frame { border-radius: 24px; }
+  /* Pause SVG stroke-dash/radar repaints while zooming on phones so scroll stays locked 60/120 FPS */
+  .hq-radar-1, .hq-radar-2 { animation: none; opacity: 0.35; }
+  .tn-route.active { animation: none; }
   .origins-intro-float {
     left: 18px; right: 18px; top: calc(max(12px, env(safe-area-inset-top)) + 68px);
     transform: translate3d(0, 0, 0); width: auto; text-align: left;

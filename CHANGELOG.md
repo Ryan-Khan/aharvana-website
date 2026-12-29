@@ -7,6 +7,18 @@ Fullscreen map demo: https://ryan-khan.github.io/aharvana-website/map-demo.html
 
 ---
 
+## [v1.31.0] — 2026-12-29
+### Apple.com-Grade Pure-GPU Map Zoom & Smooth Scroll Overhaul
+- **Fixed Laggy India → Tamil Nadu Map Zoom (`extras.js`, `styles.css`):**
+  - **Eliminated per-frame `svg.setAttribute("viewBox", ...)`** (which forced CPU re-tessellation of hundreds of state/district polygons every scroll frame!). Locked `viewBox="0 0 600 540"` **once** and rewrote the entire zoom & pan to **pure GPU `transform: translate3d(tx, ty, 0) scale(s)`**.
+  - **Eliminated fullscreen `clip-path: inset(...)` mask repaints** on `.atlas-portal` and `.atlas-portal-frame` — replaced with silky GPU `transform: translate3d() scale()` + `border-radius` fade.
+  - **Removed conflicting `transition: opacity 0.12s linear`** on scroll-driven SVG layers (`labels`, `otherStates`, `districts`, `tnHalo`, `liveLayer`) and skipped DOM writes when delta `< 0.004`.
+  - **Eliminated `getBoundingClientRect()` reflow inside `tickMap()`** (now uses cached `mapTop` / `mapTravel` with `stableVh` locked against iOS Safari toolbar bounce).
+  - Paused continuous `radar-ping` / `route-dash` SVG animations on mobile `<= 960px` so zoom stays **buttery 60/120 FPS**.
+- **Cache-Busters:** `styles.css?v=62`, `extras.js?v=54`, `sw.js` `aharvana-pwa-v20`.
+
+---
+
 ## [v1.30.0] — 2026-12-29
 ### Real Load-Speed Overhaul Across Every Device (`-654 KB` Initial JS, `-225 KB` PNGs, Instant Repeat Loads)
 - **Lazy 3D WebGL Loading (`index.html`):** Deferred `three.min.js` (`603 KB`) + `bowl-scene.js` (`51 KB`) until scrolling within `900px` of `#bowl-film` (`IntersectionObserver`) — slashing initial JS download/parse by **`654 KB`** on every phone. Automatically uses the crisp CSS `#flavour-stage` on `micro` / Data-Saver phones for zero lag.
