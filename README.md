@@ -5,7 +5,7 @@
 
 - **Live Website (GitHub Pages):** https://ryan-khan.github.io/aharvana-website/
 - **Fullscreen Map Demo:** https://ryan-khan.github.io/aharvana-website/map-demo.html
-- **Full Version History:** [CHANGELOG.md](CHANGELOG.md) & [GitHub Releases](https://github.com/Ryan-Khan/aharvana-website/releases) (`v1.0.0` → `v1.11.0`)
+- **Full Version History:** [CHANGELOG.md](CHANGELOG.md) & [GitHub Releases](https://github.com/Ryan-Khan/aharvana-website/releases) (`v1.0.0` → `v1.33.0`)
 
 This is my **first client website project** — transforming a static enquiry brochure into an expressive, responsive, editorial storefront experience while keeping every product fact, brand mark, contact detail, and ordering workflow authentic to the business.
 
@@ -22,7 +22,8 @@ This is my **first client website project** — transforming a static enquiry br
   - **Poster Hero** — Bespoke studio cutouts (Multi-Millet Cereal centerpiece, Curry Leaf & Almond Laddus left, crispy Dosa & fluffy Idli right) overlapping a bold **`PURE.`** wordmark with scroll parallax and rotating gold FSSAI stamp.
   - **Scroll-Driven Flavour Stage** — Sticky monochrome mood themes (`peach`, `sage`, `ivory`), strictly scroll-locked progression, and 8 real studio-lit photographic floating ingredient cutouts (`39 KB` total).
   - **Craft Moments Gallery** — Sticky vertical-to-horizontal fanned portrait arc with a curved golden horizon line.
-  - **Cinematic India → Tamil Nadu Atlas (`#origins` & `map-demo.html`)** — Built from real open-source TopoJSON (`udit-001/india-maps-data`, **35 states & UTs**, **37 Tamil Nadu districts**, **zero Sri Lanka**). Smoothly expands from a framed card to **`100vw × 100vh`**, dissolves all other 34 states away into coastal mist, reveals district borders, and locks 6 GPS-accurate interactive pins & animated supply routes only once landed.
+  - **Cinematic India → Tamil Nadu Atlas (`#origins` & `map-demo.html`)** — Built from real open-source TopoJSON (`udit-001/india-maps-data`, **35 states & UTs**, **37 Tamil Nadu districts**). As of **`v1.33.0`**, baked into **3 flat GPU-composited WebP atlas layers** with unscaled native-Retina HTML pins (cutting `index.html` by **`71.1 KB / -53.3%`** and eliminating mobile SVG re-tessellation).
+  - **4-Tier Adaptive Device Engine (`device-profile.js`, `scripts/device_audit.py`)** — Dynamically profiles `micro` (2 GB Android Go) → `lite` (iPhone XR) → `balanced` → `ultra` (desktop) with live FPS thermal downshift governor and deferred Three.js loading.
   - **Custom Circle Desktop Cursor**, kinetic scroll-velocity marquee, staggered `clip-path` reveals, top progress bar, circular back-to-top ring, and full `prefers-reduced-motion` support.
 
 - **Bilingual `EN ↔ தமிழ்` Switch & Audio Polish**
