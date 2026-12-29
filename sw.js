@@ -1,5 +1,5 @@
 /* AHARVANA — Lightweight Network-First Service Worker for PWA Installability */
-const CACHE = "aharvana-pwa-v18";
+const CACHE = "aharvana-pwa-v19";
 const SHELL = ["./", "./index.html", "./device-profile.js", "./manifest.webmanifest", "./images/icon-192.png"];
 
 self.addEventListener("install", e => {

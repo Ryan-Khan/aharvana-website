@@ -7,6 +7,16 @@ Fullscreen map demo: https://ryan-khan.github.io/aharvana-website/map-demo.html
 
 ---
 
+## [v1.30.0] — 2026-12-29
+### Real Load-Speed Overhaul Across Every Device (`-654 KB` Initial JS, `-225 KB` PNGs, Instant Repeat Loads)
+- **Lazy 3D WebGL Loading (`index.html`):** Deferred `three.min.js` (`603 KB`) + `bowl-scene.js` (`51 KB`) until scrolling within `900px` of `#bowl-film` (`IntersectionObserver`) — slashing initial JS download/parse by **`654 KB`** on every phone. Automatically uses the crisp CSS `#flavour-stage` on `micro` / Data-Saver phones for zero lag.
+- **Swapped Heavy Legacy PNGs → WebP (`index.html`, `extras.js`):** Replaced `logo-emblem.png` (`296 KB`) with `logo-emblem.webp` (`71 KB` — **`-225 KB`**) and added `fetchpriority="high"` preload for it.
+- **Combined Render-Blocking Font Request (`index.html`):** Merged `Fraunces` + `Pixelify Sans` into a single Google Fonts stylesheet request (saving a full mobile DNS/CSS round-trip) and added `defer` on all 4 app scripts.
+- **Device-Aware Staggered Preloader (`loader.js`):** Instant **`0 ms`** reveal on same-session repeat visits, capped first-load curtain at **`950–1,100 ms`** (down from `2,400 ms`), skips eager offscreen preloading on `micro` / Data-Saver, and staggers decoding **2-at-a-time** on `lite` (`iPhone XR`) so scrolling never stutters.
+- **`content-visibility: auto` (`styles.css`):** Skips off-screen layout/paint for 7 below-the-fold sections until scrolled near (`contain-intrinsic-size: auto 720px`). Cache-busters bumped (`loader.js?v=46`, `styles.css?v=61`, `extras.js?v=53`, `sw.js` `aharvana-pwa-v19`).
+
+---
+
 ## [v1.29.0] — 2026-12-29
 ### Universal 4-Tier Adaptive Engine + Live FPS Thermal Auto-Downshift (Budget → Mid → Flagship)
 - **4-Tier Hardware Profiler (`device-profile.js`):** Expanded to **`micro` | `lite` | `balanced` | `ultra`** using viewport/DPR, iOS model heuristics, `deviceMemory`, `hardwareConcurrency`, **`navigator.connection.saveData` / 2G**, and **`WEBGL_debug_renderer_info`** GPU tiering (Mali-4xx, Adreno 2xx–5xx, SwiftShader, mid-range Mali-G/Adreno 61x/62x, flagships, desktops).

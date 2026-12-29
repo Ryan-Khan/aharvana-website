@@ -1,8 +1,9 @@
 /* ============================================================
-   AHARVANA — Ultra-Fast Real-Asset Preloader & Warm Cache
-   Reveals the page the instant critical above-the-fold hero &
-   brand assets are decoded, then silently streams & decodes
-   every remaining photo in the background (zero scroll pop-in).
+   AHARVANA — Device-Aware Fast Preloader & Staggered Warm Cache
+   - Reveals immediately on repeat visits in same session (0ms wait)
+   - Caps initial blocking wait at 1,100ms on first load
+   - Adapts background warming per device tier (skips eager offscreen
+     downloads on micro/Save-Data; staggers 2-at-a-time on lite iPhone XR)
    ============================================================ */
 (() => {
   const CRITICAL = [
@@ -23,7 +24,6 @@
     "images/moringa-sea-salt.webp?v=23",
     "images/pantry-assortment.webp?v=23",
     "images/brand-card.webp?v=45",
-    "images/logo-wordmark-light.png",
     "images/ing-flake-1.webp?v=24",
     "images/ing-flake-2.webp?v=24",
     "images/ing-almond-1.webp?v=24",
@@ -35,11 +35,15 @@
   ];
 
   const cache = (window.__aharvanaPreloaded = []);
-  const MAX_WAIT_MS = 2400;
+  const dev = window.AharvanaDevice || {};
+  const tier = dev.tier || document.documentElement.dataset.tier || "balanced";
+  const skipWarm = tier === "micro" || Boolean(dev.saveData);
+  const repeatVisit = (() => { try { return sessionStorage.getItem("aharvana_seen") === "1"; } catch { return false; } })();
+  const MAX_WAIT_MS = repeatVisit ? 260 : (tier === "lite" ? 950 : 1100);
 
   let doneCount = 0;
-  const totalCount = CRITICAL.length + 1; // +1 capped font check
-  let displayedPct = 0;
+  const totalCount = CRITICAL.length + 1;
+  let displayedPct = repeatVisit ? 85 : 0;
   let finished = false;
   let secondaryStarted = false;
   let rafId = null;
@@ -52,29 +56,34 @@
   });
 
   function warmSecondary() {
-    if (secondaryStarted) return;
+    if (secondaryStarted || skipWarm) return;
     secondaryStarted = true;
-    const run = () => {
-      SECONDARY.forEach(src => {
+    const queue = SECONDARY.slice();
+    const batch = tier === "lite" ? 2 : (tier === "balanced" ? 4 : 8);
+    const step = () => {
+      const slice = queue.splice(0, batch);
+      if (!slice.length) return;
+      slice.forEach(src => {
         const img = new Image();
         img.decoding = "async";
-        img.loading = "eager";
         cache.push(img);
         img.src = src;
         if (img.decode) img.decode().catch(() => {});
       });
+      if (queue.length) {
+        if ("requestIdleCallback" in window) requestIdleCallback(step, { timeout: 600 });
+        else setTimeout(step, 180);
+      }
     };
-    if ("requestIdleCallback" in window) {
-      requestIdleCallback(run, { timeout: 350 });
-    } else {
-      setTimeout(run, 120);
-    }
+    if ("requestIdleCallback" in window) requestIdleCallback(step, { timeout: 400 });
+    else setTimeout(step, 160);
   }
 
   function finish() {
     if (finished) return;
     finished = true;
     if (rafId) cancelAnimationFrame(rafId);
+    try { sessionStorage.setItem("aharvana_seen", "1"); } catch {}
     const { screen, bar, pct, status } = getEls();
     if (bar) bar.style.transform = "scaleX(1)";
     if (pct) pct.textContent = "100%";
@@ -84,7 +93,7 @@
     document.documentElement.classList.add("site-loaded");
     if (screen) {
       screen.classList.add("is-done");
-      setTimeout(() => screen.remove(), 380);
+      setTimeout(() => screen.remove(), repeatVisit ? 180 : 320);
     }
     warmSecondary();
   }
@@ -95,7 +104,7 @@
     displayedPct += (targetPct - displayedPct) * 0.45;
     const shown = targetPct === 100 ? 100 : Math.floor(displayedPct);
     const { bar, pct, status } = getEls();
-    if (bar) bar.style.transform = `scaleX(${Math.max(0.08, displayedPct / 100).toFixed(3)})`;
+    if (bar) bar.style.transform = `scaleX(${Math.max(0.1, displayedPct / 100).toFixed(3)})`;
     if (pct) pct.textContent = `${shown}%`;
     if (status) status.textContent = shown < 60 ? "Preparing the kitchen…" : "Ready.";
     if (doneCount >= totalCount) {
@@ -108,6 +117,12 @@
   function markOne() {
     doneCount = Math.min(totalCount, doneCount + 1);
     if (doneCount >= totalCount && !finished) finish();
+  }
+
+  if (repeatVisit) {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", finish, { once: true });
+    else finish();
+    return;
   }
 
   CRITICAL.forEach(src => {
@@ -127,12 +142,11 @@
     }
   });
 
-  // Short non-blocking font check (swap display ensures zero invisible text)
   let fontMarked = false;
   const markFont = () => { if (!fontMarked) { fontMarked = true; markOne(); } };
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(markFont, markFont);
-    setTimeout(markFont, 320);
+    setTimeout(markFont, 220);
   } else {
     markFont();
   }

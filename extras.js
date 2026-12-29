@@ -806,7 +806,7 @@
     if (!sheet || !btn) return;
     sheet.innerHTML = `
       <div class="pc-head">
-        <img src="images/logo-emblem.png" alt="AHARVANA" class="pc-logo" />
+        <img src="images/logo-emblem.webp?v=45" alt="AHARVANA" class="pc-logo" />
         <div>
           <h1>AHARVANA</h1>
           <p>Pure ingredients. Timeless recipes. &bull; Villupuram, Tamil Nadu</p>

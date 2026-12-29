@@ -10,20 +10,20 @@
   <meta name="theme-color" content="#173a27" id="metaThemeColor" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png" />
-  <link rel="icon" href="images/logo-emblem.png" type="image/png" />
+  <link rel="icon" href="images/logo-emblem.webp?v=45" type="image/webp" />
   <title>AHARVANA — Wholesome Food. Rooted in Tradition.</title>
   <meta name="description" content="Thoughtfully crafted South Indian whole foods, millets, traditional laddus, and pantry essentials from Villupuram, Tamil Nadu. 100% all-natural, no refined sugar or flour. FSSAI Lic. No. 22425374000354." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..900;1,9..144,500..700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..900;1,9..144,500..700&family=Pixelify+Sans:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="preload" as="image" href="images/hero-bowl-cutout.webp?v=23" fetchpriority="high" />
   <link rel="preload" as="image" href="images/hero-laddu-cutout.webp?v=23" fetchpriority="high" />
   <link rel="preload" as="image" href="images/hero-dosa-cutout.webp?v=23" fetchpriority="high" />
-  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=60" />
+  <link rel="preload" as="image" href="images/logo-emblem.webp?v=45" fetchpriority="high" />
+  <link rel="stylesheet" href="styles.css?v=61" />
   <link rel="stylesheet" href="bowl-scene.css?v=8" />
   <script src="device-profile.js?v=2"></script>
-  <script src="loader.js?v=45"></script>
+  <script src="loader.js?v=46"></script>
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://ryan-khan.github.io/aharvana-website/" />
   <meta property="og:type" content="website" />
@@ -1122,17 +1122,54 @@
   <!-- Print-only branded catalogue sheet -->
   <div class="print-catalogue-sheet" id="printCatalogue" aria-hidden="true"></div>
 
-  <script src="vana-ai.js?v=7"></script>
-  <script src="app.js?v=53"></script>
-  <script src="extras.js?v=52"></script>
-  <script src="sounds.js?v=23"></script>
+  <script src="vana-ai.js?v=7" defer></script>
+  <script src="app.js?v=53" defer></script>
+  <script src="extras.js?v=53" defer></script>
+  <script src="sounds.js?v=23" defer></script>
   <script>
-    const load3D = () => ["three.min.js?v=128", "bowl-scene.js?v=16"].forEach(src => {
-      const el = document.createElement("script");
-      el.src = src; el.async = false; document.body.appendChild(el);
-    });
-    if (document.readyState === "complete") load3D();
-    else addEventListener("load", load3D, { once: true });
+    // Lazy-load 654 KB of 3D WebGL only as user approaches #bowl-film (skipped on micro/saveData for instant speed!)
+    (() => {
+      const tier = document.documentElement.dataset.tier;
+      const saveData = Boolean(window.AharvanaDevice && window.AharvanaDevice.saveData);
+      const useFallback = () => {
+        ["bowl-film", "kitchen-film"].forEach(id => { const el = document.getElementById(id); if (el) el.hidden = true; });
+        const fs = document.getElementById("flavour-stage"); if (fs) fs.hidden = false;
+      };
+      if (tier === "micro" || saveData) {
+        if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", useFallback, { once: true });
+        else useFallback();
+        return;
+      }
+      let started = false;
+      const load3D = () => {
+        if (started) return;
+        started = true;
+        ["three.min.js?v=128", "bowl-scene.js?v=16"].forEach(src => {
+          const el = document.createElement("script");
+          el.src = src; el.async = false; document.body.appendChild(el);
+        });
+      };
+      const attach = () => {
+        const target = document.getElementById("bowl-film");
+        if (!target || !("IntersectionObserver" in window)) {
+          if (document.readyState === "complete") load3D();
+          else addEventListener("load", load3D, { once: true });
+          return;
+        }
+        const io = new IntersectionObserver(entries => {
+          if (entries.some(e => e.isIntersecting)) { io.disconnect(); load3D(); }
+        }, { rootMargin: "900px 0px" });
+        io.observe(target);
+        // Also warm smoothly during idle on desktop/ultra so scrolling straight down is instant
+        if (tier === "ultra") {
+          const warm = () => (window.requestIdleCallback ? requestIdleCallback(load3D, { timeout: 2200 }) : setTimeout(load3D, 1500));
+          if (document.readyState === "complete") warm();
+          else addEventListener("load", warm, { once: true });
+        }
+      };
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", attach, { once: true });
+      else attach();
+    })();
   </script>
 </body>
 </html>
