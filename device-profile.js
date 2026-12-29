@@ -1,8 +1,9 @@
 /* ==========================================================
-   AHARVANA — Adaptive Device-Dimension & Tier Profiler
-   Detects exact viewport, DPR, iOS WebKit class (incl. iPhone XR/11 A12),
-   memory & orientation, tuning GPU/animation budgets per device so EVERY
-   phone, tablet & desktop runs silky smooth with zero visual compromise.
+   AHARVANA — 4-Tier Adaptive Device, GPU & FPS Profiler
+   Tiers: micro (ultra-budget) | lite (old flagship / low-mid)
+          balanced (modern mid-range / flagship phone) | ultra (desktop / pro)
+   Also provides live downshift hook (`window.AharvanaDevice.downshift()`)
+   when a phone hits thermal throttling or Low Power Mode.
    ========================================================== */
 (function () {
   const docEl = document.documentElement;
@@ -13,7 +14,55 @@
   const isTouch = matchMedia("(hover: none) and (pointer: coarse)").matches || navigator.maxTouchPoints > 0;
   const mem = Number(navigator.deviceMemory || 0);
   const cores = Number(navigator.hardwareConcurrency || 0);
+  const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  const saveData = Boolean(conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || "")));
+  const TIERS = ["micro", "lite", "balanced", "ultra"];
 
+  let cachedGpu = null;
+  function detectGpu() {
+    if (cachedGpu !== null) return cachedGpu;
+    cachedGpu = "";
+    try {
+      const c = document.createElement("canvas");
+      const gl = c.getContext("webgl", { failIfMajorPerformanceCaveat: false }) || c.getContext("experimental-webgl");
+      if (!gl) { cachedGpu = "none"; return cachedGpu; }
+      const ext = gl.getExtension("WEBGL_debug_renderer_info");
+      if (ext) cachedGpu = String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || "");
+      gl.getExtension("WEBGL_lose_context")?.loseContext?.();
+    } catch { cachedGpu = ""; }
+    return cachedGpu;
+  }
+
+  function tierBudget(tier, isIosFlag, w) {
+    if (tier === "micro") {
+      return {
+        dprCap: 1.0, shadowSize: 256, texSize: 192, milkMs: 96,
+        tubeSeg: 10, tubeRad: 6, antialias: false, softShadow: false,
+        shadows: false, blurUi: 0, blurGlass: 0, scrollEase: 11.5, skipIdle: true,
+      };
+    }
+    if (tier === "lite") {
+      return {
+        dprCap: isIosFlag ? 1.25 : 1.30, shadowSize: 512, texSize: 256, milkMs: 64,
+        tubeSeg: 14, tubeRad: 7, antialias: false, softShadow: false,
+        shadows: true, blurUi: 6, blurGlass: 8, scrollEase: 9.5, skipIdle: true,
+      };
+    }
+    if (tier === "balanced") {
+      return {
+        dprCap: isIosFlag ? 1.50 : 1.55, shadowSize: 1024, texSize: 384, milkMs: 46,
+        tubeSeg: 20, tubeRad: 8, antialias: true, softShadow: true,
+        shadows: true, blurUi: 8, blurGlass: 12, scrollEase: 8.8, skipIdle: false,
+      };
+    }
+    return {
+      dprCap: w >= 1280 ? 1.50 : 1.75, shadowSize: 2048, texSize: 512, milkMs: 32,
+      tubeSeg: 28, tubeRad: 10, antialias: true, softShadow: true,
+      shadows: true, blurUi: 10, blurGlass: 18, scrollEase: 8.4, skipIdle: false,
+    };
+  }
+
+  let forcedDownshift = null;
   function computeProfile() {
     const w = Math.max(1, window.innerWidth || docEl.clientWidth || 390);
     const h = Math.max(1, window.innerHeight || docEl.clientHeight || 844);
@@ -23,92 +72,62 @@
     const aspect = Number((w / h).toFixed(3));
     const screenW = Math.min(screen.width || w, screen.height || h);
     const screenH = Math.max(screen.width || w, screen.height || h);
+    const gpu = detectGpu();
+    const lowGpu = /mali-4|mali-t|adreno \(?tm\)? [2345]|powervr|swiftshader|llvmpipe|software|none/i.test(gpu);
+    const midGpu = /mali-g[357]|adreno \(?tm\)? 6[12]|dimensity 6|helio g|unisoc|exynos [789]/i.test(gpu);
 
     let device = "desktop";
     let tier = "ultra";
-    let dprCap = w >= 1280 ? 1.5 : 1.75;
-    let shadowSize = 2048;
-    let texSize = 512;
-    let milkMs = 32;
-    let tubeSeg = 28;
-    let tubeRad = 10;
-    let antialias = true;
-    let softShadow = true;
-    let blurUi = 10;
-    let blurGlass = 18;
-    let scrollEase = 8.4;
 
     if (isIPhone || (isIOS && shortSide <= 480)) {
       if (screenW === 414 && screenH === 896 && dpr <= 2.1) {
-        // iPhone XR / iPhone 11 (A12/A13 LCD, 2x, 3–4 GB RAM, 60 Hz)
-        device = "iphone-xr";
-        tier = "lite";
+        device = "iphone-xr"; tier = "lite";
       } else if (screenH <= 736 || (screenW <= 375 && dpr <= 2.1)) {
-        // iPhone SE / 6-8 (compact LCD, 2x)
-        device = "iphone-compact";
-        tier = "lite";
+        device = "iphone-compact"; tier = "lite";
       } else if (screenW === 375 && screenH === 812) {
-        // iPhone X / XS / 11 Pro / 12-13 mini
-        device = "iphone-classic-oled";
-        tier = "lite";
+        device = "iphone-classic-oled"; tier = "lite";
       } else if (screenW >= 428) {
-        // iPhone 12-16 Pro Max / Plus
-        device = "iphone-promax";
-        tier = "balanced";
+        device = "iphone-promax"; tier = "balanced";
       } else {
-        // iPhone 12-16 / Pro
-        device = "iphone-modern";
-        tier = "balanced";
+        device = "iphone-modern"; tier = "balanced";
       }
     } else if (isIOS && shortSide > 480) {
-      device = "ipad";
-      tier = "balanced";
+      device = "ipad"; tier = "balanced";
     } else if (shortSide <= 480 || (isAndroid && shortSide <= 600)) {
-      device = "android-compact";
-      tier = mem > 0 && mem <= 3 ? "lite" : (cores > 0 && cores <= 4 ? "lite" : "balanced");
+      if (saveData || lowGpu || (mem > 0 && mem <= 2.1) || (cores > 0 && cores <= 2)) {
+        device = "android-budget"; tier = "micro";
+      } else if (midGpu || (mem > 0 && mem <= 4.1) || (cores > 0 && cores <= 4) || dpr <= 2.1) {
+        device = "android-mid"; tier = "lite";
+      } else {
+        device = "android-flagship"; tier = "balanced";
+      }
     } else if (shortSide <= 960 && isTouch) {
       device = "tablet";
-      tier = "balanced";
+      tier = (lowGpu || (mem > 0 && mem <= 3)) ? "lite" : "balanced";
+    } else if (lowGpu || (mem > 0 && mem <= 3)) {
+      device = "laptop-lite"; tier = "lite";
     }
 
-    if (tier === "lite") {
-      // Silky 60 FPS budget tailored for iPhone XR / A12 / 3 GB RAM / compact phones
-      dprCap = isIOS ? 1.25 : 1.35;
-      shadowSize = 512;
-      texSize = 256;
-      milkMs = 64;
-      tubeSeg = 14;
-      tubeRad = 7;
-      antialias = false;
-      softShadow = false;
-      blurUi = 6;
-      blurGlass = 8;
-      scrollEase = 9.5;
-    } else if (tier === "balanced") {
-      dprCap = isIOS ? 1.5 : 1.65;
-      shadowSize = 1024;
-      texSize = 384;
-      milkMs = 46;
-      tubeSeg = 20;
-      tubeRad = 8;
-      antialias = true;
-      softShadow = true;
-      blurUi = 8;
-      blurGlass = 12;
-      scrollEase = 8.8;
-    }
-
-    // Clamp if user toggled OS Low Power / Reduce Motion
+    if (saveData && TIERS.indexOf(tier) > 0) tier = TIERS[TIERS.indexOf(tier) - 1];
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced && tier === "ultra") tier = "balanced";
+    if (forcedDownshift && TIERS.indexOf(forcedDownshift) < TIERS.indexOf(tier)) tier = forcedDownshift;
 
+    const b = tierBudget(tier, isIOS, w);
+    const effDpr = Math.min(dpr, b.dprCap);
     return {
-      w, h, shortSide, longSide, dpr, aspect,
-      screenW, screenH, isIOS, isIPhone, isAndroid, isTouch, reduced,
-      device, tier, dprCap, shadowSize, texSize, milkMs, tubeSeg, tubeRad,
-      antialias, softShadow, blurUi, blurGlass, scrollEase,
-      canvasW: Math.round(w * Math.min(dpr, dprCap)),
-      canvasH: Math.round(h * Math.min(dpr, dprCap)),
+      w, h, shortSide, longSide, dpr, aspect, screenW, screenH,
+      mem, cores, saveData, gpu, isIOS, isIPhone, isAndroid, isTouch, reduced,
+      device, tier, ...b,
+      canvasW: Math.round(w * effDpr),
+      canvasH: Math.round(h * effDpr),
+      downshift() {
+        const idx = TIERS.indexOf(this.tier);
+        if (idx <= 0) return false;
+        forcedDownshift = TIERS[idx - 1];
+        apply(true);
+        return true;
+      },
     };
   }
 

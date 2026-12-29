@@ -166,8 +166,29 @@ function film(sec, stage, R, S, cam, frame, titles, holds, end, taMetaRight) {
     a += (aGoal - a) * kA;
     if (Math.abs(aGoal - a) < 0.001) a = aGoal;
     const moved = Math.abs(a - lastA) > 0.0004 || Math.abs(s - lastS) > 0.0002;
-    // Skip redundant WebGL draws while resting still on lite iOS devices (prevents A12 thermal throttle!)
-    if (!moved && getDev().tier === "lite" && ++idleTick % 3 !== 0) return;
+    const curDev = getDev();
+    // Skip redundant WebGL draws while resting still on micro/lite phones (stops thermal throttling!)
+    if (!moved && curDev.skipIdle && ++idleTick % (curDev.tier === "micro" ? 5 : 3) !== 0) return;
+    // Live adaptive FPS governor: if sustained active scrolling drops below ~34 FPS, downshift 1 tier smoothly!
+    if (moved && !calm && curDev.tier !== "micro") {
+      if (!loop._dtBuf) { loop._dtBuf = 0; loop._dtN = 0; loop._downCd = 0; }
+      if (loop._downCd > 0) loop._downCd--;
+      else if (dt < 0.05) {
+        loop._dtBuf += dt; loop._dtN++;
+        if (loop._dtN >= 28) {
+          const avgMs = (loop._dtBuf / loop._dtN) * 1000;
+          loop._dtBuf = 0; loop._dtN = 0;
+          if (avgMs > 29 && curDev.downshift?.()) {
+            const nd = getDev();
+            R.setPixelRatio(Math.min(devicePixelRatio || 1, nd.dprCap || 1.25));
+            R.shadowMap.enabled = nd.shadows !== false;
+            R.shadowMap.type = nd.softShadow === false ? T.PCFShadowMap : T.PCFSoftShadowMap;
+            size(true);
+            loop._downCd = 90;
+          }
+        }
+      }
+    }
     const w = lastW || stage.clientWidth, h = lastH || stage.clientHeight, wide = w > 820;
     if (moved) {
       cam.zoom = wide ? 0.88 - 0.22 * a : 1 - 0.15 * a;
@@ -371,7 +392,7 @@ function studio(id, fallbackStage = false) {
   const d = getDev();
   R.setPixelRatio(Math.min(devicePixelRatio || 1, d.dprCap || (innerWidth < 820 ? 1.5 : 2)));
   R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.06;
-  R.shadowMap.enabled = true; R.shadowMap.type = d.softShadow === false ? T.PCFShadowMap : T.PCFSoftShadowMap;
+  R.shadowMap.enabled = d.shadows !== false; R.shadowMap.type = d.softShadow === false ? T.PCFShadowMap : T.PCFSoftShadowMap;
   R.domElement.addEventListener("webglcontextlost", e => e.preventDefault(), false);
   stage.prepend(R.domElement);
 

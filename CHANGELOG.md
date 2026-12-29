@@ -7,6 +7,15 @@ Fullscreen map demo: https://ryan-khan.github.io/aharvana-website/map-demo.html
 
 ---
 
+## [v1.29.0] — 2026-12-29
+### Universal 4-Tier Adaptive Engine + Live FPS Thermal Auto-Downshift (Budget → Mid → Flagship)
+- **4-Tier Hardware Profiler (`device-profile.js`):** Expanded to **`micro` | `lite` | `balanced` | `ultra`** using viewport/DPR, iOS model heuristics, `deviceMemory`, `hardwareConcurrency`, **`navigator.connection.saveData` / 2G**, and **`WEBGL_debug_renderer_info`** GPU tiering (Mali-4xx, Adreno 2xx–5xx, SwiftShader, mid-range Mali-G/Adreno 61x/62x, flagships, desktops).
+- **Zero-Stutter Live Thermal Governor (`bowl-scene.js`):** Monitors rolling 28-frame active scroll speed — if ANY phone drops below **~34 FPS (`avgMs > 29 ms`)**, it smoothly downshifts one tier live (lowering DPR, shadow mode, and glass blur) with zero page reload.
+- **Budget `micro` Tier (`styles.css`):** Crisp zero-blur translucent chrome (`backdrop-filter: none`), `256` disabled shadows (`shadows: false`), `192` textures, `DPR 1.0`, `skipIdle` 1/5 throttle, and instant GPU opacity/transform reveals for 1–2 GB Android Go & legacy phones.
+- **14-Device Python Auditor (`scripts/device_audit.py`):** Sweeps budget Android Go, mid-range Snapdragon, iPhone SE/XR/13/15 Pro/16 Pro Max, Galaxy S24/Ultra, iPad, MacBook Air & 1080p Desktop — **14/14 PASS, 8/8 checks PASS**. Cache-busters bumped (`device-profile.js?v=2`, `styles.css?v=60`, `bowl-scene.js?v=16`, `sw.js` `aharvana-pwa-v18`).
+
+---
+
 ## [v1.28.0] — 2026-12-29
 ### Adaptive Multi-Device Engine — Tuned Specifically for iPhone XR (`414×896@2x`) & Every Screen Tier
 - **New `device-profile.js` Runtime Profiler:** Detects exact viewport dimensions, DPR, orientation, iOS WebKit class (`iphone-xr` `414×896@2`, `iphone-compact`, `iphone-classic-oled`, `iphone-modern`, `iphone-promax`, `ipad`, `android-compact`, `tablet`, `desktop`), and sets `data-device`, `data-tier="lite|balanced|ultra"`, `--stable-vh`, `--blur-ui`, and `--blur-glass`.
