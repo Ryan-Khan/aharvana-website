@@ -2896,13 +2896,8 @@ main:focus { outline: none; }
 .serif-accent { font-style:normal; }
 /* Calm ambient layer: hide loud decorative effects while keeping crisp, purposeful UI micro-transitions */
 .bg-orb, .stage-orb, .m-orb, .so-orb, .ld-orb, .ld-sheen, .hero-glow, .grain-overlay,
-.cursor-dot, .cursor-follower, .cursor-label, #confettiLayer, .marquee-band, .poster-stamp, .promo-stamp,
+#confettiLayer, .marquee-band, .poster-stamp, .promo-stamp,
 .bg-rings, .bg-mote, .stage-mote, .stage-arc-ring { display: none !important; }
-@media (hover:hover) and (pointer:fine) {
-  html, body, body * { cursor: auto !important; }
-  body a, body a *, body button, body button *, body summary, body label { cursor: pointer !important; }
-  body input, body textarea { cursor: text !important; }
-}
 .reveal, [class*="reveal"] { transition-duration: 0.34s !important; }
 
 /* iPhone / iOS Safari silky animation & tactile spring feedback layer */
