@@ -1,3 +1,23 @@
+<!-- rk-archival-hero -->
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/banner-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/readme/banner-light.svg" />
+    <img alt="AHARVANA — Bilingual EN/TA Whole-Foods Storefront" src="assets/readme/banner-light.svg" width="100%" />
+  </picture>
+</p>
+<p align="center">
+  <a href="https://ryan-khan.github.io/aharvana-website/"><img src="https://img.shields.io/badge/Live-GitHub%20Pages-9b4b22.svg?style=flat-square" alt="Live Storefront" /></a> <img src="https://img.shields.io/badge/Lang-EN%20%E2%86%94%20%E0%AE%A4%E0%AE%AE%E0%AE%BF%E0%AE%B4%E0%AF%8D-254032.svg?style=flat-square" alt="Bilingual" /> <a href="https://github.com/Ryan-Khan/aharvana-website/releases"><img src="https://img.shields.io/github/v/release/Ryan-Khan/aharvana-website?style=flat-square&color=1b2d24" alt="Releases" /></a>
+</p>
+<p align="center">
+  <a href="https://ryan-khan.github.io/"><strong>Portfolio &amp; Live Trials</strong></a> &middot; <a href="https://github.com/Ryan-Khan"><strong>@Ryan-Khan</strong></a> &middot; <a href="https://ryan-khan.github.io/aharvana-website/"><strong>Open Live Site ↗</strong></a>
+</p>
+<p align="center">
+  <img src="assets/readme/preview.webp" alt="AHARVANA brand card and pantry storefront preview" width="92%" style="border-radius:10px;" />
+</p>
+
+---
+
 # AHARVANA — Web Redesign (First Client Project)
 
 > **Wholesome food. Rooted in tradition.**  
