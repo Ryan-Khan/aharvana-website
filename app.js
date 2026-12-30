@@ -1528,35 +1528,38 @@ function initMotion() {
     const dot = $(".cursor-dot");
     const fol = $(".cursor-follower");
     const lbl = $(".cursor-label");
-    let tx = -100, ty = -100, fx = -100, fy = -100, curRunning = false;
-    const tick = () => {
-      fx += (tx - fx) * 0.2;
-      fy += (ty - fy) * 0.2;
-      fol.style.left = fx.toFixed(1) + "px";
-      fol.style.top = fy.toFixed(1) + "px";
-      if (Math.abs(tx - fx) > 0.25 || Math.abs(ty - fy) > 0.25) {
-        requestAnimationFrame(tick);
-      } else {
-        curRunning = false;
-      }
-    };
-    const wakeCur = () => { if (!curRunning) { curRunning = true; requestAnimationFrame(tick); } };
-    window.addEventListener("pointermove", e => {
-      tx = e.clientX; ty = e.clientY;
-      dot.style.left = tx + "px"; dot.style.top = ty + "px";
-      const tgt = e.target.closest("[data-cursor], a, button, select, input, textarea");
-      const kind = tgt?.dataset?.cursor || (tgt ? "action" : "");
-      fol.dataset.kind = kind;
-      lbl.textContent = kind === "photo" ? "VIEW" : "";
-      const isPhoto = kind === "photo";
-      dot.style.opacity = isPhoto ? "0" : "1";
-      fol.style.opacity = "1";
-      document.body.classList.toggle("cursor-hide-dot", isPhoto);
-      wakeCur();
-    }, { passive: true });
-    window.addEventListener("pointerdown", () => fol.classList.add("pressed"), { passive: true });
-    window.addEventListener("pointerup", () => fol.classList.remove("pressed"), { passive: true });
-    document.addEventListener("mouseleave", () => { dot.style.opacity = "0"; fol.style.opacity = "0"; });
+    if (dot && fol && lbl) {
+      let tx = -100, ty = -100, fx = -100, fy = -100, curRunning = false;
+      const tick = () => {
+        fx += (tx - fx) * 0.2;
+        fy += (ty - fy) * 0.2;
+        fol.style.left = fx.toFixed(1) + "px";
+        fol.style.top = fy.toFixed(1) + "px";
+        if (Math.abs(tx - fx) > 0.25 || Math.abs(ty - fy) > 0.25) {
+          requestAnimationFrame(tick);
+        } else {
+          curRunning = false;
+        }
+      };
+      const wakeCur = () => { if (!curRunning) { curRunning = true; requestAnimationFrame(tick); } };
+      window.addEventListener("pointermove", e => {
+        if (e.pointerType && e.pointerType !== "mouse") return;
+        tx = e.clientX; ty = e.clientY;
+        dot.style.left = tx + "px"; dot.style.top = ty + "px";
+        const tgt = e.target && e.target.closest ? e.target.closest("[data-cursor], a, button, select, input, textarea") : null;
+        const kind = tgt?.dataset?.cursor || (tgt ? "action" : "");
+        fol.dataset.kind = kind;
+        lbl.textContent = kind === "photo" ? "VIEW" : "";
+        const isPhoto = kind === "photo";
+        dot.style.opacity = isPhoto ? "0" : "1";
+        fol.style.opacity = "1";
+        document.body.classList.toggle("cursor-hide-dot", isPhoto);
+        wakeCur();
+      }, { passive: true });
+      window.addEventListener("pointerdown", () => fol.classList.add("pressed"), { passive: true });
+      window.addEventListener("pointerup", () => fol.classList.remove("pressed"), { passive: true });
+      document.addEventListener("mouseleave", () => { dot.style.opacity = "0"; fol.style.opacity = "0"; });
+    }
   }
 
   // Live organic Touch Pointer + Ripple Ring for phones & tablets (mirrors desktop circle cursor!)
