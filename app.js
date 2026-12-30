@@ -1496,20 +1496,22 @@ function initMotion() {
   });
 
   // Hero pointer glow + 3D parallax + Business Card tilt + Custom Cursor
-  if (!reduced && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
     const hero = $("#home");
-    hero.addEventListener("pointerenter", () => { L.heroRect = hero.getBoundingClientRect(); }, { passive: true });
-    hero.addEventListener("pointermove", e => {
-      const r = L.heroRect || (L.heroRect = hero.getBoundingClientRect());
-      const px = ((e.clientX - r.left) / r.width) * 100;
-      const py = ((e.clientY - r.top) / r.height) * 100;
-      hero.style.setProperty("--pointer-x", `${px}%`);
-      hero.style.setProperty("--pointer-y", `${py}%`);
-      targetHeroMx = (e.clientX - r.left) / r.width - 0.5;
-      targetHeroMy = (e.clientY - r.top) / r.height - 0.5;
-      kickLoop();
-    }, { passive: true });
-    hero.addEventListener("pointerleave", () => { targetHeroMx = 0; targetHeroMy = 0; kickLoop(); });
+    if (hero) {
+      hero.addEventListener("pointerenter", () => { L.heroRect = hero.getBoundingClientRect(); }, { passive: true });
+      hero.addEventListener("pointermove", e => {
+        const r = L.heroRect || (L.heroRect = hero.getBoundingClientRect());
+        const px = ((e.clientX - r.left) / r.width) * 100;
+        const py = ((e.clientY - r.top) / r.height) * 100;
+        hero.style.setProperty("--pointer-x", `${px}%`);
+        hero.style.setProperty("--pointer-y", `${py}%`);
+        targetHeroMx = (e.clientX - r.left) / r.width - 0.5;
+        targetHeroMy = (e.clientY - r.top) / r.height - 0.5;
+        kickLoop();
+      }, { passive: true });
+      hero.addEventListener("pointerleave", () => { targetHeroMx = 0; targetHeroMy = 0; kickLoop(); });
+    }
 
     if (bcard) {
       bcard.addEventListener("pointermove", e => {
