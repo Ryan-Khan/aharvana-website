@@ -1,0 +1,10 @@
+[[workload]]
+name = "device-audit"
+run = ["python3", "scripts/device_audit.py"]
+
+[checks]
+test = ["node", "--check", "app.js"]
+
+[proof]
+runs = 7
+min_gain = "3%"
